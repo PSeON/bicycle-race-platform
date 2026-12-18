@@ -1,0 +1,197 @@
+# CSS conventions
+
+These are the styling rules for both applications. They use plain SCSS files, without CSS Modules or a utility framework. Browser support was checked on MDN in December 2026.
+
+**Status: proposed.**
+
+## Which features may be used
+
+[OPS-6](./2-core-requirements.md#reliability-and-operations) defines the supported browsers. We follow [Baseline](https://web.dev/baseline), which shows when a feature works in all major ones:
+
+| Baseline status  | Rule                                    | Examples                                                               |
+| ---------------- | --------------------------------------- | ---------------------------------------------------------------------- |
+| Widely available | Use freely                              | Nesting, `@layer`, `@container`, `:has()`, `light-dark()`, `text-wrap` |
+| Newly available  | Only if the page still works without it | Popover, `@scope`, anchor positioning                                  |
+| Limited          | Do not use                              |                                                                        |
+
+Vite adds browser prefixes where they are needed. Do not write them by hand.
+
+## Files
+
+```text
+shared/styles/
+  global.scss        loads the four files below, imported once by each application
+  layers.scss        order of the layers, loaded first
+  reset.scss         removes browser differences
+  tokens.scss        colours, spacing, type sizes
+  base.scss          plain elements: body, headings, links, focus
+  breakpoints.scss   Sass variables for widths, produces no CSS
+StandingsTable/
+  StandingsTable.tsx
+  StandingsTable.scss
+```
+
+A component's style file has the same name as the component. Other style files use `camelCase`.
+
+```scss
+// layers.scss
+@layer reset, tokens, base;
+```
+
+Global styles go into these layers. Component styles stay outside them, so they always win over global styles, whatever the selector or loading order.
+
+## Tokens
+
+Every colour, space, type size and stacking level comes from a custom property. Components never contain raw colours.
+
+```scss
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    --color-text: oklch(25% 0.02 260);
+    --color-surface: oklch(99% 0.005 260);
+    --color-focus: oklch(50% 0.2 260);
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-4: 1rem;
+
+    --font-body: system-ui, sans-serif;
+    --text-small: 0.875rem;
+    --text-body: 1rem;
+
+    --layer-sticky: 1;
+  }
+}
+```
+
+- **Name tokens by purpose**, not by appearance: `--color-error`, not `--color-red`.
+- **Result status and classification colours** are defined once and used by both applications (UI-5).
+- **The dark theme comes later (UI-8).** Because colours exist only here, it will need `light-dark()` values and `color-scheme: light dark` in this file only.
+- **Check contrast** for every text and background pair when adding a colour (ACC-4).
+
+## Class names
+
+| Part                | Format                                   | Example              |
+| ------------------- | ---------------------------------------- | -------------------- |
+| Root of a component | `PascalCase`, same as the component      | `.FeatureCard`       |
+| Child element       | Component name, hyphen, `camelCase` name | `.FeatureCard-title` |
+| Modifier            | `m-` and a `camelCase` name              | `.m-noEyebrow`       |
+
+Do not use the BEM separators `__` and `--`.
+
+**Class names in the HTML are exactly those in the source**, also in production. No tool may add a hash to them or shorten them, so a page can be inspected and any class found by searching the code. Hashes in the names of built files, such as `index-B4x9.css`, are fine: they let browsers cache files safely.
+
+Class names are global, so they are safe only because [component names are unique](./4-1-typescript-conventions.md#unique-component-names).
+
+## Structure and nesting
+
+- **Child elements are flat.** Write each as its own top-level selector. Never build one with `&-child`, because the full name could then not be found by searching.
+- **Modifiers belong to one element.** Always write them as `&.m-modifier` inside it, never as a global class.
+- **Nest only** modifiers, states such as `&:hover` or `&[aria-current]`, and `@media` or `@container` conditions. Put them after the element's own declarations.
+
+```scss
+// FeatureCard.scss
+@use "../styles/breakpoints" as *;
+
+.FeatureCard {
+  container-type: inline-size;
+}
+
+.FeatureCard-top {
+  display: grid;
+  gap: var(--space-2);
+
+  @container (inline-size >= #{$width-medium}) {
+    grid-template-columns: auto 1fr;
+  }
+}
+
+.FeatureCard-eyebrow {
+  font-size: var(--text-small);
+}
+
+.FeatureCard-title {
+  margin-block-start: var(--space-2);
+
+  &.m-noEyebrow {
+    margin-block-start: 0;
+  }
+}
+```
+
+The component imports its style file and uses the names as plain text. A small `classNames` function in `shared` joins them and skips false values:
+
+```tsx
+import "./FeatureCard.scss";
+
+<h3 className={classNames("FeatureCard-title", !eyebrow && "m-noEyebrow")}>
+```
+
+## Component styles
+
+- **One style file per component**, next to it. It contains only classes that start with the component's name, and their modifiers.
+- **Write class names in full**, never built from parts such as `` `FeatureCard-${part}` ``, so searching finds every use.
+- **Select by class only.** Do not use ids, or element names outside `base.scss`.
+- **Use existing attributes for states that have one**, such as `:disabled` and `aria-current`. Use a modifier for everything else.
+- **Never restyle another component's inside.** Give it a modifier or a custom property instead. The loading order of style files is not guaranteed, so such overrides can break in a production build.
+- **The root has no outer margin.** The parent sets the distance with `gap`.
+- **No `!important`**, except for the reduced motion rule below.
+- **Do not share classes between components.** Shared appearance belongs in a shared component.
+- **Delete unused classes** with the code that used them. TypeScript does not notice a misspelled class name, so check new styles in the browser.
+
+## SCSS features
+
+SCSS is used for a few things that CSS cannot do. Otherwise, prefer plain CSS.
+
+- **Load files with `@use`**, never `@import`, which Sass has deprecated.
+- **Design tokens stay CSS custom properties**, because they can change in the browser, for example for a dark theme. Sass variables are only for widths in `@media` and `@container` conditions, written as `#{$name}`.
+- **Use a mixin only for a repeated group of declarations** that cannot be a component. Mixins live in `shared/styles`.
+- **Do not use `@extend`, loops that create classes, or Sass colour functions.** They make the resulting CSS hard to predict.
+- Write comments with `//`, so they do not reach the browser.
+
+## Layout and size
+
+- **Start with the narrow layout** and add to it when there is more room. Check at 360 px (UI-1).
+- **Use container queries for components** and media queries for the page as a whole. Custom properties do not work inside their conditions, so take the width from `breakpoints.scss`.
+- **Use grid for two dimensions and flexbox for one.** Use `gap` for spacing in both.
+- **Use logical properties**, such as `margin-inline` and `padding-block`.
+- **Use `rem` for type and spacing**, so pages follow the reader's font size. Use `px` only for thin borders.
+- **Avoid fixed heights on text.** Where full-screen height is needed, use `dvh`, not `vh`.
+- **Reserve space** for images and loading content, so the page does not jump (PRF-4).
+- **Create stacking levels with `isolation: isolate`** and a token, not with large `z-index` numbers.
+
+## Standings tables
+
+- Align times and gaps to the end and use `tabular-nums`, so digits line up.
+- On narrow screens, hide less important columns. Position, rider and gap always stay (UI-1).
+- Hidden information must remain reachable, for example on the rider page.
+- Do not change the `display` of `table`, `tr` or `td` to grid or block. Screen readers may then stop treating it as a table (ACC-3). Hiding a whole column is fine.
+
+## Accessibility
+
+- Style `:focus-visible` once in `base.scss`. Never remove an outline without a visible replacement.
+- Buttons and links outside running text are at least 24 by 24 px, and preferably 44 px high on phones.
+- Do not rely on background colour alone. High contrast mode removes it, so jerseys and status labels keep a border and text.
+- Never use CSS to change the visual order of things that can receive focus.
+- Keep motion short and only where it explains a change. `base.scss` turns it off on request:
+
+```scss
+@layer base {
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+```
+
+## Formatting
+
+The formatter in [TypeScript and React conventions](./4-1-typescript-conventions.md#tools) also covers CSS. No separate CSS linter is proposed: with two small applications, the rules above can be checked in review.

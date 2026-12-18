@@ -1,0 +1,113 @@
+# Bicycle Race Platform
+
+A system for managing, viewing and tracking bicycle races, both multi-stage tours like the Tour de France and one-day classics. The backend is written in Python, the frontend in TypeScript and React.
+
+## Getting started
+
+The only requirement is Docker. From the repository root, run:
+
+```sh
+docker compose up
+```
+
+This starts the whole system, including seed data. No manual steps, external accounts or API keys are needed.
+
+Read more: [Getting started](./docs/getting-started.md)
+
+### Demo credentials
+
+Demo accounts for trying the app in different user roles.
+
+Read more: [Demo credentials](./docs/demo-credentials.md)
+
+### Short tour
+
+A walk through the main screens, using the seeded races.
+
+Read more: [Short tour](./docs/short-tour.md)
+
+## 1. Goals
+
+Initial project goals are described in: [Goals](./docs/1-goals.md)
+
+## 2. Product design
+
+Who the platform is for, what it does, how it models bicycle racing and how people use it.
+
+Read more: [Core design requirement](./docs/2-core-requirements.md)
+
+### 2.1. Target audiences
+
+The people involved in a race, such as organisers, commissaires, team staff, fans and media, and the key needs of each group.
+
+Read more: [Target audiences](./docs/2-1-target-audiences.md), [Competitors](./docs/2-1-competitors.md)
+
+### 2.2. Features
+
+The features for managing, viewing and tracking races, the scope of the MVP, and what was left out and why.
+
+Read more: [Features](./docs/2-2-features.md)
+
+### 2.3. Domain modeling
+
+The main concepts and how they relate: races, race series, stages, teams, riders, results, classifications, time gaps, abandons and penalties.
+
+Read more: [Domain modeling](./docs/2-3-domain-modelling.md)
+
+### 2.4. Main user flows
+
+The steps users take to complete their main tasks, from managing a race to following its results.
+
+Read more: [User flows](./docs/2-4-user-flows.md)
+
+## 3. Technical design
+
+How the system is built, why it is built that way and how it can grow.
+
+Read more: [Design document](./docs/3-tech-design.md)
+
+### 3.1. Architecture
+
+The system's components, data model and API, and how data moves between them.
+
+Read more: [Architecture](./docs/3-1-architecture.md)
+
+### 3.2. Key decisions and trade-offs
+
+The reasoning behind the main technical choices, including the database, the framework, live or polled updates, and authentication.
+
+Read more: [Key decisions and trade-offs](./docs/3-2-decisions.md)
+
+### 3.3. Scaling and evolution
+
+How the design could support live tracking during a stage and many concurrent viewers. This part is design only and is not implemented.
+
+Read more: [Scaling and evolution](./docs/3-3-scaling.md)
+
+## 4. Implementation
+
+### 4.1. Coding conventions
+
+How do we must write our code.
+
+- [Python conventions](./docs/4-1-python-conventions.md)
+- [TypeScript/React conventions](./docs/4-1-typescript-conventions.md)
+- [CSS conventions](./docs/4-1-css-conventions.md)
+
+### 4.2. Seed data and race simulation
+
+Realistic races, stages, teams and riders that make the app useful as soon as it opens, and a way to simulate a race in progress.
+
+Read more: [Seed data and race simulation](./docs/4-2-seed-data.md)
+
+### 4.3. Tests
+
+Automated tests for the logic where correctness matters most, such as classification and time-gap calculations.
+
+Read more: [Tests](./docs/4-3-tests.md)
+
+## 5. AI usage
+
+Which AI tools were used and how, where they helped or failed, and what was changed by hand.
+
+Read more: [AI usage](./docs/5-ai-usage.md)

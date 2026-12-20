@@ -110,7 +110,7 @@ type ScoringLocation = {
   kind: "finish" | "sprint" | "climb";
   name: string;
   km: number;                         // distance from the start
-  climbCategory?: string;             // climbs only
+  climbCategory?: "HC" | "1" | "2" | "3" | "4";  // climbs only, hardest first
   points: number[];                   // by place; climbs count for mountains, others for points
   bonuses?: Seconds[];                // by place: finish 10, 6, 4; sprint 3, 2, 1; never for climbs
 };
@@ -221,6 +221,8 @@ type Penalty = {
 - Results can be recorded only once the stage is in progress.
 - Sprints, climbs, non-starters and abandons can be saved during the stage.
 - The finish is saved only when every rider still in the race has an outcome. A stage counts once its finish is recorded, so a partial finish would produce wrong standings.
+- Positions and places start at 1 and have no gaps or repetitions. A sprint or climb can list only the first riders.
+- A rider with a place at a sprint or climb cannot be recorded as "did not start" on that stage.
 
 **Confirmation**
 
@@ -287,11 +289,11 @@ youth     = general, where dateOfBirth >= youthBornOnOrAfter          // lowest 
 
 Criteria are applied in order until the riders are separated.
 
-| Classification    | 1                                                   | 2                                        | 3                          |
-| ----------------- | --------------------------------------------------- | ---------------------------------------- | -------------------------- |
-| General and youth | Hundredths of a second from individual time trials  | Lowest sum of stage positions            | Position on the last stage |
-| Points            | Most stage wins                                     | Most intermediate sprint wins            | General classification     |
-| Mountains         | Most first places on climbs of the highest category | The same for each lower category in turn | General classification     |
+| Classification    | 1                                                    | 2                                        | 3                          |
+| ----------------- | ---------------------------------------------------- | ---------------------------------------- | -------------------------- |
+| General and youth | Lowest sum of hundredths from individual time trials | Lowest sum of stage positions            | Position on the last stage |
+| Points            | Most stage wins                                      | Most intermediate sprint wins            | General classification     |
+| Mountains         | Most first places on climbs of the highest category  | The same for each lower category in turn | General classification     |
 
 ## Change log
 

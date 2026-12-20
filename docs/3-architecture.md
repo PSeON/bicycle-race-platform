@@ -2,7 +2,7 @@
 
 This document explains how each part of the system works, one topic at a time, together with its trade-offs. For the whole picture, read [Technical design](./3-tech-design.md) first. Fields and racing rules are in [Domain modelling](./2-domain-modelling.md).
 
-**Status: accepted**, except for these details, which are proposed: [keys and rules](#keys-and-rules), [saving changes](#saving-changes), [calculation](#calculation), the rules for [reading data](#reading-data-and-live-updates), and the [message format](#message-format) with its [example](#saving-results) and [error codes](#errors). So far only the project setup is built, and nothing has been measured.
+**Status: accepted.** So far only the project setup and the domain package are built.
 
 ## Contents
 
@@ -168,7 +168,7 @@ It makes one pass over the stages in order and skips those that do not count:
 
 If every tie-breaking rule is equal, the lower start number comes first. This keeps the order repeatable (INT-2).
 
-**Everything is recalculated**, not only the affected part. A full-size race has at most 84 standings (21 stages, 4 classifications), so the simple approach should stay below the 1-second target (PRF-1). A timed test will check this.
+**Everything is recalculated**, not only the affected part. A full-size race has at most 84 standings (21 stages, 4 classifications), so the simple approach stays well below the 1-second target (PRF-1). It took about 0.1 seconds in December 2026, and a timed test checks the limit.
 
 ### Why standings are stored
 

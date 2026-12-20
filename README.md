@@ -114,6 +114,7 @@ How the system is built, why it is built that way and how it can grow.
 | Document                                     | Description                                                                                                      |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | [Design document](./docs/3-tech-design.md)   | The whole picture: components, technologies, key decisions and their trade-offs.                                 |
+| [Design system](./docs/3-design-system.md)   | How the fan app looks and why, with sample pages to try.                                                         |
 | [Architecture](./docs/3-architecture.md)     | How each part works: data model, saving, calculation, API, security and frontend.                                |
 | [Scaling and evolution](./docs/3-scaling.md) | How the design could support live tracking during a stage and many concurrent viewers.                           |
 | [Deployment](./docs/3-deployment.md)         | How the platform could run on Amazon Web Services, with releases that switch without downtime and can be undone. |

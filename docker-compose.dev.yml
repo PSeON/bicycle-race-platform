@@ -54,8 +54,6 @@ services:
       - ./frontend/buildTools:/frontend/buildTools
       - ./frontend/tsconfig.base.json:/frontend/tsconfig.base.json
       - ./frontend/.prettierignore:/frontend/.prettierignore:ro
-      # Needed to check that component names are unique across both applications.
-      - ./frontend/admin:/frontend/admin:ro
       # Hides packages installed for the editor, so only those in the image are used.
       - type: tmpfs
         target: /frontend/fan/node_modules
@@ -83,8 +81,6 @@ services:
       - ./frontend/buildTools:/frontend/buildTools
       - ./frontend/tsconfig.base.json:/frontend/tsconfig.base.json
       - ./frontend/.prettierignore:/frontend/.prettierignore:ro
-      # Needed to check that component names are unique across both applications.
-      - ./frontend/fan:/frontend/fan:ro
       # Hides packages installed for the editor, so only those in the image are used.
       - type: tmpfs
         target: /frontend/admin/node_modules

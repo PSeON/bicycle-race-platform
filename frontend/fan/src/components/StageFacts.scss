@@ -1,0 +1,11 @@
+.StageFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-6);
+}
+
+.StageFacts-type {
+  align-items: center;
+  display: flex;
+  gap: var(--space-2);
+}

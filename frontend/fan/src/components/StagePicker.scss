@@ -1,0 +1,29 @@
+.StagePicker {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.StagePicker-stage {
+  align-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius-medium);
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+  min-block-size: var(--size-touch);
+  min-inline-size: var(--size-touch);
+  text-align: center;
+
+  &:hover {
+    background-color: var(--color-raised);
+  }
+
+  &[aria-current] {
+    background-color: var(--color-road);
+    border-color: var(--color-road);
+    color: var(--color-road-text);
+    font-weight: var(--weight-heavy);
+    text-decoration: none;
+  }
+}

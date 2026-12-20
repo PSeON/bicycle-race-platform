@@ -1,11 +1,17 @@
 import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
+import { createImportPaths } from "../buildTools/importPaths.ts";
+
+const frontendFolder = resolve(import.meta.dirname, "..");
 
 export default defineConfig({
-  root: resolve(import.meta.dirname, ".."),
+  root: frontendFolder,
+  resolve: { alias: createImportPaths(frontendFolder, "fan") },
   cacheDir: "/tmp/vitest",
   test: {
     environment: "node",
+    // Style files are empty in tests, except the one whose colours are checked.
+    css: { include: /tokens\.scss/ },
     // Checks run in containers that are deleted afterwards, so a cache is useless.
     fsModuleCache: false,
     include: ["{fan,shared,buildTools}/**/*.test.{ts,tsx}"],

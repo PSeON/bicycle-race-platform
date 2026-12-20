@@ -19,19 +19,19 @@ Vite adds browser prefixes where they are needed. Do not write them by hand.
 ## Files
 
 ```text
-shared/styles/
-  global.scss        loads the four files below, imported once by each application
+fan/src/styles/
+  global.scss        loads the four files below, imported once by the application
   layers.scss        order of the layers, loaded first
   reset.scss         removes browser differences
   tokens.scss        colours, spacing, type sizes
   base.scss          plain elements: body, headings, links, focus
   breakpoints.scss   Sass variables for widths, produces no CSS
-StandingsTable/
-  StandingsTable.tsx
-  StandingsTable.scss
+fan/src/components/
+  RankingTable.tsx
+  RankingTable.scss
 ```
 
-A component's style file has the same name as the component. Other style files use `camelCase`.
+Each application has its own `styles` folder, and they share nothing. A component's style file is next to it and has the same name. The folders are described in [Groups of components](./4-typescript-conventions.md#groups-of-components). Other style files use `camelCase`.
 
 ```scss
 // layers.scss
@@ -49,16 +49,16 @@ Every colour, space, type size and stacking level comes from a custom property. 
   :root {
     color-scheme: light;
 
-    --color-text: oklch(25% 0.02 260);
-    --color-surface: oklch(99% 0.005 260);
-    --color-focus: oklch(50% 0.2 260);
+    --color-text: oklch(24% 0.03 245);
+    --color-surface: oklch(100% 0 0);
+    --color-focus: oklch(55% 0.2 260);
 
     --space-1: 0.25rem;
     --space-2: 0.5rem;
     --space-4: 1rem;
 
     --font-body: system-ui, sans-serif;
-    --text-small: 0.875rem;
+    --text-small: 0.8125rem;
     --text-body: 1rem;
 
     --layer-sticky: 1;
@@ -66,10 +66,11 @@ Every colour, space, type size and stacking level comes from a custom property. 
 }
 ```
 
+- **Custom properties use only lowercase letters**, digits and hyphens, because some tools do not accept uppercase ones. One that belongs to a component starts with the component's name in lowercase: `--jerseyicon-color` for `JerseyIcon`.
 - **Name tokens by purpose**, not by appearance: `--color-error`, not `--color-red`.
-- **Result status and classification colours** are defined once and used by both applications (UI-5).
+- **Result status and classification colours** are defined once in each application (UI-5).
 - **The dark theme comes later (UI-8).** Because colours exist only here, it will need `light-dark()` values and `color-scheme: light dark` in this file only.
-- **Check contrast** for every text and background pair when adding a colour (ACC-4).
+- **Add every new text and background pair to `contrast.test.ts`**, which checks their contrast (ACC-4).
 
 ## Class names
 
@@ -83,7 +84,7 @@ Do not use the BEM separators `__` and `--`.
 
 **Class names in the HTML are exactly those in the source**, also in production. No tool may add a hash to them or shorten them, so a page can be inspected and any class found by searching the code. Hashes in the names of built files, such as `index-B4x9.css`, are fine: they let browsers cache files safely.
 
-Class names are global, so they are safe only because [component names are unique](./4-typescript-conventions.md#unique-component-names).
+Class names are global, so they are safe only because, within an application, [component names are unique](./4-typescript-conventions.md#unique-component-names).
 
 ## Structure and nesting
 
@@ -138,7 +139,7 @@ import "./FeatureCard.scss";
 - **Never restyle another component's inside.** Give it a modifier or a custom property instead. The loading order of style files is not guaranteed, so such overrides can break in a production build.
 - **The root has no outer margin.** The parent sets the distance with `gap`.
 - **No `!important`**, except for the reduced motion rule below.
-- **Do not share classes between components.** Shared appearance belongs in a shared component.
+- **Do not share classes between components.** Shared appearance belongs in a component that both use.
 - **Delete unused classes** with the code that used them. TypeScript does not notice a misspelled class name, so check new styles in the browser.
 
 ## SCSS features
@@ -147,7 +148,7 @@ SCSS is used for a few things that CSS cannot do. Otherwise, prefer plain CSS.
 
 - **Load files with `@use`**, never `@import`, which Sass has deprecated.
 - **Design tokens stay CSS custom properties**, because they can change in the browser, for example for a dark theme. Sass variables are only for widths in `@media` and `@container` conditions, written as `#{$name}`.
-- **Use a mixin only for a repeated group of declarations** that cannot be a component. Mixins live in `shared/styles`.
+- **Use a mixin only for a repeated group of declarations** that cannot be a component. Mixins live in the `styles` folder of the application.
 - **Do not use `@extend`, loops that create classes, or Sass colour functions.** They make the resulting CSS hard to predict.
 - Write comments with `//`, so they do not reach the browser.
 

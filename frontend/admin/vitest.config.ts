@@ -1,8 +1,12 @@
 import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
+import { createImportPaths } from "../buildTools/importPaths.ts";
+
+const frontendFolder = resolve(import.meta.dirname, "..");
 
 export default defineConfig({
-  root: resolve(import.meta.dirname, ".."),
+  root: frontendFolder,
+  resolve: { alias: createImportPaths(frontendFolder, "admin") },
   cacheDir: "/tmp/vitest",
   test: {
     environment: "node",

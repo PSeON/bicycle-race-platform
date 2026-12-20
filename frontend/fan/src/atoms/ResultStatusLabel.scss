@@ -1,0 +1,29 @@
+// Not final yet: a dashed outline.
+.ResultStatusLabel {
+  background-color: var(--color-provisional-surface);
+  border: 1px dashed currentColor;
+  border-radius: var(--radius-small);
+  color: var(--color-provisional);
+  display: inline-block;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+  line-height: 1.3;
+  padding: 0.125rem var(--space-2);
+  white-space: nowrap;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+
+  &.m-official {
+    background-color: var(--color-official-surface);
+    border-style: solid;
+    color: var(--color-official);
+  }
+
+  &.m-corrected {
+    background-color: var(--color-corrected-surface);
+    border-style: solid;
+    color: var(--color-corrected);
+  }
+}

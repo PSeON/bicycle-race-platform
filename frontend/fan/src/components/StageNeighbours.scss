@@ -1,0 +1,10 @@
+.StageNeighbours {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.StageNeighbours-link {
+  align-content: center;
+  color: inherit;
+  min-block-size: var(--size-touch);
+}

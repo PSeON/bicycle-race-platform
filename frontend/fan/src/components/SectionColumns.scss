@@ -1,0 +1,22 @@
+@use "../styles/breakpoints" as *;
+
+.SectionColumns {
+  align-items: start;
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: minmax(0, 1fr);
+  margin-inline: auto;
+  max-inline-size: var(--size-page);
+  padding: var(--space-4) var(--space-2) 0;
+
+  @media (width >= #{$width-medium}) {
+    gap: var(--space-6);
+    padding: var(--space-6) var(--space-4) 0;
+  }
+
+  &.m-split {
+    @media (width >= #{$width-wide}) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

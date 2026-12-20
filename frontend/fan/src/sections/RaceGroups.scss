@@ -1,0 +1,17 @@
+// Side by side when there is room. A group without races leaves no gap.
+.RaceGroups-groups {
+  align-items: start;
+  display: grid;
+  gap: var(--space-6);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+}
+
+.RaceGroups-group {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.RaceGroups-races {
+  display: grid;
+  gap: var(--space-4);
+}

@@ -1,0 +1,42 @@
+@use "../styles/breakpoints" as *;
+
+.PageBand {
+  --color-focus: var(--color-road-focus);
+
+  background-color: var(--color-road);
+  color: var(--color-road-text);
+  padding-block: var(--space-2) var(--space-6);
+
+  // The broken line of a road.
+  &::after {
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--color-road-text) 0 2.5rem,
+      transparent 2.5rem 5rem
+    );
+    block-size: 3px;
+    content: "";
+    display: block;
+    margin-block-start: var(--space-6);
+    opacity: 0.6;
+  }
+
+  @media (width >= #{$width-medium}) {
+    --text-title: var(--text-title-wide);
+  }
+}
+
+.PageBand-content {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+  margin-inline: auto;
+  max-inline-size: var(--size-page);
+  padding-inline: var(--space-4);
+}
+
+.PageBand-race {
+  align-content: center;
+  color: var(--color-road-muted);
+  min-block-size: var(--size-touch);
+}

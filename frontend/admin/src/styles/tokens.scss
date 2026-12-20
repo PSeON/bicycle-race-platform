@@ -1,0 +1,12 @@
+// Only what the first page needs. The look of this application is designed together with its pages.
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    --color-page: oklch(100% 0 0);
+    --color-text: oklch(25% 0 0);
+    --color-focus: oklch(55% 0.2 260);
+
+    --font-body: system-ui, sans-serif;
+  }
+}

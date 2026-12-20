@@ -1,0 +1,66 @@
+@use "../styles/breakpoints" as *;
+
+.StageList {
+  container-type: inline-size;
+  display: grid;
+}
+
+.StageList-stage {
+  align-items: center;
+  border-block-start: 1px solid var(--color-line);
+  display: grid;
+  gap: var(--space-1) var(--space-3);
+  grid-template-columns: 2rem minmax(0, 1fr);
+  justify-items: start;
+  padding-block: var(--space-3);
+  position: relative;
+
+  &:hover {
+    background-color: var(--color-raised);
+  }
+
+  @container (inline-size >= #{$width-small}) {
+    grid-template-columns: 2rem minmax(0, 1fr) auto;
+  }
+}
+
+.StageList-number {
+  font-size: var(--text-heading);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-heavy);
+  grid-row: span 2;
+  justify-self: end;
+
+  @container (inline-size >= #{$width-small}) {
+    grid-row: auto;
+  }
+}
+
+.StageList-text {
+  display: grid;
+}
+
+// The whole row can be clicked.
+.StageList-link {
+  color: var(--color-text);
+  font-weight: var(--weight-strong);
+  text-decoration: none;
+
+  &::after {
+    content: "";
+    inset: 0;
+    position: absolute;
+  }
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.StageList-facts {
+  align-items: center;
+  color: var(--color-muted);
+  display: flex;
+  font-size: var(--text-small);
+  gap: var(--space-2);
+}

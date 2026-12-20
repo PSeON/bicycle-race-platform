@@ -1,0 +1,12 @@
+.ColorSwatch {
+  display: grid;
+  font-size: var(--text-small);
+  gap: var(--space-1);
+}
+
+.ColorSwatch-color {
+  block-size: 3.5rem;
+  border: 1px solid var(--color-outline);
+  border-radius: var(--radius-medium);
+  inline-size: 100%;
+}

@@ -1,0 +1,25 @@
+.ProgressLabel {
+  border: 1px solid currentColor;
+  border-radius: var(--radius-small);
+  display: inline-block;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+  line-height: 1.3;
+  padding: 0.125rem var(--space-2);
+  white-space: nowrap;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+
+  // Red, like the flag over the last kilometre.
+  &.m-live {
+    background-color: var(--color-live);
+    border-color: var(--color-live);
+    color: var(--color-on-live);
+  }
+
+  &.m-cancelled {
+    text-decoration: line-through;
+  }
+}

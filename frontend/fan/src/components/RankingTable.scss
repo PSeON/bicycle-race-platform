@@ -1,0 +1,60 @@
+@use "../styles/breakpoints" as *;
+
+.RankingTable {
+  container-type: inline-size;
+}
+
+.RankingTable-heading {
+  border-block-end: 2px solid var(--color-text);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  padding: var(--space-1);
+
+  &.m-value {
+    text-align: end;
+  }
+}
+
+// The movement is below the position on a phone, and next to it in a wide table.
+.RankingTable-rank {
+  display: grid;
+  justify-items: center;
+  line-height: 1.25;
+  min-inline-size: 2rem;
+
+  @container (inline-size >= #{$width-medium}) {
+    align-items: baseline;
+    grid-template-columns: 2rem 3rem;
+    justify-items: end;
+  }
+}
+
+.RankingTable-row {
+  border-block-end: 1px solid var(--color-line);
+
+  &:first-child {
+    background-color: var(--color-raised);
+  }
+}
+
+.RankingTable-cell {
+  font-variant-numeric: tabular-nums;
+  inline-size: 1%;
+  padding: var(--space-2) var(--space-1);
+
+  &.m-rank {
+    font-weight: var(--weight-heavy);
+  }
+
+  // Takes all the space the other columns leave.
+  &.m-rider {
+    inline-size: auto;
+    padding-inline-start: var(--space-2);
+  }
+
+  &.m-value {
+    font-weight: var(--weight-strong);
+    text-align: end;
+    white-space: nowrap;
+  }
+}

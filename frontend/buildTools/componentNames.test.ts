@@ -7,27 +7,30 @@ describe("findComponentProblems", () => {
   it("accepts one component named like its file", () => {
     expect(
       findComponentProblems([
-        { path: "fan/RaceCard/RaceCard.tsx", source: card },
+        { path: "fan/src/components/RaceCard.tsx", source: card },
       ]),
     ).toEqual([]);
   });
 
   it("rejects the same name in two folders and shows both paths", () => {
     const problems = findComponentProblems([
-      { path: "fan/RaceCard.tsx", source: card },
-      { path: "admin/setup/RaceCard.tsx", source: card },
+      { path: "fan/src/atoms/RaceCard.tsx", source: card },
+      { path: "fan/src/components/RaceCard.tsx", source: card },
     ]);
 
     expect(problems).toHaveLength(1);
     expect(problems[0]).toContain(
-      "fan/RaceCard.tsx and admin/setup/RaceCard.tsx",
+      "fan/src/atoms/RaceCard.tsx and fan/src/components/RaceCard.tsx",
     );
   });
 
   it("treats names that differ only in capital letters as the same", () => {
     const problems = findComponentProblems([
-      { path: "fan/RaceCard.tsx", source: card },
-      { path: "admin/Racecard.tsx", source: "export function Racecard() {}" },
+      { path: "fan/src/RaceCard.tsx", source: card },
+      {
+        path: "fan/src/atoms/Racecard.tsx",
+        source: "export function Racecard() {}",
+      },
     ]);
 
     expect(problems).toHaveLength(1);
@@ -37,22 +40,21 @@ describe("findComponentProblems", () => {
     const source = `${card}\nconst RaceBadge = () => null;\n`;
 
     expect(
-      findComponentProblems([{ path: "fan/RaceCard.tsx", source }]),
+      findComponentProblems([{ path: "fan/src/RaceCard.tsx", source }]),
     ).toHaveLength(1);
   });
 
   it("rejects a component named differently from its file", () => {
     expect(
-      findComponentProblems([{ path: "fan/RaceRow.tsx", source: card }]),
+      findComponentProblems([{ path: "fan/src/RaceRow.tsx", source: card }]),
     ).toHaveLength(1);
   });
 
   it("ignores test files, entry files and files without components", () => {
     const problems = findComponentProblems([
-      { path: "fan/RaceCard.test.tsx", source: "" },
-      { path: "fan/main.tsx", source: "" },
-      { path: "admin/main.tsx", source: "" },
-      { path: "shared/classNames.ts", source: "" },
+      { path: "fan/src/RaceCard.test.tsx", source: "" },
+      { path: "fan/src/main.tsx", source: "" },
+      { path: "fan/src/paths.ts", source: "" },
     ]);
 
     expect(problems).toEqual([]);

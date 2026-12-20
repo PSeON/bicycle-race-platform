@@ -1,13 +1,13 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    // For editors: lets files in "shared" find the packages installed here.
+    // The first two are also in buildTools/importPaths.ts. The last one is for editors: it lets
+    // tests in "shared" find the package installed here.
     "paths": {
-      "react": ["./node_modules/@types/react"],
-      "react/*": ["./node_modules/@types/react/*"],
+      "~/*": ["./src/*"],
+      "~shared/*": ["../shared/*"],
       "vitest": ["./node_modules/vitest"]
     }
   },
-  "include": [".", "../shared", "../buildTools/componentNames*.ts"],
-  "exclude": ["dist", "node_modules", "*.config.ts", "*.config.js"]
+  "include": ["src", "../shared", "../buildTools/componentNames*.ts"]
 }

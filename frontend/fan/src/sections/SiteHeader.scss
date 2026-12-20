@@ -1,0 +1,39 @@
+.SiteHeader {
+  --color-focus: var(--color-road-focus);
+
+  background-color: var(--color-road);
+  color: var(--color-road-text);
+}
+
+.SiteHeader-bar {
+  align-items: center;
+  display: flex;
+  gap: var(--space-4);
+  margin-inline: auto;
+  max-inline-size: var(--size-page);
+  padding-inline: var(--space-4);
+}
+
+.SiteHeader-brand {
+  align-content: center;
+  color: inherit;
+  font-weight: var(--weight-heavy);
+  line-height: 1.2;
+  margin-inline-end: auto;
+  min-block-size: var(--size-touch);
+  text-decoration: none;
+}
+
+.SiteHeader-link {
+  align-content: center;
+  color: var(--color-road-muted);
+  font-size: var(--text-small);
+  min-block-size: var(--size-touch);
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover {
+    color: var(--color-road-text);
+    text-decoration: underline;
+  }
+}

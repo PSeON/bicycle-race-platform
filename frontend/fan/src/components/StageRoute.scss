@@ -1,0 +1,40 @@
+.StageRoute {
+  block-size: 4rem;
+  inline-size: 100%;
+}
+
+.StageRoute-road {
+  stroke: var(--color-road);
+  stroke-width: 12;
+}
+
+.StageRoute-line {
+  stroke: var(--color-road-text);
+  stroke-dasharray: 12 10;
+  stroke-width: 2;
+}
+
+.StageRoute-place {
+  overflow: visible;
+}
+
+.StageRoute-climb {
+  fill: var(--color-mountains);
+}
+
+.StageRoute-sprint {
+  fill: var(--color-points);
+}
+
+.StageRoute-sign {
+  fill: var(--color-text);
+  font-size: 0.9375rem;
+  font-weight: var(--weight-heavy);
+  text-anchor: middle;
+}
+
+.StageRoute-end {
+  fill: var(--color-surface);
+  stroke: var(--color-road);
+  stroke-width: 4;
+}

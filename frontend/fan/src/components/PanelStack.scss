@@ -1,0 +1,5 @@
+.PanelStack {
+  display: grid;
+  gap: inherit;
+  grid-template-columns: minmax(0, 1fr);
+}

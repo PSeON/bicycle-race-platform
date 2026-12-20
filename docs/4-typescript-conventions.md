@@ -104,23 +104,44 @@ type SaveState =
 
 - **Types use `PascalCase`, functions and variables use `camelCase`.** The only exception is a component: it is a function, but React requires a capital letter. Constants are not written in `UPPER_CASE`, and types have no prefix such as `IRace` or `TRace`.
 - Properties use `camelCase` too, which matches the JSON of our API. Names in the generated API types stay as generated.
-- Folders follow the same rule as files: `StandingsTable/` for a component, `camelCase` for the rest. Style files are covered in [CSS conventions](./4-css-conventions.md#files). Names required by a tool, such as `vite.config.ts`, stay as they are.
+- Folders use `camelCase`. Style files are covered in [CSS conventions](./4-css-conventions.md#files). Names required by a tool, such as `vite.config.ts`, stay as they are.
+- **Imports use absolute paths.** `~/` is the `src` folder of the application, and `~shared/` is `shared`, such as `import { RaceCard } from "~/components/RaceCard"`. Only a component's own style file is imported as `"./RaceCard.scss"`. ESLint reports other relative imports.
+- **Code in `shared` uses only `~shared/`**, because `~/` means a different folder in each application. Build and configuration files keep relative paths, because Node.js runs them directly.
 - Use named exports. Import directly from the file, without `index.ts` files that only re-export.
 - `fan` and `admin` may import from `shared`, never from each other. `shared` imports from neither.
-- Keep a component, its styles and its tests in one folder.
+- **`shared` holds only logic**: API types, formatting of times and dates, and small functions such as `classNames`. Components, styles and texts belong to one application, even if the other has similar ones. The build stops if `shared` contains a component or style file.
+- Keep a component, its styles, its tests and its small helpers next to each other, without a folder of their own.
 - Use the words of the [glossary](./2-domain-modelling.md#glossary).
+
+## Groups of components
+
+Each application keeps its code in `src`. Only `index.html`, files that are served unchanged (`public`) and the configuration are outside it. Components are sorted into four folders:
+
+| Folder       | Contains                                                            | May import from   | Examples                   |
+| ------------ | ------------------------------------------------------------------- | ----------------- | -------------------------- |
+| `atoms`      | One small element, such as a label, icon or button                  | Atoms             | `StartNumber`, `MoreLink`  |
+| `components` | A building block made of atoms, such as a card, table or panel      | Atoms, components | `RaceCard`, `RankingTable` |
+| `sections`   | A part of a page with its full width, which arranges its own panels | Atoms, components | `PageBand`, `RaceOverview` |
+| `pages`      | What an address opens. Reads the loaded data and stacks sections    | All of them       | `RacePage`, `StagePage`    |
+
+- **Imports go only in this direction.** ESLint reports anything else, so a group keeps its meaning.
+- **When in doubt, the imports decide.** An atom that needs a component is not an atom.
+- **A page has no styles of its own.** Its sections follow each other from top to bottom, and place panels side by side inside when there is room. Only the frame around all pages and the loading page are exceptions.
+- **No folder per component.** Files in a group stand next to each other, such as `RankingTable.tsx`, `RankingTable.scss` and `rankingRows.ts`.
+- Code that is not a component stays directly in `src`, such as `routes.ts`, unless only one group uses it.
 
 ## Unique component names
 
-**Every React component has a unique name across `fan`, `admin` and `shared`, whatever folder it is in.** A name then leads to exactly one file, one set of [class names](./4-css-conventions.md#class-names) and one entry in React's developer tools.
+**Every React component has a unique name within its application, whatever folder it is in.** A name then leads to exactly one file, one set of [class names](./4-css-conventions.md#class-names) and one entry in React's developer tools.
 
 - Each `.tsx` file defines one component, with the same name as the file. Small helper components get their own file too.
-- If two components need the same name, add what makes them different: `FanStageHeader` and `AdminStageHeader`, not two `StageHeader`.
+- If two components need the same name, add what makes them different: `StageHeader` and `RaceHeader`, not two `Header`.
+- `fan` and `admin` may use the same name, because they never appear on one page.
 - Names that differ only in capital letters count as the same, because some file systems do not tell them apart.
 
-**The build enforces this.** A small Vite plugin of our own, with no extra dependency, runs at the start of each build and in the development server. The development containers always see all three folders. A production image contains only its own application and `shared`, so a name used in both `fan` and `admin` is found during development and by the checks, not by the image build. The build stops if:
+**The build enforces this.** A small Vite plugin of our own, with no extra dependency, runs at the start of each build and in the development server. The build stops if:
 
-- two components have the same name, with both file paths in the message;
+- two components of the application have the same name, with both file paths in the message;
 - a file defines a component with a different name than its own, or more than one.
 
 Test files and the entry file `main.tsx`, which defines no component, are not checked.

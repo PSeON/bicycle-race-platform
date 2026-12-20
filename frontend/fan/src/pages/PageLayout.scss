@@ -1,0 +1,27 @@
+.PageLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  min-block-size: 100dvh;
+}
+
+.PageLayout-skip {
+  background-color: var(--color-surface);
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  position: absolute;
+  z-index: var(--layer-sticky);
+
+  &:not(:focus) {
+    clip-path: inset(50%);
+  }
+}
+
+.PageLayout-content {
+  min-inline-size: 0;
+
+  &:focus {
+    outline: none;
+  }
+}

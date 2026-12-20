@@ -1,0 +1,18 @@
+.Notice {
+  background-color: var(--color-raised);
+  border-inline-start: 4px solid var(--color-outline);
+  border-radius: var(--radius-small);
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+
+  &.m-error {
+    background-color: var(--color-error-surface);
+    border-color: currentColor;
+    color: var(--color-error);
+  }
+}
+
+.Notice-title {
+  font-weight: var(--weight-strong);
+}

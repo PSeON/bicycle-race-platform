@@ -37,9 +37,10 @@ backend/
   openapi.json    description of the API, written by write_openapi.py
 frontend/
   fan/            package, image and web server configuration
+    src/          code of the application
   admin/          the same for administration
-  shared/         source code used by both
-  buildTools/     build check for component names, lint rules
+  shared/         logic used by both, without components or styles
+  buildTools/     build check for components, lint rules
 gateway/          Caddy configuration and image, without application files
 scripts/          shortcuts for the development commands in the README
 tools/apiTypes/   separate package that generates API types
@@ -374,8 +375,10 @@ The code has three parts. The two applications are separate packages, and `share
 frontend/
   fan/      public pages
   admin/    sign-in, setup, result entry, change log
-  shared/   API types, time formatting, status labels, standings table
+  shared/   API types, formatting of times and dates
 ```
+
+Inside each application, components are sorted into [atoms, components, sections and pages](./4-typescript-conventions.md#groups-of-components).
 
 |                | Fan app                  | Administration app                  |
 | -------------- | ------------------------ | ----------------------------------- |
@@ -387,7 +390,7 @@ frontend/
 
 - **One administration app serves both roles** and shows only the actions each can take. Two would duplicate the race and stage screens.
 - **Fans never download administration code** (PRF-5).
-- **`shared` stays small.** It holds what must look the same everywhere (UI-5), and nothing else.
+- **`shared` stays small.** It holds only logic, so that a time or gap never reads differently in the two applications. Each application has its own components, styles and texts. They serve different people and look different, and a change for fans must not break result entry. The price is a little repeated code.
 - **Readable addresses** from the start, such as `/races/tour-of-example-2026/stages/4`, each with its own page title (SEO-1, SEO-2).
 - **Local times.** The browser shows start times in the viewer's time zone, with the zone named (UI-4).
 - **Development.** Each part has a development server in Docker that reloads when its code changes, and can be started alone. The gateway, the API and a separate development database start with either application, so addresses are the same as in production. Each Dockerfile builds both versions from the same lock file. The development version also contains the tools for checks. The commands are in the [README](../README.md#develop).

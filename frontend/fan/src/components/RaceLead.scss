@@ -1,0 +1,11 @@
+.RaceLead {
+  align-items: center;
+  display: flex;
+  font-size: var(--text-large);
+  gap: var(--space-3);
+}
+
+.RaceLead-rider {
+  color: inherit;
+  font-weight: var(--weight-heavy);
+}

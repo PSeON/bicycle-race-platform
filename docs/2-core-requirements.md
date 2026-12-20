@@ -67,7 +67,7 @@ Wrong or lost results do more damage than any other failure.
 | UI-2 | Every page has designed loading, empty, error and not-found states. An upcoming stage explains that it has no results yet | Must     |
 | UI-3 | Times, gaps, dates and distances look the same everywhere. The leader shows a total time, other riders a gap              | Must     |
 | UI-4 | Start times are shown in the viewer's local time zone, with the zone named                                                | Must     |
-| UI-5 | Result status, classification leaders and stage types look the same on every page                                         | Must     |
+| UI-5 | Result status, classification leaders and stage types look the same on every page of the same application                 | Must     |
 | UI-6 | Automatic updates do not move the page, reset filters or lose the reader's place                                          | Must     |
 | UI-7 | If updates stop, the page keeps the last data and shows how old it is                                                     | Should   |
 | UI-8 | Dark theme                                                                                                                | Later    |

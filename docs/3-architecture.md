@@ -2,7 +2,7 @@
 
 This document explains how each part of the system works, one topic at a time, together with its trade-offs. For the whole picture, read [Technical design](./3-tech-design.md) first. Fields and racing rules are in [Domain modelling](./2-domain-modelling.md).
 
-**Status: accepted.** So far the project setup, the domain package, the database tables, signing in, recording results and the change log are built.
+**Status: accepted.** So far the project setup, the domain package, the database tables, signing in, race setup, recording results and the change log are built.
 
 ## Contents
 
@@ -141,6 +141,8 @@ Every service that changes a race follows the same steps in one transaction:
 
 These services lock the races in order of their id, so two of them cannot block each other.
 
+**Setup changes run one at a time.** They also check things that no single race owns, such as whether a name is free, so they first take a PostgreSQL advisory lock. Setup is rare and quick, so nobody notices the wait. Saving results does not need this lock.
+
 **Organiser changes count too.** Cancelling a stage, or changing its points or bonuses, triggers the same recalculation.
 
 ### Why one version per result set
@@ -233,18 +235,24 @@ This makes drafts hard to leak (SEC-2) and public answers easy to cache (PRF-6).
 
 ### Administration addresses
 
-| Method and address                                                     | Who                | Purpose                                                                   |
-| ---------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------- |
-| `POST /session`, `GET /session`, `DELETE /session`                     | Anyone, both roles | Sign in, see who is signed in, sign out                                   |
-| `GET` on races, stages and results                                     | Both roles         | Data for editing. Only organisers see drafts                              |
-| `POST`, `PATCH`, `PUT` on races, stages, teams and start list          | Organiser          | Setup                                                                     |
-| `POST /races/{race}/publish`, `…/stages/{n}/start`, `finish`, `cancel` | Organiser          | Publication and progress                                                  |
-| `PUT …/stages/{n}/results/{section}`                                   | Commissaire        | Replace one section: finish, withdrawals, a sprint or climb, or penalties |
-| `POST …/stages/{n}/results/confirm`                                    | Commissaire        | Make results official                                                     |
-| `POST …/stages/{n}/simulation`                                         | Commissaire        | Start the simulation                                                      |
-| `GET` and `POST /series`, `PATCH` and `DELETE /series/{id}`            | Organiser          | Race series. A race is linked or unlinked with `PATCH /races/{race}`      |
-| `GET /races/{race}/changes`                                            | Both roles         | Change log                                                                |
+| Method and address                                                                         | Who                | Purpose                                                                   |
+| ------------------------------------------------------------------------------------------ | ------------------ | ------------------------------------------------------------------------- |
+| `POST /session`, `GET /session`, `DELETE /session`                                         | Anyone, both roles | Sign in, see who is signed in, sign out                                   |
+| `GET` on races, stages and results                                                         | Both roles         | Data for editing. Only organisers see drafts                              |
+| `POST /races`, `PATCH /races/{race}`                                                       | Organiser          | Create a draft, change its details                                        |
+| `POST /races/{race}/stages`, `PUT` and `DELETE /stages/{id}`                               | Organiser          | Stages, each with its sprints and climbs                                  |
+| `PUT /races/{race}/start-list`                                                             | Organiser          | Replace the teams, riders and start numbers                               |
+| `GET` and `POST /teams` and `/riders`, `PUT /teams/{id}`, `/riders/{id}`                   | Organiser          | Teams and riders, shared by all races                                     |
+| `GET /scoring-defaults`                                                                    | Organiser          | Usual points and bonuses, for filling in new stages                       |
+| `POST /races/{race}/publish`, `finish`, `cancel`, `…/stages/{n}/start`, `finish`, `cancel` | Organiser          | Publication and progress                                                  |
+| `PUT …/stages/{n}/results/{section}`                                                       | Commissaire        | Replace one section: finish, withdrawals, a sprint or climb, or penalties |
+| `POST …/stages/{n}/results/confirm`                                                        | Commissaire        | Make results official                                                     |
+| `POST …/stages/{n}/simulation`                                                             | Commissaire        | Start the simulation                                                      |
+| `GET` and `POST /series`, `PATCH` and `DELETE /series/{id}`                                | Organiser          | Race series. A race is linked or unlinked with `PATCH /races/{race}`      |
+| `GET /races/{race}/changes`                                                                | Both roles         | Change log                                                                |
 
+- **Setup changes answer with the whole race**, so the app always shows the saved state, including what is still missing before publishing.
+- **Setup uses the id of a stage, not its number.** Numbers follow from start times and can change. Repeating "delete stage 3" would otherwise delete the next stage too.
 - **Saves replace a whole section.** Sending the same save twice gives the same result, and the form matches the request.
 - **Actions with consequences have their own address**, such as publishing or confirming, so permissions and log entries stay clear.
 - **Confirming also sends the version**, so a commissaire can only confirm the results they are looking at.

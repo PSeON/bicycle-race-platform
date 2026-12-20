@@ -7,7 +7,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, create_engine, text
+from sqlalchemy import Engine, create_engine, func, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.data.database import open_sessions
@@ -31,6 +31,10 @@ def settings() -> Settings:
     with server.connect() as connection:
         connection.execute(text("DROP DATABASE IF EXISTS races_test WITH (FORCE)"))
         connection.execute(text("CREATE DATABASE races_test"))
+        # Losing test data in a crash does no harm, and saving gets faster.
+        connection.execute(
+            text("ALTER DATABASE races_test SET synchronous_commit = off")
+        )
     server.dispose()
     command.upgrade(build_alembic_config(url), "head")
     return replace(development, database_url=url)
@@ -51,9 +55,15 @@ def engine(settings: Settings) -> Iterator[Engine]:
 
 @pytest.fixture
 def empty_database(engine: Engine) -> None:
-    tables = ", ".join(f'"{table}"' for table in Base.metadata.tables)
+    """Remove all rows, and start ids from 1 again.
+
+    This is much faster than TRUNCATE, which creates new files for every table.
+    """
     with engine.begin() as connection:
-        connection.execute(text(f"TRUNCATE {tables} RESTART IDENTITY"))
+        for table in reversed(Base.metadata.sorted_tables):
+            connection.execute(table.delete())
+            sequence = func.pg_get_serial_sequence(f'"{table.name}"', "id")
+            connection.execute(select(func.setval(sequence, 1, False)))
 
 
 @pytest.fixture
@@ -91,3 +101,20 @@ def accounts(sessions: sessionmaker[Session], password_hash: str) -> None:
                 role=role,
                 password_hash=password_hash,
             )
+
+
+def sign_in(client: TestClient, role: Role) -> None:
+    credentials = {"username": role, "password": PASSWORD}
+    assert client.post("/api/admin/session", json=credentials).status_code == 200
+
+
+@pytest.fixture
+def commissaire(client: TestClient, accounts: None) -> TestClient:
+    sign_in(client, Role.COMMISSAIRE)
+    return client
+
+
+@pytest.fixture
+def organiser(client: TestClient, accounts: None) -> TestClient:
+    sign_in(client, Role.ORGANISER)
+    return client

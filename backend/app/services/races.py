@@ -1,11 +1,20 @@
 """Finds races for signed-in users."""
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.data.models import Race, Role, Stage
 from app.data.races import find_race
 from app.services.accounts import SignedInUser
 from app.services.errors import NotFound
+
+
+def get_races(session: Session, *, user: SignedInUser) -> list[Race]:
+    """Return all races the user may see, latest first."""
+    query = select(Race).order_by(Race.start_date.desc(), Race.id)
+    if user.role is not Role.ORGANISER:
+        query = query.where(Race.is_published)
+    return list(session.scalars(query))
 
 
 def get_race(

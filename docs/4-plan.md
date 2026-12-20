@@ -2,7 +2,7 @@
 
 This document lists the order of work and the packages the project may use. What is built is described in [Technical design](./3-tech-design.md).
 
-**Status: accepted.** The project setup and step 1 are done. Step 2 is in progress: the database tables, settings, the `migrate` container, signing in, recording results and the change log are built. Race setup and the public part of the API are next.
+**Status: accepted.** The project setup and step 1 are done. Step 2 is in progress: the database tables, settings, the `migrate` container, signing in, race setup, recording results and the change log are built. The public part of the API is next.
 
 ## Order of work
 

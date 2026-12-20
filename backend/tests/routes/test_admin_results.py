@@ -13,22 +13,11 @@ from app.domain.standings import ClassificationKind
 from app.services import results as results_service
 from app.services.accounts import SignedInUser
 from app.services.errors import VersionConflict
-from tests.conftest import PASSWORD
+from tests.conftest import sign_in
 from tests.domain.builders import in_order
 from tests.races import RIDERS, SLUG, add_race
 
 type Json = dict[str, Any]
-
-
-@pytest.fixture
-def commissaire(client: TestClient, accounts: None) -> TestClient:
-    sign_in(client, Role.COMMISSAIRE)
-    return client
-
-
-def sign_in(client: TestClient, role: Role) -> None:
-    credentials = {"username": role, "password": PASSWORD}
-    assert client.post("/api/admin/session", json=credentials).status_code == 200
 
 
 def address(stage: int, section: str = "", slug: str = SLUG) -> str:

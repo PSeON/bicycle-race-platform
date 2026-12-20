@@ -154,6 +154,21 @@ type StartListEntry = {
 - The bonuses shown are defaults, and organisers can change them.
 - Individual time trials have no bonuses. Sprints can award bonuses only if the finish does, and at most three sprints per stage can.
 - Climbs award only mountains points.
+- A lower place never earns more points or bonuses than a higher one.
+- Countries are three-letter codes, as in cycling results: FRA, NED, SUI.
+- A stage's number follows from its start time, so two stages cannot start at the same moment.
+- The finish is named after the finish city and lies at the stage's full distance.
+- Teams and race series have unique names. Riders can share a name, but not also a date of birth.
+
+**What can change, and when**
+
+| Until                         | Organisers can                                                                                                                          |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| The race is published         | Change anything. The race's address follows its name                                                                                    |
+| The first stage starts        | Change the format, add and remove stages, and edit the start list. At least one stage and one rider per team must remain once published |
+| The stage starts              | Change its type                                                                                                                         |
+| A sprint or climb has results | Remove it, or turn it into the other kind                                                                                               |
+| Always                        | Change names, dates, places, points and bonuses, as long as the order of stages stays the same after the start                          |
 
 ## Results
 
@@ -242,6 +257,12 @@ Three separate statuses are easy to confuse:
 | Result      | Result set     | Provisional, official, official and corrected | Commissaire |
 
 Starting the first stage also marks the race as in progress.
+
+- Stages start in order: every earlier stage must be finished or cancelled.
+- Only a stage or race that is not finished can be cancelled. Cancelling a race also cancels its remaining stages.
+- A race can be finished once all its stages are finished or cancelled.
+- A draft has no progress. Its stages cannot be started or cancelled, only removed.
+- Progress never goes back.
 
 The race simulation is the one exception to who sets progress: a commissaire starts it, and it marks the stage as in progress and then finished. The change log records these changes under that commissaire, as made by the simulation. It never confirms results.
 

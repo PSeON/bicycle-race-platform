@@ -1,7 +1,15 @@
 """The base of all messages the API receives and sends."""
 
-from pydantic import BaseModel, ConfigDict
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, StringConstraints
 from pydantic.alias_generators import to_camel
+
+# Text written by a user. PostgreSQL cannot store the NUL character.
+Text = Annotated[
+    str,
+    StringConstraints(strip_whitespace=True, max_length=500, pattern=r"^[^\x00]*$"),
+]
 
 
 class Message(BaseModel):

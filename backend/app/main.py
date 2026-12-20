@@ -6,7 +6,7 @@ from contextlib import asynccontextmanager
 from fastapi import APIRouter, Depends, FastAPI
 
 from app.data.database import open_sessions
-from app.routes import admin_session
+from app.routes import admin_changes, admin_results, admin_session
 from app.routes.dependencies import check_origin, forbid_caching
 from app.routes.errors import ErrorAnswer, add_error_handlers
 from app.settings import Settings, read_settings
@@ -32,7 +32,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         prefix="/api/admin",
         dependencies=[Depends(check_origin), Depends(forbid_caching)],
     )
-    admin.include_router(admin_session.router)
+    for module in (admin_session, admin_results, admin_changes):
+        admin.include_router(module.router)
     app.include_router(admin)
 
     @app.get("/health", include_in_schema=False)

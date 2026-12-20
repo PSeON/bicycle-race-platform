@@ -5,15 +5,20 @@ from http import HTTPStatus
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic.alias_generators import to_camel
 from starlette.exceptions import HTTPException
 
 from app.routes.messages import Message
 from app.services.errors import (
     Forbidden,
+    InvalidInput,
+    NotFound,
     NotSignedIn,
     ServiceError,
     TooManyAttempts,
+    VersionConflict,
     WrongCredentials,
+    WrongStatus,
 )
 
 _CODES: dict[type[ServiceError], tuple[HTTPStatus, str]] = {
@@ -21,6 +26,10 @@ _CODES: dict[type[ServiceError], tuple[HTTPStatus, str]] = {
     WrongCredentials: (HTTPStatus.UNAUTHORIZED, "wrong_credentials"),
     Forbidden: (HTTPStatus.FORBIDDEN, "forbidden"),
     TooManyAttempts: (HTTPStatus.TOO_MANY_REQUESTS, "too_many_attempts"),
+    NotFound: (HTTPStatus.NOT_FOUND, "not_found"),
+    InvalidInput: (HTTPStatus.UNPROCESSABLE_ENTITY, "invalid_input"),
+    VersionConflict: (HTTPStatus.CONFLICT, "version_conflict"),
+    WrongStatus: (HTTPStatus.CONFLICT, "wrong_status"),
 }
 
 
@@ -57,7 +66,14 @@ def _answer_service_error(_request: Request, error: Exception) -> JSONResponse:
     if not isinstance(error, ServiceError):
         raise error
     status, code = _CODES[type(error)]
-    return _answer(status, code, str(error))
+    if not isinstance(error, InvalidInput):
+        return _answer(status, code, str(error))
+    # Names inside the code become the names used in messages: "outcomes.3.startNumber".
+    fields = tuple(
+        FieldError(path=".".join(to_camel(str(part)) for part in path), message=message)
+        for path, message in error.fields
+    )
+    return _answer(status, code, str(error), fields)
 
 
 def _answer_invalid_request(_request: Request, error: Exception) -> JSONResponse:

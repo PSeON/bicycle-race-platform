@@ -13,6 +13,7 @@ from app.domain.race import (
     StageOutcome,
     StageType,
 )
+from app.domain.riders import find_departures, find_riders_in_race
 
 _WITHDRAWALS = (Outcome.DID_NOT_START, Outcome.ABANDONED)
 
@@ -31,7 +32,7 @@ def find_finish_problems(
 ) -> list[Problem]:
     """Check a complete finish: every rider still in the race needs exactly one outcome."""
     stage = _get_stage(race, stage_number)
-    departures = _find_departures(race, stage_number)
+    departures = find_departures(race, stage_number)
     problems = [
         *_find_unrecorded_stages(race, stage_number),
         *_find_rider_problems(race, departures, [o.start_number for o in outcomes]),
@@ -47,7 +48,7 @@ def find_finish_problems(
         else:
             problems += _find_unexpected_values(index, outcome)
 
-    in_race = {entry.start_number for entry in race.start_list} - departures.keys()
+    in_race = find_riders_in_race(race, stage_number)
     missing = sorted(in_race - {outcome.start_number for outcome in outcomes})
     if missing:
         numbers = ", ".join(str(number) for number in missing)
@@ -63,7 +64,7 @@ def find_withdrawal_problems(
     """Check non-starters and abandons, which can be saved before the finish."""
     numbers = [withdrawal.start_number for withdrawal in withdrawals]
     problems = [
-        *_find_rider_problems(race, _find_departures(race, stage_number), numbers),
+        *_find_rider_problems(race, find_departures(race, stage_number), numbers),
         *_find_duplicates(numbers),
         *_find_non_starters_with_a_place(
             withdrawals, _get_passages(_get_stage(race, stage_number))
@@ -95,7 +96,7 @@ def find_passage_problems(
     numbers = [passage.start_number for passage in passages]
     places = [passage.place for passage in passages]
     return [
-        *_find_rider_problems(race, _find_departures(race, stage_number), numbers),
+        *_find_rider_problems(race, find_departures(race, stage_number), numbers),
         *_find_duplicates(numbers, places),
         *_find_order_problems("place", places),
         *(
@@ -116,7 +117,7 @@ def find_penalty_problems(
     """Check all penalties of a stage. A rider can have several."""
     problems = _find_rider_problems(
         race,
-        _find_departures(race, stage_number),
+        find_departures(race, stage_number),
         [penalty.start_number for penalty in penalties],
     )
     for index, penalty in enumerate(penalties):
@@ -158,23 +159,6 @@ def _find_unrecorded_stages(race: RaceData, stage_number: int) -> list[Problem]:
         )
         for number in unrecorded
     ]
-
-
-def _find_departures(race: RaceData, stage_number: int) -> dict[int, int]:
-    """Return who left the race before a stage, with the number of the stage they left on.
-
-    A cancelled stage counts for nothing, so nobody leaves the race on it.
-    """
-    departures: dict[int, int] = {}
-    for stage in sorted(race.stages, key=lambda stage: stage.number):
-        if stage.number >= stage_number:
-            break
-        if stage.progress is Progress.CANCELLED or stage.results is None:
-            continue
-        for outcome in stage.results.outcomes:
-            if outcome.outcome is not Outcome.FINISHED:
-                departures.setdefault(outcome.start_number, stage.number)
-    return departures
 
 
 def _find_rider_problems(

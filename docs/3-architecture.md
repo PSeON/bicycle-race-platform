@@ -2,7 +2,7 @@
 
 This document explains how each part of the system works, one topic at a time, together with its trade-offs. For the whole picture, read [Technical design](./3-tech-design.md) first. Fields and racing rules are in [Domain modelling](./2-domain-modelling.md).
 
-**Status: accepted.** So far the project setup, the domain package, the database tables and signing in are built.
+**Status: accepted.** So far the project setup, the domain package, the database tables, signing in, recording results and the change log are built.
 
 ## Contents
 
@@ -73,15 +73,15 @@ Threads do not make the calculation itself faster, and other requests may slow d
 
 Tables follow the [domain model](./2-domain-modelling.md) closely. The differences are:
 
-| Table              | Addition                                                                         |
-| ------------------ | -------------------------------------------------------------------------------- |
-| `race`             | `slug` for its address, and `version`, a number that increases with every change |
-| `rider`, `team`    | `slug` for their addresses                                                       |
-| `result_set`       | `version`, used to detect conflicting edits (INT-4)                              |
-| `standings`        | One row per race, stage and classification, with the ranking as JSON             |
-| `change_log_entry` | Old and new values as JSON, and whether the simulation made the change           |
-| `user`, `session`  | Password hash, role and session expiry                                           |
-| `simulation_step`  | Planned steps, when each is due and whether it is done                           |
+| Table              | Addition                                                                                |
+| ------------------ | --------------------------------------------------------------------------------------- |
+| `race`             | `slug` for its address, and `version`, a number that increases with every change        |
+| `rider`, `team`    | `slug` for their addresses                                                              |
+| `result_set`       | `version`, used to detect conflicting edits (INT-4), and whether the finish is recorded |
+| `standings`        | One row per race, stage and classification, with the ranking as JSON                    |
+| `change_log_entry` | Old and new values as JSON, and whether the simulation made the change                  |
+| `user`, `session`  | Password hash, role and session expiry                                                  |
+| `simulation_step`  | Planned steps, when each is due and whether it is done                                  |
 
 ### Keys and rules
 
@@ -236,7 +236,7 @@ This makes drafts hard to leak (SEC-2) and public answers easy to cache (PRF-6).
 | Method and address                                                     | Who                | Purpose                                                                   |
 | ---------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------- |
 | `POST /session`, `GET /session`, `DELETE /session`                     | Anyone, both roles | Sign in, see who is signed in, sign out                                   |
-| `GET` on races and stages                                              | Both roles         | Data for editing. Only organisers see drafts                              |
+| `GET` on races, stages and results                                     | Both roles         | Data for editing. Only organisers see drafts                              |
 | `POST`, `PATCH`, `PUT` on races, stages, teams and start list          | Organiser          | Setup                                                                     |
 | `POST /races/{race}/publish`, `…/stages/{n}/start`, `finish`, `cancel` | Organiser          | Publication and progress                                                  |
 | `PUT …/stages/{n}/results/{section}`                                   | Commissaire        | Replace one section: finish, withdrawals, a sprint or climb, or penalties |
@@ -272,7 +272,7 @@ Times are whole seconds, moments are UTC in ISO 8601, and riders are identified 
 }
 ```
 
-The answer contains the saved result set with its new version and status. Version 0 means that nothing has been recorded yet.
+The answer contains the saved result set with its new version and status. Version 0 means that nothing has been recorded yet. `GET …/stages/{n}/results` returns the same, including the riders who are still in the race before the stage.
 
 | Section         | Contains                                                        |
 | --------------- | --------------------------------------------------------------- |
@@ -290,7 +290,7 @@ All errors have one format, so forms can show them in place (UI-11):
 ```json
 {
   "code": "invalid_input",
-  "message": "Some results need attention.",
+  "message": "Some values need attention.",
   "fields": [
     { "path": "outcomes.3.startNumber", "message": "Number 51 is already used in position 2." }
   ]
@@ -307,6 +307,7 @@ All errors have one format, so forms can show them in place (UI-11):
 | `too_many_attempts` | 429  | Five failed sign-ins within five minutes, with the same username and network address | Shows the message                                           |
 | `forbidden`         | 403  | The role does not allow this action, or the request came from another site           | Shows the message                                           |
 | `not_found`         | 404  | Missing, or hidden as a draft                                                        | Shows the "not found" page                                  |
+| `unexpected_error`  | 500  | A fault in the API                                                                   | Says that nothing was saved, and offers to try again        |
 
 ## Security
 

@@ -4,7 +4,7 @@ This document gives the whole picture: what the system consists of, and why it i
 
 It implements the [Features](./2-features.md), [Domain modelling](./2-domain-modelling.md) and [User flows](./2-user-flows.md), which take precedence if they disagree. Codes such as INT-1 refer to [Core design requirements](./2-core-requirements.md).
 
-**Status: accepted.** So far the project setup, the domain package, the database tables and signing in are built.
+**Status: accepted.** So far the project setup, the domain package, the database tables, signing in, recording results and the change log are built.
 
 ## Summary
 

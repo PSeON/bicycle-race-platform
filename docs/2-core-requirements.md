@@ -20,14 +20,14 @@ If time runs short, the order is: data integrity, security, usability, performan
 
 Wrong or lost results do more damage than any other failure.
 
-| ID    | Requirement                                                                                                                                                                                                    | Priority |
-| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| INT-1 | Saving results is all or nothing. Viewers never see half-saved results, or standings that do not match the results                                                                                             | Must     |
-| INT-2 | The same results always produce the same classifications, including the order of tied riders                                                                                                                   | Must     |
-| INT-3 | Impossible input is rejected with a clear message: a rider listed twice, a rider not on the start list, a finish time for a rider who already abandoned                                                        | Must     |
-| INT-4 | If two commissaires edit the same results, the second is warned instead of silently overwriting the first                                                                                                      | Should   |
-| INT-5 | Every change by an organiser or commissaire is logged: who, when, what, and the old and new values. Entries cannot be edited or deleted in the app. Only signed-in organisers and commissaires can see the log | Must     |
-| INT-6 | Automatic backups, with a tested restore                                                                                                                                                                       | Later    |
+| ID    | Requirement                                                                                                                                                                                                                                                                                                | Priority |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| INT-1 | Saving results is all or nothing. Viewers never see half-saved results, or standings that do not match the results                                                                                                                                                                                         | Must     |
+| INT-2 | The same results always produce the same classifications, including the order of tied riders                                                                                                                                                                                                               | Must     |
+| INT-3 | Impossible input is rejected with a clear message: a rider listed twice, a rider not on the start list, a finish time for a rider who already abandoned                                                                                                                                                    | Must     |
+| INT-4 | If two commissaires edit the same results, the second is warned instead of silently overwriting the first                                                                                                                                                                                                  | Should   |
+| INT-5 | Every change by an organiser or commissaire is logged: who, when, what, and the old and new values. Entries cannot be edited or deleted in the app, except that deleting a rider or team also removes their personal data from earlier entries. Only signed-in organisers and commissaires can see the log | Must     |
+| INT-6 | Automatic backups, with a tested restore                                                                                                                                                                                                                                                                   | Later    |
 
 ## Security
 
@@ -49,13 +49,14 @@ Wrong or lost results do more damage than any other failure.
 
 ## Privacy and legal
 
-| ID    | Requirement                                                                                                       | Priority |
-| ----- | ----------------------------------------------------------------------------------------------------------------- | -------- |
-| PRV-1 | Only rider data needed for a race is stored. Public pages and the public API show age, not the full date of birth | Must     |
-| PRV-2 | Abandons are published without medical details                                                                    | Must     |
-| PRV-3 | No advertising or third-party tracking. Only cookies needed for signing in are used                               | Must     |
-| PRV-4 | Seed data uses invented riders, teams and logos, so no real person is shown with made-up results or penalties     | Must     |
-| PRV-5 | A privacy notice, and a process for riders to request correction or removal of their data                         | Later    |
+| ID    | Requirement                                                                                                                                      | Priority |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
+| PRV-1 | Only rider data needed for a race is stored. Public pages and the public API show age, not the full date of birth                                | Must     |
+| PRV-2 | Abandons are published without medical details                                                                                                   | Must     |
+| PRV-3 | No advertising or third-party tracking. Only cookies needed for signing in are used                                                              | Must     |
+| PRV-4 | Seed data uses invented riders, teams and logos, so no real person is shown with made-up results or penalties                                    | Must     |
+| PRV-5 | A privacy notice, and a process for riders to request correction or removal of their data                                                        | Later    |
+| PRV-6 | Organisers can delete any data, also after publishing. Deleting a rider or team removes their personal data everywhere, including the change log | Must     |
 
 ## User interface
 

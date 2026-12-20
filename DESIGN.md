@@ -31,25 +31,28 @@ The MVP covers one complete flow:
 
 | Area            | Must                                                                      | Should                     |
 | --------------- | ------------------------------------------------------------------------- | -------------------------- |
-| Race setup      | Races, stages, teams, start lists, publishing, status                     | -                          |
+| Race setup      | Races, stages, teams, start lists, publishing, status, deletion           | -                          |
 | Results         | Finishes, sprints, climbs, abandons, penalties, confirmation, corrections | Suggested same-time groups |
 | Classifications | General, points, mountains                                                | Youth                      |
 | Change log      | Record and view all changes                                               | -                          |
 | Public pages    | Races, stages, classifications, riders, teams                             | -                          |
 | Demo            | Seed data, demo accounts                                                  | Simulated race in progress |
 
+**Anything can be deleted**, also after publishing, because data protection rules can require it. A team or rider with results in a published race becomes anonymous instead, so standings never change because of a deletion, and their details also leave the change log.
+
 **Where we stand out:** every result and standing shows its status, **provisional**, **official** or **official, corrected**, with the time of the last change. A revised result can change who wears the leader's jersey, so viewers must be able to tell. Fans also see each rider's **movement** since the previous stage, not only their position.
 
 ### Left out, and why
 
-| Feature                                  | Reason                                                         |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| Team classification and team time trials | Each needs its own rules, and the main flow works without them |
-| Features for team staff and media        | The public pages cover their main needs                        |
-| Data import and export                   | Seed data and manual entry are enough to show the flow         |
-| Registration and account management      | Demo accounts cover both roles                                 |
-| Notifications                            | Viewers see the latest state on the pages                      |
-| Historical statistics, fantasy, betting  | Established products lead, or outside the product's purpose    |
+| Feature                                  | Reason                                                                      |
+| ---------------------------------------- | --------------------------------------------------------------------------- |
+| Team classification and team time trials | Each needs its own rules, and the main flow works without them              |
+| Features for team staff and media        | The public pages cover their main needs                                     |
+| Data import and export                   | Seed data and manual entry are enough to show the flow                      |
+| Registration and account management      | Demo accounts cover both roles                                              |
+| Notifications                            | Viewers see the latest state on the pages                                   |
+| Removing deleted data from backups       | Backups come later (INT-6). Deleted data stays in a backup until it expires |
+| Historical statistics, fantasy, betting  | Established products lead, or outside the product's purpose                 |
 
 ## Domain model
 
@@ -137,10 +140,10 @@ Tables follow the domain model closely. The additions:
 
 | Table              | Addition                                                                              |
 | ------------------ | ------------------------------------------------------------------------------------- |
-| `race`             | `slug` for permanent addresses, and `version`, raised by every change                 |
+| `race`             | `slug` for its address, and `version`, raised by every change                         |
 | `result_set`       | `version`, to detect conflicting edits (INT-4)                                        |
 | `standings`        | One row per stage and classification, with the ranking as JSON                        |
-| `change_log_entry` | Old and new values as JSON. No code updates or deletes rows                           |
+| `change_log_entry` | Old and new values as JSON. Only anonymising updates rows, and no code deletes them   |
 | `start_list_entry` | Repeats `race_id`, so the database itself enforces unique riders and numbers per race |
 | `user`, `session`  | scrypt password hash, role, and the hash of the session token                         |
 

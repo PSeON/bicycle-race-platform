@@ -1,17 +1,18 @@
 # Design system
 
-This document describes how the fan app looks and why. The rules for writing styles are in [CSS conventions](./4-css-conventions.md).
+This document describes how the fan app and the administration app look and why. The rules for writing styles are in [CSS conventions](./4-css-conventions.md).
 
-The design system and the artboards of every page are Claude artifacts, and they are the source of truth for the look of the fan app. When the code and the artifacts disagree, the artifacts win.
+The design systems and the artboards of every page are Claude artifacts, and they are the source of truth for the look of each app. When the code and the artifacts disagree, the artifacts win.
 
-| Link                                              | Description           |
-| ------------------------------------------------- | --------------------- |
-| https://claude.ai/artifact/7hoiy23fErYzVVF4TjSdRh | Design system         |
-| https://claude.ai/artifact/FybXfGRM9C1mxuMsqHXVLe | Fan website artboards |
+| Link                                              | Description                  |
+| ------------------------------------------------- | ---------------------------- |
+| https://claude.ai/artifact/7hoiy23fErYzVVF4TjSdRh | Design system                |
+| https://claude.ai/artifact/FybXfGRM9C1mxuMsqHXVLe | Fan website artboards        |
+| https://claude.ai/artifact/7d7mgUDDNKz9q61UNguKuC | Administration design system |
 
 The design system uses the app's own class names, so its `tokens.css` and `components/bundle.css` match `frontend/fan/src/styles/tokens.scss` and the `.scss` file of each component. The bundle writes the app's media queries as container queries on the page, so an artboard of any width behaves like a browser window of that width.
 
-**Status: proposed.** It covers only the fan app. The administration app has its own look.
+**Status: proposed.** The administration design system is in review, and its artboards come next.
 
 ## See it
 
@@ -75,3 +76,19 @@ A page is a stack of sections. On a large screen, a section can place panels sid
 | Nothing there yet | Why it is empty, and when that changes                               |
 | Updates stopped   | A message at the bottom with the age of the page, which stays usable |
 | Not found, error  | What happened, and a link to continue                                |
+
+## Administration app
+
+The administration app is a close relative of the fan app. It uses the same colour scales, font, 4 px grid, status labels and start numbers, so a result looks the same on both sides. It differs where the work differs. Organisers and commissaires use a laptop, often under time pressure, and mostly the keyboard.
+
+- **A workspace, not a page.** A slim dark app bar sits over three panes:
+  - a tree of entity types: Races and Series, Teams and Riders, and the Change log;
+  - the list of items of the chosen type;
+  - the form of the open item.
+- **Commissaires see only Races and the Change log**, because they cannot change the rest.
+- **The list** has a filter, a sort order and a New button. It has checkboxes to delete one or more items. Every row is exactly 56 px high, so the list can show only the rows on screen and stay fast with tens of thousands of riders.
+- **Opening and ticking never look alike.** The open item has a pale cobalt wash. A ticked item only has a ticked box.
+- **Denser than the fan app.** Body text is 14/20 px, controls are 32 px and table rows 40 px. Numbers typed during finish entry are 16/24 px and bold, so a wrong digit stands out.
+- **Red means removal or an error.** Amber means "not final yet": provisional results, unsaved changes and warnings.
+- **Every action with consequences asks first** and states its effect (UI-12). Deleting lists the effect for each item, and asks to type the number of items when published data is affected.
+- **Widths.** From 1200 px all three panes show. Below that the tree folds to icons. Below 840 px the list opens over the form.

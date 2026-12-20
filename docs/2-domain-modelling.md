@@ -52,9 +52,9 @@ A race can have no stages or teams while it is a draft, but not once it is publi
 ## Basic types
 
 ```ts
-type DateTime = Date;         // a moment in UTC; plain Date is a calendar day
-type Seconds = number;        // whole seconds, rounded down
-type Hundredths = number;     // 0 to 99
+type DateTime = Date; // a moment in UTC; plain Date is a calendar day
+type Seconds = number; // whole seconds, rounded down
+type Hundredths = number; // 0 to 99
 type Progress = "upcoming" | "in progress" | "finished" | "cancelled";
 ```
 
@@ -65,15 +65,15 @@ Entered by organisers.
 ```ts
 // One race, held once: "Tour of Example 2026"
 type Race = {
-  name: string;                       // full public name, including the year
-  series?: RaceSeries;                // only if the race is part of a recurring event
-  format: "stage race" | "classic";   // a classic has exactly one stage
+  name: string; // full public name, including the year
+  series?: RaceSeries; // only if the race is part of a recurring event
+  format: "stage race" | "classic"; // a classic has exactly one stage
   startDate: Date;
   endDate: Date;
-  published: boolean;                 // false = draft, hidden from the public
+  published: boolean; // false = draft, hidden from the public
   progress: Progress;
-  youthBornOnOrAfter?: Date;          // limit for the youth classification
-  stages: Stage[];                    // in order
+  youthBornOnOrAfter?: Date; // limit for the youth classification
+  stages: Stage[]; // in order
   teams: TeamEntry[];
 };
 
@@ -88,19 +88,19 @@ type RaceSeries = {
 type Stage = {
   race: Race;
   number: number;
-  date: Date;                         // calendar day at the race
-  startTime: DateTime;                // individual time trials: when the first rider starts
+  date: Date; // calendar day at the race
+  startTime: DateTime; // individual time trials: when the first rider starts
   start: Place;
   finish: Place;
   distanceKm: number;
   type: "flat" | "hilly" | "mountain" | "individual time trial";
   progress: Progress;
-  locations: ScoringLocation[];       // exactly one is the finish
-  results?: ResultSet;                // missing until results are recorded
+  locations: ScoringLocation[]; // exactly one is the finish
+  results?: ResultSet; // missing until results are recorded
 };
 
 type Place = {
-  city: string;                       // or the nearest named place, such as a mountain pass
+  city: string; // or the nearest named place, such as a mountain pass
   country: string;
 };
 
@@ -109,10 +109,10 @@ type ScoringLocation = {
   stage: Stage;
   kind: "finish" | "sprint" | "climb";
   name: string;
-  km: number;                         // distance from the start
-  climbCategory?: "HC" | "1" | "2" | "3" | "4";  // climbs only, hardest first
-  points: number[];                   // by place; climbs count for mountains, others for points
-  bonuses?: Seconds[];                // by place: finish 10, 6, 4; sprint 3, 2, 1; never for climbs
+  km: number; // distance from the start
+  climbCategory?: "HC" | "1" | "2" | "3" | "4"; // climbs only, hardest first
+  points: number[]; // by place; climbs count for mountains, others for points
+  bonuses?: Seconds[]; // by place: finish 10, 6, 4; sprint 3, 2, 1; never for climbs
 };
 
 // Teams and riders exist independently of races
@@ -125,7 +125,7 @@ type Team = {
 type Rider = {
   name: string;
   nationality: string;
-  dateOfBirth: Date;                  // the public sees only the age
+  dateOfBirth: Date; // the public sees only the age
 };
 
 // A team taking part in a race
@@ -138,8 +138,8 @@ type TeamEntry = {
 // A rider's place on the start list
 type StartListEntry = {
   teamEntry: TeamEntry;
-  rider: Rider;                       // at most once per race
-  startNumber: number;                // unique within the race
+  rider: Rider; // at most once per race
+  startNumber: number; // unique within the race
 };
 ```
 
@@ -170,6 +170,23 @@ type StartListEntry = {
 | A sprint or climb has results | Remove it, or turn it into the other kind                                                                                               |
 | Always                        | Change names, dates, places, points and bonuses, as long as the order of stages stays the same after the start                          |
 
+**Deletion**
+
+Organisers can delete anything, also after publishing, because laws such as data protection rules can require it (PRV-6). The effect depends on what is deleted:
+
+| Deleted                                             | Effect                                                                                                                                   |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Race series                                         | Its races are unlinked and kept                                                                                                          |
+| Race                                                | Removed with its stages, start list, results and standings. Its pages no longer exist                                                    |
+| Team or rider on no start list, or only on drafts   | Removed, and taken off those start lists                                                                                                 |
+| Team or rider on the start list of a published race | Becomes anonymous: shown as "Removed team" or "Removed rider", with no other details. Start numbers, results and standings stay the same |
+
+- Anonymising cannot be undone, and also removes the details from earlier change log entries.
+- Results stay because removing a rider would move every rider behind them, and change confirmed results for reasons that have nothing to do with the race.
+- An anonymous rider keeps their places in every classification, including youth: only whether they were young enough is kept for each race.
+- Deleting a race can also delete the teams and riders that are in no other race, which removes a test race in one step.
+- Anonymous teams and riders do not count for unique names.
+
 ## Results
 
 Entered by commissaires.
@@ -180,7 +197,7 @@ type ResultSet = {
   stage: Stage;
   status: ResultStatus;
   lastChangedAt: DateTime;
-  outcomes: StageOutcome[];           // one per rider still in the race, once the finish is recorded
+  outcomes: StageOutcome[]; // one per rider still in the race, once the finish is recorded
   passages: Passage[];
   penalties: Penalty[];
 };
@@ -194,13 +211,18 @@ type StageOutcome = {
   outcome: Outcome;
 
   // Only for riders who finished
-  position?: number;                  // independent of time
-  recordedTime?: Seconds;             // measured; missing if the rider could not cross the line
-  awardedTime?: Seconds;              // what counts; shared by a same-time group
-  hundredths?: Hundredths;            // individual time trials only, to break ties
+  position?: number; // independent of time
+  recordedTime?: Seconds; // measured; missing if the rider could not cross the line
+  awardedTime?: Seconds; // what counts; shared by a same-time group
+  hundredths?: Hundredths; // individual time trials only, to break ties
 };
 
-type Outcome = "finished" | "did not start" | "abandoned" | "outside time limit" | "disqualified";
+type Outcome =
+  | "finished"
+  | "did not start"
+  | "abandoned"
+  | "outside time limit"
+  | "disqualified";
 
 // A rider's place at a sprint or climb
 type Passage = {
@@ -214,7 +236,7 @@ type Penalty = {
   resultSet: ResultSet;
   rider: StartListEntry;
   type: "time" | "points" | "mountains";
-  amount: number;                     // seconds or points
+  amount: number; // seconds or points
   reason: string;
 };
 ```
@@ -277,16 +299,16 @@ type ClassificationKind = "general" | "points" | "mountains" | "youth";
 type Standings = {
   kind: ClassificationKind;
   afterStage: Stage;
-  status: ResultStatus;               // the weakest status of the stages included
+  status: ResultStatus; // the weakest status of the stages included
   rows: StandingsRow[];
 };
 
 type StandingsRow = {
   rank: number;
   rider: StartListEntry;
-  score: number;                      // seconds or points
-  gap: number;                        // difference from the leader
-  movement?: number;                  // places gained since the previous stage that counted
+  score: number; // seconds or points
+  gap: number; // difference from the leader
+  movement?: number; // places gained since the previous stage that counted
 };
 ```
 
@@ -323,10 +345,11 @@ Never used in a calculation.
 
 ```ts
 type ChangeLogEntry = {
-  race?: Race;                        // missing if the change belongs to no race, such as a new series
+  race?: Race; // missing if the change belongs to no race, such as a new series, or the race was deleted
+  raceName?: string; // kept when the race is deleted
   at: DateTime;
-  by: User;                           // an organiser or commissaire
-  action: string;                     // "confirmed stage 4 results"
+  by: User; // an organiser or commissaire
+  action: string; // "confirmed stage 4 results"
   oldValue?: unknown;
   newValue?: unknown;
 };
@@ -337,7 +360,7 @@ type User = {
 };
 ```
 
-A change that affects several races, such as renaming a team, is logged once in each of them.
+A change that affects several races, such as renaming a team, is logged once in each of them. When a race is deleted, its entries stay with the race name, so the log still shows who deleted it.
 
 ## Worked example
 

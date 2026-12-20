@@ -75,37 +75,37 @@ Threads do not make the calculation itself faster, and other requests may slow d
 
 Tables follow the [domain model](./2-domain-modelling.md) closely. The differences are:
 
-| Table              | Addition                                                                                |
-| ------------------ | --------------------------------------------------------------------------------------- |
-| `race`             | `slug` for its address, and `version`, a number that increases with every change        |
-| `rider`, `team`    | `slug` for their addresses                                                              |
-| `result_set`       | `version`, used to detect conflicting edits (INT-4), and whether the finish is recorded |
-| `standings`        | One row per race, stage and classification, with the ranking as JSON                    |
-| `change_log_entry` | Old and new values as JSON, and whether the simulation made the change                  |
-| `user`, `session`  | Password hash, role and session expiry                                                  |
-| `simulation_step`  | Planned steps, when each is due and whether it is done                                  |
+| Table              | Addition                                                                                      |
+| ------------------ | --------------------------------------------------------------------------------------------- |
+| `race`             | `slug` for its address, and `version`, a number that increases with every change              |
+| `rider`, `team`    | `slug` for their addresses, and whether they are anonymous                                    |
+| `result_set`       | `version`, used to detect conflicting edits (INT-4), and whether the finish is recorded       |
+| `standings`        | One row per race, stage and classification, with the ranking as JSON                          |
+| `change_log_entry` | Old and new values as JSON, the race name as text, and whether the simulation made the change |
+| `user`, `session`  | Password hash, role and session expiry                                                        |
+| `simulation_step`  | Planned steps, when each is due and whether it is done                                        |
 
 ### Keys and rules
 
 This table lists only keys and rules that the fields do not make obvious.
 
-| Table              | Unique                                    | Other rules                                                                          |
-| ------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------ |
-| `race`             | `slug`                                    | Deleting its series clears the link                                                  |
-| `team`, `rider`    | `slug`                                    |                                                                                      |
-| `stage`            | race + number                             |                                                                                      |
-| `scoring_location` | stage, for rows of kind "finish"          | Distance is not negative                                                             |
-| `team_entry`       | race + team                               |                                                                                      |
-| `start_list_entry` | race + rider, race + start number         | Has its own `race_id`, see below                                                     |
-| `result_set`       | stage                                     |                                                                                      |
-| `stage_outcome`    | result set + rider, result set + position | Position and awarded time are present exactly when the outcome is "finished"         |
-| `passage`          | location + rider, location + place        |                                                                                      |
-| `penalty`          | -                                         | A rider can have several. Amount is above zero, reason is not empty                  |
-| `standings`        | stage + classification                    |                                                                                      |
-| `change_log_entry` | -                                         | Indexed by race and time. No code updates or deletes rows                            |
-| `session`          | token hash                                | Deleted with its user                                                                |
-| `failed_sign_in`   | -                                         | Indexed by source and time. The source is a hash of the username and network address |
-| `simulation_step`  | stage + order                             | Indexed by due time, for steps not yet done                                          |
+| Table              | Unique                                    | Other rules                                                                                                                                           |
+| ------------------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `race`             | `slug`                                    | Deleting its series clears the link. Deleting it deletes its stages, start list, results and standings, and clears the link of its change log entries |
+| `team`, `rider`    | `slug`                                    | Anonymising clears the details and replaces the slug with one made from the id, such as `removed-rider-482`                                           |
+| `stage`            | race + number                             |                                                                                                                                                       |
+| `scoring_location` | stage, for rows of kind "finish"          | Distance is not negative                                                                                                                              |
+| `team_entry`       | race + team                               |                                                                                                                                                       |
+| `start_list_entry` | race + rider, race + start number         | Has its own `race_id`, see below                                                                                                                      |
+| `result_set`       | stage                                     |                                                                                                                                                       |
+| `stage_outcome`    | result set + rider, result set + position | Position and awarded time are present exactly when the outcome is "finished"                                                                          |
+| `passage`          | location + rider, location + place        |                                                                                                                                                       |
+| `penalty`          | -                                         | A rider can have several. Amount is above zero, reason is not empty                                                                                   |
+| `standings`        | stage + classification                    |                                                                                                                                                       |
+| `change_log_entry` | -                                         | Indexed by race and time. Only anonymising updates rows, to remove personal data from old and new values. No code deletes rows                        |
+| `session`          | token hash                                | Deleted with its user                                                                                                                                 |
+| `failed_sign_in`   | -                                         | Indexed by source and time. The source is a hash of the username and network address                                                                  |
+| `simulation_step`  | stage + order                             | Indexed by due time, for steps not yet done                                                                                                           |
 
 - **`start_list_entry` repeats the race** already known through its team entry. Without it, the database could not check that a rider or number is unique across teams. A combined foreign key to `team_entry` (id and race) keeps the two equal.
 - **Some rules need several tables**, so services check them: a published race has a stage and a start list, every stage has a finish, and a result refers only to riders of the same race.
@@ -136,7 +136,8 @@ Every service that changes a race follows the same steps in one transaction:
 
 | Change                                                                      | Versions raised                                                  |
 | --------------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| A team or rider is edited                                                   | Every race they are entered in                                   |
+| A team or rider is edited, anonymised or deleted                            | Every race they are entered in                                   |
+| A race in a series is deleted                                               | Every other race in the series                                   |
 | A race in a series is published or renamed, or its dates or progress change | Every race in the series, because their pages link to each other |
 | A race joins or leaves a series                                             | That race, and every race in the series                          |
 | A series is renamed or deleted                                              | Every race in the series                                         |
@@ -241,23 +242,26 @@ This makes drafts hard to leak (SEC-2) and public answers easy to cache (PRF-6).
 
 ### Administration addresses
 
-| Method and address                                                                         | Who                | Purpose                                                                   |
-| ------------------------------------------------------------------------------------------ | ------------------ | ------------------------------------------------------------------------- |
-| `POST /session`, `GET /session`, `DELETE /session`                                         | Anyone, both roles | Sign in, see who is signed in, sign out                                   |
-| `GET` on races, stages and results                                                         | Both roles         | Data for editing. Only organisers see drafts                              |
-| `POST /races`, `PATCH /races/{race}`                                                       | Organiser          | Create a draft, change its details                                        |
-| `POST /races/{race}/stages`, `PUT` and `DELETE /stages/{id}`                               | Organiser          | Stages, each with its sprints and climbs                                  |
-| `PUT /races/{race}/start-list`                                                             | Organiser          | Replace the teams, riders and start numbers                               |
-| `GET` and `POST /teams` and `/riders`, `PUT /teams/{id}`, `/riders/{id}`                   | Organiser          | Teams and riders, shared by all races                                     |
-| `GET /scoring-defaults`                                                                    | Organiser          | Usual points and bonuses, for filling in new stages                       |
-| `POST /races/{race}/publish`, `finish`, `cancel`, `…/stages/{n}/start`, `finish`, `cancel` | Organiser          | Publication and progress                                                  |
-| `PUT …/stages/{n}/results/{section}`                                                       | Commissaire        | Replace one section: finish, withdrawals, a sprint or climb, or penalties |
-| `POST …/stages/{n}/results/confirm`                                                        | Commissaire        | Make results official                                                     |
-| `POST …/stages/{n}/simulation`                                                             | Commissaire        | Start the simulation                                                      |
-| `GET` and `POST /series`, `PATCH` and `DELETE /series/{id}`                                | Organiser          | Race series. A race is linked or unlinked with `PATCH /races/{race}`      |
-| `GET /races/{race}/changes`                                                                | Both roles         | Change log                                                                |
+| Method and address                                                                         | Who                | Purpose                                                                                            |
+| ------------------------------------------------------------------------------------------ | ------------------ | -------------------------------------------------------------------------------------------------- |
+| `POST /session`, `GET /session`, `DELETE /session`                                         | Anyone, both roles | Sign in, see who is signed in, sign out                                                            |
+| `GET` on races, stages and results                                                         | Both roles         | Data for editing. Only organisers see drafts                                                       |
+| `POST /races`, `PATCH /races/{race}`                                                       | Organiser          | Create a draft, change its details                                                                 |
+| `POST /races/{race}/stages`, `PUT` and `DELETE /stages/{id}`                               | Organiser          | Stages, each with its sprints and climbs                                                           |
+| `PUT /races/{race}/start-list`                                                             | Organiser          | Replace the teams, riders and start numbers                                                        |
+| `GET` and `POST /teams` and `/riders`, `PUT` and `DELETE /teams/{id}`, `/riders/{id}`      | Organiser          | Teams and riders, shared by all races. Deleting one with results in a published race anonymises it |
+| `DELETE /races/{race}`                                                                     | Organiser          | Delete a race, optionally with its teams and riders that are in no other race                      |
+| `GET /scoring-defaults`                                                                    | Organiser          | Usual points and bonuses, for filling in new stages                                                |
+| `POST /races/{race}/publish`, `finish`, `cancel`, `…/stages/{n}/start`, `finish`, `cancel` | Organiser          | Publication and progress                                                                           |
+| `PUT …/stages/{n}/results/{section}`                                                       | Commissaire        | Replace one section: finish, withdrawals, a sprint or climb, or penalties                          |
+| `POST …/stages/{n}/results/confirm`                                                        | Commissaire        | Make results official                                                                              |
+| `POST …/stages/{n}/simulation`                                                             | Commissaire        | Start the simulation                                                                               |
+| `GET` and `POST /series`, `PATCH` and `DELETE /series/{id}`                                | Organiser          | Race series. A race is linked or unlinked with `PATCH /races/{race}`                               |
+| `GET /races/{race}/changes`, `GET /changes`                                                | Both roles         | Change log of a race, or of everything, including entries of deleted races                         |
 
 - **Setup changes answer with the whole race**, so the app always shows the saved state, including what is still missing before publishing.
+- **Lists say what deleting would do.** Each team and rider in a list says whether it is on the start list of a published race, so the delete confirmation can state the effect before anything changes.
+- **Deleting several items sends one request for each.** Each is its own transaction and log entry, and the app reports any that failed.
 - **Setup uses the id of a stage, not its number.** Numbers follow from start times and can change. Repeating "delete stage 3" would otherwise delete the next stage too.
 - **Saves replace a whole section.** Sending the same save twice gives the same result, and the form matches the request.
 - **Actions with consequences have their own address**, such as publishing or confirming, so permissions and log entries stay clear.
@@ -277,10 +281,34 @@ Times are whole seconds, moments are UTC in ISO 8601, and riders are identified 
 {
   "version": 4,
   "outcomes": [
-    { "startNumber": 11, "outcome": "finished", "position": 1, "recordedTime": 18000, "awardedTime": 18000 },
-    { "startNumber": 21, "outcome": "finished", "position": 2, "recordedTime": 18000, "awardedTime": 18000 },
-    { "startNumber": 31, "outcome": "finished", "position": 3, "recordedTime": 18005, "awardedTime": 18005 },
-    { "startNumber": 51, "outcome": "finished", "position": 4, "recordedTime": 18060, "awardedTime": 18060 },
+    {
+      "startNumber": 11,
+      "outcome": "finished",
+      "position": 1,
+      "recordedTime": 18000,
+      "awardedTime": 18000
+    },
+    {
+      "startNumber": 21,
+      "outcome": "finished",
+      "position": 2,
+      "recordedTime": 18000,
+      "awardedTime": 18000
+    },
+    {
+      "startNumber": 31,
+      "outcome": "finished",
+      "position": 3,
+      "recordedTime": 18005,
+      "awardedTime": 18005
+    },
+    {
+      "startNumber": 51,
+      "outcome": "finished",
+      "position": 4,
+      "recordedTime": 18060,
+      "awardedTime": 18060
+    },
     { "startNumber": 41, "outcome": "abandoned" }
   ]
 }
@@ -306,7 +334,10 @@ All errors have one format, so forms can show them in place (UI-11):
   "code": "invalid_input",
   "message": "Some values need attention.",
   "fields": [
-    { "path": "outcomes.3.startNumber", "message": "Number 51 is already used in position 2." }
+    {
+      "path": "outcomes.3.startNumber",
+      "message": "Number 51 is already used in position 2."
+    }
   ]
 }
 ```
@@ -392,6 +423,7 @@ Inside each application, components are sorted into [atoms, components, sections
 - **Fans never download administration code** (PRF-5).
 - **`shared` stays small.** It holds only logic, so that a time or gap never reads differently in the two applications. Each application has its own components, styles and texts. They serve different people and look different, and a change for fans must not break result entry. The price is a little repeated code.
 - **Readable addresses** from the start, such as `/races/tour-of-example-2026/stages/4`, each with its own page title (SEO-1, SEO-2).
+- **The administration workspace** has a tree of entity types, a list of the chosen type, and the form of the chosen item, described in the [design system](./3-design-system.md). Lists are loaded whole and sorted and filtered in the browser. They show only the visible rows, each of a fixed height, so a list of tens of thousands of riders stays fast. **Reconsider when** a list no longer loads quickly: the API would then page, sort and filter it.
 - **Local times.** The browser shows start times in the viewer's time zone, with the zone named (UI-4).
 - **Development.** Each part has a development server in Docker that reloads when its code changes, and can be started alone. The gateway, the API and a separate development database start with either application, so addresses are the same as in production. Each Dockerfile builds both versions from the same lock file. The development version also contains the tools for checks. The commands are in the [README](../README.md#develop).
 
@@ -411,7 +443,7 @@ flowchart LR
 ```
 
 1. A small background container runs the same React fan app and saves each page as an HTML file, with its title, link preview and data built in.
-2. Pages are rendered again when a published race changes its setup, when a finish is recorded, and when results are confirmed or corrected. Sprints and climbs during a stage do not trigger it.
+2. Pages are rendered again when a published race changes its setup, when a finish is recorded, and when results are confirmed or corrected. Sprints and climbs during a stage do not trigger it. Deleting a race removes its files, and anonymising a rider or team renders their races again.
 3. The fan container serves the files. In the browser, React takes over and polls for live data as before.
 4. An address without a file returns 404 together with the normal app. A newly published race therefore still opens during the seconds before its files are ready.
 

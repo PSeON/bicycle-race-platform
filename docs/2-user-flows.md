@@ -4,16 +4,17 @@ This document describes the steps users take to complete their main tasks. It bu
 
 ## Summary
 
-| Flow                                                           | Who                    | Outcome                                       | Priority |
-| -------------------------------------------------------------- | ---------------------- | --------------------------------------------- | -------- |
-| [1. Set up and publish a race](#1-set-up-and-publish-a-race)   | Organiser              | The race is visible to the public             | Must     |
-| [2. Run a race day](#2-run-a-race-day)                         | Organiser              | Race and stage status match reality           | Must     |
-| [3. Record and confirm results](#3-record-and-confirm-results) | Commissaire            | Official results and updated standings        | Must     |
-| [4. Correct a result](#4-correct-a-result)                     | Commissaire            | Corrected results, clearly marked             | Must     |
-| [5. Follow a race](#5-follow-a-race)                           | Fan                    | Knows who leads, by how much and what changed | Must     |
-| [6. Check a team or a fact](#6-check-a-team-or-a-fact)         | Team staff, media      | Finds riders' standings or a citable result   | Must     |
-| [7. Review changes](#7-review-changes)                         | Organiser, commissaire | Knows who changed what, and when              | Must     |
-| [8. Watch a simulated stage](#8-watch-a-simulated-stage)       | Anyone trying the demo | Sees a race unfold without entering data      | Should   |
+| Flow                                                           | Who                    | Outcome                                                       | Priority |
+| -------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------- | -------- |
+| [1. Set up and publish a race](#1-set-up-and-publish-a-race)   | Organiser              | The race is visible to the public                             | Must     |
+| [2. Run a race day](#2-run-a-race-day)                         | Organiser              | Race and stage status match reality                           | Must     |
+| [3. Record and confirm results](#3-record-and-confirm-results) | Commissaire            | Official results and updated standings                        | Must     |
+| [4. Correct a result](#4-correct-a-result)                     | Commissaire            | Corrected results, clearly marked                             | Must     |
+| [5. Follow a race](#5-follow-a-race)                           | Fan                    | Knows who leads, by how much and what changed                 | Must     |
+| [6. Check a team or a fact](#6-check-a-team-or-a-fact)         | Team staff, media      | Finds riders' standings or a citable result                   | Must     |
+| [7. Review changes](#7-review-changes)                         | Organiser, commissaire | Knows who changed what, and when                              | Must     |
+| [8. Watch a simulated stage](#8-watch-a-simulated-stage)       | Anyone trying the demo | Sees a race unfold without entering data                      | Should   |
+| [9. Delete data](#9-delete-data)                               | Organiser              | Data is gone from public pages, personal data from everywhere | Must     |
 
 Flows 1, 2, 3 and 5 form the main chain:
 
@@ -38,7 +39,7 @@ sequenceDiagram
 
 ## Signing in
 
-Public pages need no account. Organisers and commissaires sign in from a link on any page and see the list of all races. Organisers also see drafts there.
+Public pages need no account. Organisers and commissaires sign in from a link on any page and see the list of all races. Organisers also see drafts there, and the lists of series, teams and riders.
 
 Each role sees only the actions it can take, and the server checks the role on every change (SEC-1). If a session expires, the user signs in again and returns to the same page.
 
@@ -233,16 +234,16 @@ Team staff and media use the same public pages as fans.
 
 1. Open a stage, rider or classification from a saved link.
 2. Check the result status, and when it last changed if it was corrected.
-3. Share the page address, which stays the same.
+3. Share the page address, which stays the same unless the race is deleted.
 
 ## 7. Review changes
 
 **Starts when:** an organiser or commissaire wants to know why something changed.
 
-1. Open the race's change log, which shows the newest entries first.
+1. Open the change log of a race, or of everything, which shows the newest entries first.
 2. Find the entry, and see who made the change, when, and the old and new values.
 
-The log cannot be edited and is not visible to the public. Viewers see only the corrected marker and its time.
+The log cannot be edited and is not visible to the public. Viewers see only the corrected marker and its time. Entries of a deleted race stay in the log of everything, with the race name.
 
 ## 8. Watch a simulated stage
 
@@ -255,3 +256,23 @@ _Should._ This lets someone trying the demo see the product working without ente
 5. Return to the stage, check the provisional results and confirm them, as in [flow 3](#3-record-and-confirm-results).
 
 The simulation stops at provisional results, so that a person makes the final decision. It marks the stage as in progress and then finished by itself, so there is no need to switch to the organiser account. These changes appear in the change log.
+
+## 9. Delete data
+
+**Starts when:** an organiser wants to remove test data, such as a race tried out on staging, or a rider asks for their data to be removed.
+
+1. Open the list of races, series, teams or riders, and select one or more items.
+2. Choose Delete. The confirmation states the effect of each item (UI-12):
+   - Removed, with everything inside it for a race.
+   - Anonymous, for a team or rider with results in a published race. Results and standings stay the same.
+3. When deleting a race, choose whether to also delete its teams and riders that are in no other race.
+4. If anything is published, type the race or item name to confirm, or the number of items when several are selected.
+
+Deleted pages show "not found" to the public. The change log records who deleted what, and the deleted personal data is removed from earlier entries too.
+
+**When something goes wrong**
+
+| Situation                                     | What the user sees                                                 |
+| --------------------------------------------- | ------------------------------------------------------------------ |
+| Someone else changed or deleted an item first | The confirmation lists it, and the other items are still deleted   |
+| A commissaire opens the list                  | No checkboxes or Delete button, because only organisers can delete |

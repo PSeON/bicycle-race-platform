@@ -8,7 +8,7 @@ The MVP covers one complete flow: an organiser sets up and publishes a race, a c
 
 | Area            | Must                                                                      | Should                     |
 | --------------- | ------------------------------------------------------------------------- | -------------------------- |
-| Race setup      | Races, stages, teams, start lists, publishing, status                     | -                          |
+| Race setup      | Races, stages, teams, start lists, publishing, status, deletion           | -                          |
 | Results         | Finishes, sprints, climbs, abandons, penalties, confirmation, corrections | Suggested same-time groups |
 | Classifications | General, points, mountains                                                | Youth                      |
 | Change log      | Record and view all changes                                               | -                          |
@@ -27,6 +27,7 @@ For organisers.
 - Add teams and riders, and give each rider a start number.
 - Publish the race. Until then it is a draft that the public cannot see.
 - Update race and stage status: upcoming, in progress, finished or cancelled.
+- Delete races, series, teams and riders, for example test data or a rider who asks for their data to be removed.
 
 **Rules**
 
@@ -35,6 +36,7 @@ For organisers.
 - Starting the first stage also marks the race as in progress.
 - The start list is locked once the first stage starts. Later changes are recorded as non-starts or abandons.
 - A cancelled stage does not count towards any classification.
+- Anything can be deleted, also after publishing. A team or rider with results in a published race becomes anonymous instead, so that standings do not change. The rules are in [Domain modelling](./2-domain-modelling.md#setup).
 
 ## Results
 
@@ -69,11 +71,11 @@ For organisers and commissaires.
 
 - Record every change to race setup, race and stage status, results and penalties, including publishing and confirming.
 - Show each entry with who made the change, when, what changed, and the old and new values.
-- View the log of a race, newest first.
+- View the log of a race, or of everything, newest first.
 
 **Rules**
 
-- Entries are added automatically and cannot be edited or deleted in the app.
+- Entries are added automatically and cannot be edited or deleted in the app. Deleting a rider or team also removes their details from earlier entries.
 - The public cannot see the log. Viewers see only the corrected marker and the time of the last change.
 
 ## Classifications

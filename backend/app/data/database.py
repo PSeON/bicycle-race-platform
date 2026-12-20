@@ -21,3 +21,19 @@ def open_sessions(url: URL) -> Generator[sessionmaker[Session]]:
         yield sessionmaker(engine, expire_on_commit=False)
     finally:
         engine.dispose()
+
+
+@contextmanager
+def open_snapshot(sessions: sessionmaker[Session]) -> Generator[Session]:
+    """Provide a read-only session in which all queries see the same moment (INT-1).
+
+    By default, a save between two queries could combine old results with new standings.
+    """
+    with sessions() as session:
+        session.connection(
+            execution_options={
+                "isolation_level": "REPEATABLE READ",
+                "postgresql_readonly": True,
+            }
+        )
+        yield session

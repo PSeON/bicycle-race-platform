@@ -18,7 +18,7 @@ These are the rules for both frontend applications. Their [structure](./3-archit
 
 **No accessibility linting yet.** `eslint-plugin-jsx-a11y` does not support ESLint 10. Until it does, accessibility is checked only [in the browser](./2-core-requirements.md#how-to-check-them).
 
-**API types need a separate setup.** `openapi-typescript` 7.13 accepts only TypeScript 5, so it cannot share an installation with TypeScript 6. It has its own small package, `tools/apiTypes`, with its own lock file. Its output is committed and never edited by hand, so normal builds do not need the generator. A check generates the file again and fails if it differs.
+**API types need a separate setup.** `openapi-typescript` 7.13 accepts only TypeScript 5, so it cannot share an installation with TypeScript 6. It has its own small package, `tools/apiTypes`, with its own lock file. Its output, `frontend/shared/apiTypes.d.ts`, is committed and never edited by hand, so normal builds do not need the generator. After changing the API, run `scripts/api-types.sh`. An API test fails until this is done.
 
 ## Packages
 

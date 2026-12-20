@@ -2,7 +2,7 @@
 
 This document explains how each part of the system works, one topic at a time, together with its trade-offs. For the whole picture, read [Technical design](./3-tech-design.md) first. Fields and racing rules are in [Domain modelling](./2-domain-modelling.md).
 
-**Status: accepted.** So far the project setup, the domain package, the database tables, signing in, race setup, recording results and the change log are built.
+**Status: accepted.** The project setup and the backend are built, except for the seed data and the simulation.
 
 ## Contents
 
@@ -34,6 +34,7 @@ backend/
   migrations/
   tests/
   lint.py         fixes, formats and checks the code of the backend
+  openapi.json    description of the API, written by write_openapi.py
 frontend/
   fan/            package, image and web server configuration
   admin/          the same for administration
@@ -225,13 +226,17 @@ This makes drafts hard to leak (SEC-2) and public answers easy to cache (PRF-6).
 
 ### Public addresses
 
-| Method and address                                   | Purpose                        |
-| ---------------------------------------------------- | ------------------------------ |
-| `GET /races`, `GET /races/{race}`                    | List of races, race overview   |
-| `GET /races/{race}/stages/{n}`                       | Stage details and results      |
-| `GET /races/{race}/stages/{n}/standings/{kind}`      | A classification after a stage |
-| `GET /races/{race}/riders/{rider}`, `…/teams/{team}` | Rider and team pages           |
-| `GET /races/{race}/version`                          | Small answer used for polling  |
+| Method and address                                   | Purpose                                                               |
+| ---------------------------------------------------- | --------------------------------------------------------------------- |
+| `GET /races`, `GET /races/{race}`                    | List of races, race overview                                          |
+| `GET /races/{race}/stages/{n}`                       | Stage details and results                                             |
+| `GET /races/{race}/stages/{n}/standings/{kind}`      | A classification after a stage. Empty if the stage does not count yet |
+| `GET /races/{race}/riders/{rider}`, `…/teams/{team}` | Rider and team pages                                                  |
+| `GET /races/{race}/version`                          | Small answer used for polling                                         |
+
+- **Drafts are left out in the queries themselves**, also where races link to others of their series.
+- **The list of races** starts with those in progress, then shows upcoming ones and those that are over.
+- **Each answer includes everything its page needs**, so a page makes one request, plus one for each new version.
 
 ### Administration addresses
 

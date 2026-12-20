@@ -143,7 +143,21 @@ services:
       - ./backend/migrations:/srv/migrations
       - ./backend/tests:/srv/tests
       - ./backend/lint.py:/srv/lint.py
+      - ./backend/write_openapi.py:/srv/write_openapi.py
+      - ./backend/openapi.json:/srv/openapi.json
       - ./backend/pyproject.toml:/srv/pyproject.toml:ro
+
+  # Generates the TypeScript types of the API, then stops. Started only by scripts/api-types.sh
+  api-types:
+    <<: *restricted
+    image: bicycle-race-platform/api-types:dev
+    pull_policy: never
+    build: tools/apiTypes
+    profiles: [tools]
+    user: ${DEV_UID:-1000}
+    volumes:
+      - ./backend/openapi.json:/work/openapi.json:ro
+      - ./frontend/shared:/work/shared
 
   # Separate from the database of the normal app, so unfinished changes cannot break it.
   database:

@@ -1,0 +1,4684 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Bicycle Race Platform",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/admin/session": {
+      "get": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Get Session",
+        "operationId": "get_session_api_admin_session_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Post Session",
+        "operationId": "post_session_api_admin_session_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Delete Session",
+        "operationId": "delete_session_api_admin_session_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/races": {
+      "get": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "List Races",
+        "operationId": "list_races_api_admin_races_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RaceSummary"
+                  },
+                  "type": "array",
+                  "title": "Response List Races Api Admin Races Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Post Race",
+        "operationId": "post_race_api_admin_races_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RaceInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}": {
+      "get": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Get Race For Editing",
+        "operationId": "get_race_for_editing_api_admin_races__slug__get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Patch Race",
+        "operationId": "patch_race_api_admin_races__slug__patch",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RaceChanges"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/start-list": {
+      "put": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Put Start List",
+        "operationId": "put_start_list_api_admin_races__slug__start_list_put",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StartListInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/stages": {
+      "post": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Post Stage",
+        "operationId": "post_stage_api_admin_races__slug__stages_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StageInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/stages/{stage_id}": {
+      "put": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Put Stage",
+        "operationId": "put_stage_api_admin_stages__stage_id__put",
+        "parameters": [
+          {
+            "name": "stage_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StageInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Remove Stage",
+        "operationId": "remove_stage_api_admin_stages__stage_id__delete",
+        "parameters": [
+          {
+            "name": "stage_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/publish": {
+      "post": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Post Publication",
+        "operationId": "post_publication_api_admin_races__slug__publish_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/finish": {
+      "post": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Post Race Finish",
+        "operationId": "post_race_finish_api_admin_races__slug__finish_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/cancel": {
+      "post": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Post Race Cancellation",
+        "operationId": "post_race_cancellation_api_admin_races__slug__cancel_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/stages/{stage_number}/start": {
+      "post": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Post Stage Start",
+        "operationId": "post_stage_start_api_admin_races__slug__stages__stage_number__start_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "stage_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/stages/{stage_number}/finish": {
+      "post": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Post Stage Finish",
+        "operationId": "post_stage_finish_api_admin_races__slug__stages__stage_number__finish_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "stage_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/stages/{stage_number}/cancel": {
+      "post": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Post Stage Cancellation",
+        "operationId": "post_stage_cancellation_api_admin_races__slug__stages__stage_number__cancel_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "stage_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/teams": {
+      "get": {
+        "tags": [
+          "teams and riders"
+        ],
+        "summary": "List Teams",
+        "operationId": "list_teams_api_admin_teams_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TeamOutput"
+                  },
+                  "type": "array",
+                  "title": "Response List Teams Api Admin Teams Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "teams and riders"
+        ],
+        "summary": "Post Team",
+        "operationId": "post_team_api_admin_teams_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/teams/{team_id}": {
+      "put": {
+        "tags": [
+          "teams and riders"
+        ],
+        "summary": "Put Team",
+        "operationId": "put_team_api_admin_teams__team_id__put",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TeamInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/riders": {
+      "get": {
+        "tags": [
+          "teams and riders"
+        ],
+        "summary": "List Riders",
+        "operationId": "list_riders_api_admin_riders_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RiderOutput"
+                  },
+                  "type": "array",
+                  "title": "Response List Riders Api Admin Riders Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "teams and riders"
+        ],
+        "summary": "Post Rider",
+        "operationId": "post_rider_api_admin_riders_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiderInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiderOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/riders/{rider_id}": {
+      "put": {
+        "tags": [
+          "teams and riders"
+        ],
+        "summary": "Put Rider",
+        "operationId": "put_rider_api_admin_riders__rider_id__put",
+        "parameters": [
+          {
+            "name": "rider_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Rider Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiderInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiderOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/series": {
+      "get": {
+        "tags": [
+          "series"
+        ],
+        "summary": "List Series",
+        "operationId": "list_series_api_admin_series_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SeriesOutput"
+                  },
+                  "type": "array",
+                  "title": "Response List Series Api Admin Series Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "series"
+        ],
+        "summary": "Post Series",
+        "operationId": "post_series_api_admin_series_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeriesInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/series/{series_id}": {
+      "patch": {
+        "tags": [
+          "series"
+        ],
+        "summary": "Patch Series",
+        "operationId": "patch_series_api_admin_series__series_id__patch",
+        "parameters": [
+          {
+            "name": "series_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Series Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SeriesChanges"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SeriesOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "series"
+        ],
+        "summary": "Remove Series",
+        "operationId": "remove_series_api_admin_series__series_id__delete",
+        "parameters": [
+          {
+            "name": "series_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Series Id"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/scoring-defaults": {
+      "get": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Get Scoring Defaults",
+        "operationId": "get_scoring_defaults_api_admin_scoring_defaults_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScoringDefaults"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/stages/{stage_number}/results": {
+      "get": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Get Stage Results",
+        "operationId": "get_stage_results_api_admin_races__slug__stages__stage_number__results_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "stage_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/stages/{stage_number}/results/withdrawals": {
+      "put": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Put Withdrawals",
+        "operationId": "put_withdrawals_api_admin_races__slug__stages__stage_number__results_withdrawals_put",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "stage_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutcomesInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/stages/{stage_number}/results/finish": {
+      "put": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Put Finish",
+        "operationId": "put_finish_api_admin_races__slug__stages__stage_number__results_finish_put",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "stage_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OutcomesInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/stages/{stage_number}/results/location-{location_id}": {
+      "put": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Put Passages",
+        "operationId": "put_passages_api_admin_races__slug__stages__stage_number__results_location__location_id__put",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "stage_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Number"
+            }
+          },
+          {
+            "name": "location_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Location Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PassagesInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/stages/{stage_number}/results/penalties": {
+      "put": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Put Penalties",
+        "operationId": "put_penalties_api_admin_races__slug__stages__stage_number__results_penalties_put",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "stage_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PenaltiesInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/stages/{stage_number}/results/confirm": {
+      "post": {
+        "tags": [
+          "results"
+        ],
+        "summary": "Post Confirmation",
+        "operationId": "post_confirmation_api_admin_races__slug__stages__stage_number__results_confirm_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "stage_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VersionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/changes": {
+      "get": {
+        "tags": [
+          "changes"
+        ],
+        "summary": "Get Changes",
+        "operationId": "get_changes_api_admin_races__slug__changes_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangesOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/public/races": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Get Races",
+        "operationId": "get_races_api_public_races_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/RaceListItem"
+                  },
+                  "type": "array",
+                  "title": "Response Get Races Api Public Races Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/public/races/{slug}": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Get Race",
+        "operationId": "get_race_api_public_races__slug__get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceAnswer"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/public/races/{slug}/version": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Get Version",
+        "description": "Return a number that rises with every change. Open pages ask for it often.",
+        "operationId": "get_version_api_public_races__slug__version_get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VersionAnswer"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/public/races/{slug}/stages/{stage_number}": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Get Stage",
+        "operationId": "get_stage_api_public_races__slug__stages__stage_number__get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "stage_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StageAnswer"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/public/races/{slug}/stages/{stage_number}/standings/{kind}": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Get Standings",
+        "operationId": "get_standings_api_public_races__slug__stages__stage_number__standings__kind__get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "stage_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Number"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/ClassificationKind"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StandingsAnswer"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/public/races/{slug}/riders/{rider_slug}": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Get Rider",
+        "operationId": "get_rider_api_public_races__slug__riders__rider_slug__get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "rider_slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Rider Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiderAnswer"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/public/races/{slug}/teams/{team_slug}": {
+      "get": {
+        "tags": [
+          "public"
+        ],
+        "summary": "Get Team",
+        "operationId": "get_team_api_public_races__slug__teams__team_slug__get",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "team_slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Team Slug"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TeamAnswer"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ChangeOutput": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          },
+          "by": {
+            "type": "string",
+            "title": "By"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "oldValue": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "newValue": {
+            "$ref": "#/components/schemas/JsonValue"
+          },
+          "isSimulated": {
+            "type": "boolean",
+            "title": "Issimulated"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "by",
+          "action",
+          "oldValue",
+          "newValue",
+          "isSimulated"
+        ],
+        "title": "ChangeOutput"
+      },
+      "ChangesOutput": {
+        "properties": {
+          "changes": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeOutput"
+            },
+            "type": "array",
+            "title": "Changes"
+          },
+          "nextBefore": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextbefore"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "changes",
+          "nextBefore"
+        ],
+        "title": "ChangesOutput"
+      },
+      "ClassificationKind": {
+        "type": "string",
+        "enum": [
+          "general",
+          "points",
+          "mountains",
+          "youth"
+        ],
+        "title": "ClassificationKind"
+      },
+      "ClimbCategory": {
+        "type": "string",
+        "enum": [
+          "HC",
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        "title": "ClimbCategory",
+        "description": "Listed from the hardest to the easiest, which is also the order for breaking ties."
+      },
+      "Departure": {
+        "properties": {
+          "stageNumber": {
+            "type": "integer",
+            "title": "Stagenumber"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stageNumber",
+          "outcome"
+        ],
+        "title": "Departure"
+      },
+      "ErrorAnswer": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "fields": {
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "type": "array",
+            "title": "Fields",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "ErrorAnswer"
+      },
+      "FieldError": {
+        "properties": {
+          "path": {
+            "type": "string",
+            "title": "Path"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "path",
+          "message"
+        ],
+        "title": "FieldError"
+      },
+      "FinishRow": {
+        "properties": {
+          "position": {
+            "type": "integer",
+            "title": "Position"
+          },
+          "rider": {
+            "$ref": "#/components/schemas/RiderLink"
+          },
+          "time": {
+            "type": "integer",
+            "title": "Time"
+          },
+          "gap": {
+            "type": "integer",
+            "title": "Gap"
+          },
+          "hundredths": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hundredths"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "position",
+          "rider",
+          "time",
+          "gap",
+          "hundredths"
+        ],
+        "title": "FinishRow"
+      },
+      "JsonValue": {},
+      "LocationInput": {
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LocationKind"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "km": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Km"
+          },
+          "climbCategory": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClimbCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "points": {
+            "items": {
+              "type": "integer",
+              "maximum": 1000.0,
+              "minimum": 0.0
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Points"
+          },
+          "bonuses": {
+            "items": {
+              "type": "integer",
+              "maximum": 1000.0,
+              "minimum": 0.0
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Bonuses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "km",
+          "points"
+        ],
+        "title": "LocationInput",
+        "description": "A sprint or climb. Existing ones keep their id, so recorded results stay with them."
+      },
+      "LocationKind": {
+        "type": "string",
+        "enum": [
+          "finish",
+          "sprint",
+          "climb"
+        ],
+        "title": "LocationKind"
+      },
+      "LocationOutput": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/LocationKind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "km": {
+            "type": "number",
+            "title": "Km"
+          },
+          "climbCategory": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClimbCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "points": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "bonuses": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Bonuses"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "km",
+          "climbCategory",
+          "points",
+          "bonuses"
+        ],
+        "title": "LocationOutput"
+      },
+      "LocationResult": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/LocationKind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "km": {
+            "type": "number",
+            "title": "Km"
+          },
+          "climbCategory": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClimbCategory"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "points": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Points"
+          },
+          "bonuses": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Bonuses"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/LocationRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "km",
+          "climbCategory",
+          "points",
+          "bonuses",
+          "rows"
+        ],
+        "title": "LocationResult"
+      },
+      "LocationRow": {
+        "properties": {
+          "place": {
+            "type": "integer",
+            "title": "Place"
+          },
+          "rider": {
+            "$ref": "#/components/schemas/RiderLink"
+          },
+          "points": {
+            "type": "integer",
+            "title": "Points"
+          },
+          "bonus": {
+            "type": "integer",
+            "title": "Bonus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "place",
+          "rider",
+          "points",
+          "bonus"
+        ],
+        "title": "LocationRow"
+      },
+      "Outcome": {
+        "type": "string",
+        "enum": [
+          "finished",
+          "did not start",
+          "abandoned",
+          "outside time limit",
+          "disqualified"
+        ],
+        "title": "Outcome"
+      },
+      "OutcomeMessage": {
+        "properties": {
+          "startNumber": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Startnumber"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": -1000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "recordedTime": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": -1000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recordedtime"
+          },
+          "awardedTime": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": -1000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Awardedtime"
+          },
+          "hundredths": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000.0,
+                "minimum": -1000000.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hundredths"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "startNumber",
+          "outcome"
+        ],
+        "title": "OutcomeMessage"
+      },
+      "OutcomesInput": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Version"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomeMessage"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Outcomes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "outcomes"
+        ],
+        "title": "OutcomesInput"
+      },
+      "PassagesInput": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Version"
+          },
+          "startNumbers": {
+            "items": {
+              "type": "integer",
+              "maximum": 1000000.0,
+              "minimum": -1000000.0
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Startnumbers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "startNumbers"
+        ],
+        "title": "PassagesInput",
+        "description": "The riders at a sprint or climb, in order."
+      },
+      "PassagesOutput": {
+        "properties": {
+          "locationId": {
+            "type": "integer",
+            "title": "Locationid"
+          },
+          "startNumbers": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Startnumbers"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "locationId",
+          "startNumbers"
+        ],
+        "title": "PassagesOutput"
+      },
+      "PenaltiesInput": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Version"
+          },
+          "penalties": {
+            "items": {
+              "$ref": "#/components/schemas/PenaltyMessage"
+            },
+            "type": "array",
+            "maxItems": 1000,
+            "title": "Penalties"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "penalties"
+        ],
+        "title": "PenaltiesInput"
+      },
+      "PenaltyMessage": {
+        "properties": {
+          "startNumber": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Startnumber"
+          },
+          "type": {
+            "$ref": "#/components/schemas/PenaltyType"
+          },
+          "amount": {
+            "type": "integer",
+            "maximum": 1000000.0,
+            "minimum": -1000000.0,
+            "title": "Amount"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 500,
+            "pattern": "^[^\\x00]*$",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "startNumber",
+          "type",
+          "amount",
+          "reason"
+        ],
+        "title": "PenaltyMessage"
+      },
+      "PenaltyRow": {
+        "properties": {
+          "rider": {
+            "$ref": "#/components/schemas/RiderLink"
+          },
+          "type": {
+            "$ref": "#/components/schemas/PenaltyType"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rider",
+          "type",
+          "amount",
+          "reason"
+        ],
+        "title": "PenaltyRow"
+      },
+      "PenaltyType": {
+        "type": "string",
+        "enum": [
+          "time",
+          "points",
+          "mountains"
+        ],
+        "title": "PenaltyType"
+      },
+      "Progress": {
+        "type": "string",
+        "enum": [
+          "upcoming",
+          "in progress",
+          "finished",
+          "cancelled"
+        ],
+        "title": "Progress"
+      },
+      "PublicSeries": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "otherRaces": {
+            "items": {
+              "$ref": "#/components/schemas/RaceLink"
+            },
+            "type": "array",
+            "title": "Otherraces"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "description",
+          "otherRaces"
+        ],
+        "title": "PublicSeries"
+      },
+      "RaceAnswer": {
+        "properties": {
+          "race": {
+            "$ref": "#/components/schemas/RaceHeader"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Startdate"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Enddate"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Countries"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicSeries"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/StageSummary"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "currentStage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Currentstage"
+          },
+          "latestResult": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultPreview"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "standings": {
+            "items": {
+              "$ref": "#/components/schemas/StandingsPreview"
+            },
+            "type": "array",
+            "title": "Standings"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/TeamSummary"
+            },
+            "type": "array",
+            "title": "Teams"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "race",
+          "startDate",
+          "endDate",
+          "countries",
+          "series",
+          "stages",
+          "currentStage",
+          "latestResult",
+          "standings",
+          "teams"
+        ],
+        "title": "RaceAnswer"
+      },
+      "RaceChanges": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[^\\x00]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "format": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RaceFormat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startdate"
+          },
+          "endDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Enddate"
+          },
+          "seriesId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seriesid"
+          },
+          "youthBornOnOrAfter": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Youthbornonorafter"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RaceChanges",
+        "description": "Only the details to change. The series and the youth limit can be removed with null."
+      },
+      "RaceFormat": {
+        "type": "string",
+        "enum": [
+          "stage race",
+          "classic"
+        ],
+        "title": "RaceFormat"
+      },
+      "RaceHeader": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "format": {
+            "$ref": "#/components/schemas/RaceFormat"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          },
+          "classifications": {
+            "items": {
+              "$ref": "#/components/schemas/ClassificationKind"
+            },
+            "type": "array",
+            "title": "Classifications"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "slug",
+          "name",
+          "format",
+          "progress",
+          "classifications"
+        ],
+        "title": "RaceHeader",
+        "description": "What every page of a race shows, and the version it was built from."
+      },
+      "RaceInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "format": {
+            "$ref": "#/components/schemas/RaceFormat"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Startdate"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Enddate"
+          },
+          "seriesId": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 2147483647.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seriesid"
+          },
+          "youthBornOnOrAfter": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Youthbornonorafter"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "format",
+          "startDate",
+          "endDate"
+        ],
+        "title": "RaceInput"
+      },
+      "RaceLink": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Startdate"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Enddate"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "startDate",
+          "endDate",
+          "progress"
+        ],
+        "title": "RaceLink"
+      },
+      "RaceListItem": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Startdate"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Enddate"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          },
+          "format": {
+            "$ref": "#/components/schemas/RaceFormat"
+          },
+          "countries": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Countries"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "startDate",
+          "endDate",
+          "progress",
+          "format",
+          "countries"
+        ],
+        "title": "RaceListItem"
+      },
+      "RaceOutput": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "format": {
+            "$ref": "#/components/schemas/RaceFormat"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Startdate"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Enddate"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "title": "Ispublished"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          },
+          "youthBornOnOrAfter": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Youthbornonorafter"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "series": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SeriesReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "publishingProblems": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Publishingproblems"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/StageOutput"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/TeamRosterOutput"
+            },
+            "type": "array",
+            "title": "Teams"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "format",
+          "startDate",
+          "endDate",
+          "isPublished",
+          "progress",
+          "youthBornOnOrAfter",
+          "version",
+          "series",
+          "publishingProblems",
+          "stages",
+          "teams"
+        ],
+        "title": "RaceOutput"
+      },
+      "RaceSummary": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "format": {
+            "$ref": "#/components/schemas/RaceFormat"
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Startdate"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Enddate"
+          },
+          "isPublished": {
+            "type": "boolean",
+            "title": "Ispublished"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "format",
+          "startDate",
+          "endDate",
+          "isPublished",
+          "progress"
+        ],
+        "title": "RaceSummary"
+      },
+      "ResultPreview": {
+        "properties": {
+          "stageNumber": {
+            "type": "integer",
+            "title": "Stagenumber"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResultStatus"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/FinishRow"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stageNumber",
+          "status",
+          "rows"
+        ],
+        "title": "ResultPreview"
+      },
+      "ResultStatus": {
+        "type": "string",
+        "enum": [
+          "provisional",
+          "official",
+          "official, corrected"
+        ],
+        "title": "ResultStatus"
+      },
+      "ResultsOutput": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastChangedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastchangedat"
+          },
+          "isFinishRecorded": {
+            "type": "boolean",
+            "title": "Isfinishrecorded"
+          },
+          "ridersInRace": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Ridersinrace"
+          },
+          "outcomes": {
+            "items": {
+              "$ref": "#/components/schemas/OutcomeMessage"
+            },
+            "type": "array",
+            "title": "Outcomes"
+          },
+          "passages": {
+            "items": {
+              "$ref": "#/components/schemas/PassagesOutput"
+            },
+            "type": "array",
+            "title": "Passages"
+          },
+          "penalties": {
+            "items": {
+              "$ref": "#/components/schemas/PenaltyMessage"
+            },
+            "type": "array",
+            "title": "Penalties"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "status",
+          "lastChangedAt",
+          "isFinishRecorded",
+          "ridersInRace",
+          "outcomes",
+          "passages",
+          "penalties"
+        ],
+        "title": "ResultsOutput"
+      },
+      "RiderAnswer": {
+        "properties": {
+          "race": {
+            "$ref": "#/components/schemas/RaceHeader"
+          },
+          "rider": {
+            "$ref": "#/components/schemas/RiderLink"
+          },
+          "age": {
+            "type": "integer",
+            "title": "Age"
+          },
+          "departure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Departure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "standingsAfterStage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standingsafterstage"
+          },
+          "standingsStatus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "standings": {
+            "items": {
+              "$ref": "#/components/schemas/RiderStanding"
+            },
+            "type": "array",
+            "title": "Standings"
+          },
+          "stages": {
+            "items": {
+              "$ref": "#/components/schemas/RiderStageResult"
+            },
+            "type": "array",
+            "title": "Stages"
+          },
+          "penalties": {
+            "items": {
+              "$ref": "#/components/schemas/RiderPenalty"
+            },
+            "type": "array",
+            "title": "Penalties"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "race",
+          "rider",
+          "age",
+          "departure",
+          "standingsAfterStage",
+          "standingsStatus",
+          "standings",
+          "stages",
+          "penalties"
+        ],
+        "title": "RiderAnswer"
+      },
+      "RiderEntryInput": {
+        "properties": {
+          "riderId": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Riderid"
+          },
+          "startNumber": {
+            "type": "integer",
+            "maximum": 9999.0,
+            "minimum": 1.0,
+            "title": "Startnumber"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "riderId",
+          "startNumber"
+        ],
+        "title": "RiderEntryInput"
+      },
+      "RiderEntryOutput": {
+        "properties": {
+          "riderId": {
+            "type": "integer",
+            "title": "Riderid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "startNumber": {
+            "type": "integer",
+            "title": "Startnumber"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "riderId",
+          "name",
+          "startNumber"
+        ],
+        "title": "RiderEntryOutput"
+      },
+      "RiderInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "nationality": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Nationality"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date",
+            "title": "Dateofbirth"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "nationality",
+          "dateOfBirth"
+        ],
+        "title": "RiderInput"
+      },
+      "RiderLink": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "nationality": {
+            "type": "string",
+            "title": "Nationality"
+          },
+          "startNumber": {
+            "type": "integer",
+            "title": "Startnumber"
+          },
+          "team": {
+            "$ref": "#/components/schemas/TeamLink"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "nationality",
+          "startNumber",
+          "team"
+        ],
+        "title": "RiderLink"
+      },
+      "RiderOutput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "nationality": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Nationality"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date",
+            "title": "Dateofbirth"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "nationality",
+          "dateOfBirth",
+          "id",
+          "slug"
+        ],
+        "title": "RiderOutput"
+      },
+      "RiderPenalty": {
+        "properties": {
+          "stageNumber": {
+            "type": "integer",
+            "title": "Stagenumber"
+          },
+          "type": {
+            "$ref": "#/components/schemas/PenaltyType"
+          },
+          "amount": {
+            "type": "integer",
+            "title": "Amount"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stageNumber",
+          "type",
+          "amount",
+          "reason"
+        ],
+        "title": "RiderPenalty"
+      },
+      "RiderStageResult": {
+        "properties": {
+          "stage": {
+            "$ref": "#/components/schemas/StageSummary"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          },
+          "position": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Position"
+          },
+          "time": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          },
+          "gap": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gap"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "stage",
+          "outcome",
+          "position",
+          "time",
+          "gap"
+        ],
+        "title": "RiderStageResult"
+      },
+      "RiderStanding": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ClassificationKind"
+          },
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "gap": {
+            "type": "integer",
+            "title": "Gap"
+          },
+          "movement": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Movement"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "rank",
+          "score",
+          "gap",
+          "movement"
+        ],
+        "title": "RiderStanding"
+      },
+      "Role": {
+        "type": "string",
+        "enum": [
+          "organiser",
+          "commissaire"
+        ],
+        "title": "Role"
+      },
+      "ScoringDefaults": {
+        "properties": {
+          "finishPoints": {
+            "additionalProperties": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/StageType"
+            },
+            "type": "object",
+            "title": "Finishpoints"
+          },
+          "finishBonuses": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Finishbonuses"
+          },
+          "sprintPoints": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Sprintpoints"
+          },
+          "sprintBonuses": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Sprintbonuses"
+          },
+          "climbPoints": {
+            "additionalProperties": {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            "propertyNames": {
+              "$ref": "#/components/schemas/ClimbCategory"
+            },
+            "type": "object",
+            "title": "Climbpoints"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "finishPoints",
+          "finishBonuses",
+          "sprintPoints",
+          "sprintBonuses",
+          "climbPoints"
+        ],
+        "title": "ScoringDefaults",
+        "description": "Usual points and bonuses, for filling in new stages."
+      },
+      "SeriesChanges": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[^\\x00]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "pattern": "^[^\\x00]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SeriesChanges",
+        "description": "Only the details to change. The description can be removed with null."
+      },
+      "SeriesInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "pattern": "^[^\\x00]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "title": "SeriesInput"
+      },
+      "SeriesOutput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "pattern": "^[^\\x00]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "id"
+        ],
+        "title": "SeriesOutput"
+      },
+      "SeriesReference": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "SeriesReference"
+      },
+      "SignInInput": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "password": {
+            "type": "string",
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "SignInInput"
+      },
+      "StageAnswer": {
+        "properties": {
+          "race": {
+            "$ref": "#/components/schemas/RaceHeader"
+          },
+          "stage": {
+            "$ref": "#/components/schemas/StageSummary"
+          },
+          "stageCount": {
+            "type": "integer",
+            "title": "Stagecount"
+          },
+          "lastChangedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastchangedat"
+          },
+          "finishPoints": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Finishpoints"
+          },
+          "finishBonuses": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Finishbonuses"
+          },
+          "finish": {
+            "items": {
+              "$ref": "#/components/schemas/FinishRow"
+            },
+            "type": "array",
+            "title": "Finish"
+          },
+          "withdrawals": {
+            "items": {
+              "$ref": "#/components/schemas/Withdrawal"
+            },
+            "type": "array",
+            "title": "Withdrawals"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/LocationResult"
+            },
+            "type": "array",
+            "title": "Locations"
+          },
+          "penalties": {
+            "items": {
+              "$ref": "#/components/schemas/PenaltyRow"
+            },
+            "type": "array",
+            "title": "Penalties"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "race",
+          "stage",
+          "stageCount",
+          "lastChangedAt",
+          "finishPoints",
+          "finishBonuses",
+          "finish",
+          "withdrawals",
+          "locations",
+          "penalties"
+        ],
+        "title": "StageAnswer"
+      },
+      "StageInput": {
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starttime"
+          },
+          "startCity": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Startcity"
+          },
+          "startCountry": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Startcountry"
+          },
+          "finishCity": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Finishcity"
+          },
+          "finishCountry": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Finishcountry"
+          },
+          "distanceKm": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000.0,
+                "minimum": 0.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Distancekm"
+          },
+          "type": {
+            "$ref": "#/components/schemas/StageType"
+          },
+          "finishPoints": {
+            "items": {
+              "type": "integer",
+              "maximum": 1000.0,
+              "minimum": 0.0
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Finishpoints"
+          },
+          "finishBonuses": {
+            "items": {
+              "type": "integer",
+              "maximum": 1000.0,
+              "minimum": 0.0
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Finishbonuses"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/LocationInput"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Locations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "date",
+          "startTime",
+          "startCity",
+          "startCountry",
+          "finishCity",
+          "finishCountry",
+          "distanceKm",
+          "type",
+          "finishPoints",
+          "finishBonuses",
+          "locations"
+        ],
+        "title": "StageInput"
+      },
+      "StageOutput": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starttime"
+          },
+          "startCity": {
+            "type": "string",
+            "title": "Startcity"
+          },
+          "startCountry": {
+            "type": "string",
+            "title": "Startcountry"
+          },
+          "finishCity": {
+            "type": "string",
+            "title": "Finishcity"
+          },
+          "finishCountry": {
+            "type": "string",
+            "title": "Finishcountry"
+          },
+          "distanceKm": {
+            "type": "number",
+            "title": "Distancekm"
+          },
+          "type": {
+            "$ref": "#/components/schemas/StageType"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          },
+          "resultStatus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "finishPoints": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Finishpoints"
+          },
+          "finishBonuses": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Finishbonuses"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/LocationOutput"
+            },
+            "type": "array",
+            "title": "Locations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "date",
+          "startTime",
+          "startCity",
+          "startCountry",
+          "finishCity",
+          "finishCountry",
+          "distanceKm",
+          "type",
+          "progress",
+          "resultStatus",
+          "finishPoints",
+          "finishBonuses",
+          "locations"
+        ],
+        "title": "StageOutput"
+      },
+      "StageSummary": {
+        "properties": {
+          "number": {
+            "type": "integer",
+            "title": "Number"
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "title": "Date"
+          },
+          "startTime": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Starttime"
+          },
+          "startCity": {
+            "type": "string",
+            "title": "Startcity"
+          },
+          "startCountry": {
+            "type": "string",
+            "title": "Startcountry"
+          },
+          "finishCity": {
+            "type": "string",
+            "title": "Finishcity"
+          },
+          "finishCountry": {
+            "type": "string",
+            "title": "Finishcountry"
+          },
+          "distanceKm": {
+            "type": "number",
+            "title": "Distancekm"
+          },
+          "type": {
+            "$ref": "#/components/schemas/StageType"
+          },
+          "progress": {
+            "$ref": "#/components/schemas/Progress"
+          },
+          "resultStatus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "number",
+          "date",
+          "startTime",
+          "startCity",
+          "startCountry",
+          "finishCity",
+          "finishCountry",
+          "distanceKm",
+          "type",
+          "progress",
+          "resultStatus"
+        ],
+        "title": "StageSummary"
+      },
+      "StageType": {
+        "type": "string",
+        "enum": [
+          "flat",
+          "hilly",
+          "mountain",
+          "individual time trial"
+        ],
+        "title": "StageType"
+      },
+      "StandingsAnswer": {
+        "properties": {
+          "race": {
+            "$ref": "#/components/schemas/RaceHeader"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ClassificationKind"
+          },
+          "afterStage": {
+            "type": "integer",
+            "title": "Afterstage"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lastChangedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastchangedat"
+          },
+          "stagesWithStandings": {
+            "items": {
+              "type": "integer"
+            },
+            "type": "array",
+            "title": "Stageswithstandings"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StandingsRowOutput"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "race",
+          "kind",
+          "afterStage",
+          "status",
+          "lastChangedAt",
+          "stagesWithStandings",
+          "rows"
+        ],
+        "title": "StandingsAnswer"
+      },
+      "StandingsPreview": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ClassificationKind"
+          },
+          "afterStage": {
+            "type": "integer",
+            "title": "Afterstage"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResultStatus"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/StandingsRowOutput"
+            },
+            "type": "array",
+            "title": "Rows"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "afterStage",
+          "status",
+          "rows"
+        ],
+        "title": "StandingsPreview"
+      },
+      "StandingsRowOutput": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "rider": {
+            "$ref": "#/components/schemas/RiderLink"
+          },
+          "score": {
+            "type": "integer",
+            "title": "Score"
+          },
+          "gap": {
+            "type": "integer",
+            "title": "Gap"
+          },
+          "movement": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Movement"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rank",
+          "rider",
+          "score",
+          "gap",
+          "movement"
+        ],
+        "title": "StandingsRowOutput"
+      },
+      "StartListInput": {
+        "properties": {
+          "teams": {
+            "items": {
+              "$ref": "#/components/schemas/TeamRosterInput"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Teams"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "teams"
+        ],
+        "title": "StartListInput"
+      },
+      "TeamAnswer": {
+        "properties": {
+          "race": {
+            "$ref": "#/components/schemas/RaceHeader"
+          },
+          "team": {
+            "$ref": "#/components/schemas/TeamLink"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "standingsAfterStage": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Standingsafterstage"
+          },
+          "standingsStatus": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ResultStatus"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "riders": {
+            "items": {
+              "$ref": "#/components/schemas/TeamRider"
+            },
+            "type": "array",
+            "title": "Riders"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "race",
+          "team",
+          "country",
+          "standingsAfterStage",
+          "standingsStatus",
+          "riders"
+        ],
+        "title": "TeamAnswer"
+      },
+      "TeamInput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{2,4}$",
+            "title": "Code"
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Country"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "code",
+          "country"
+        ],
+        "title": "TeamInput"
+      },
+      "TeamLink": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "code"
+        ],
+        "title": "TeamLink"
+      },
+      "TeamOutput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{2,4}$",
+            "title": "Code"
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Country"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "code",
+          "country",
+          "id",
+          "slug"
+        ],
+        "title": "TeamOutput"
+      },
+      "TeamRider": {
+        "properties": {
+          "rider": {
+            "$ref": "#/components/schemas/RiderLink"
+          },
+          "age": {
+            "type": "integer",
+            "title": "Age"
+          },
+          "departure": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Departure"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "standings": {
+            "items": {
+              "$ref": "#/components/schemas/RiderStanding"
+            },
+            "type": "array",
+            "title": "Standings"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rider",
+          "age",
+          "departure",
+          "standings"
+        ],
+        "title": "TeamRider"
+      },
+      "TeamRosterInput": {
+        "properties": {
+          "teamId": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Teamid"
+          },
+          "riders": {
+            "items": {
+              "$ref": "#/components/schemas/RiderEntryInput"
+            },
+            "type": "array",
+            "maxItems": 50,
+            "title": "Riders"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "teamId",
+          "riders"
+        ],
+        "title": "TeamRosterInput"
+      },
+      "TeamRosterOutput": {
+        "properties": {
+          "teamId": {
+            "type": "integer",
+            "title": "Teamid"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "riders": {
+            "items": {
+              "$ref": "#/components/schemas/RiderEntryOutput"
+            },
+            "type": "array",
+            "title": "Riders"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "teamId",
+          "name",
+          "code",
+          "riders"
+        ],
+        "title": "TeamRosterOutput"
+      },
+      "TeamSummary": {
+        "properties": {
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "country": {
+            "type": "string",
+            "title": "Country"
+          },
+          "riderCount": {
+            "type": "integer",
+            "title": "Ridercount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "slug",
+          "name",
+          "code",
+          "country",
+          "riderCount"
+        ],
+        "title": "TeamSummary"
+      },
+      "UserOutput": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "role"
+        ],
+        "title": "UserOutput"
+      },
+      "VersionAnswer": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "VersionAnswer"
+      },
+      "VersionInput": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Version"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "VersionInput",
+        "description": "The version the user was looking at, to notice changes by someone else (INT-4)."
+      },
+      "Withdrawal": {
+        "properties": {
+          "rider": {
+            "$ref": "#/components/schemas/RiderLink"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/Outcome"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "rider",
+          "outcome"
+        ],
+        "title": "Withdrawal"
+      }
+    }
+  }
+}

@@ -58,6 +58,8 @@ In development, changes to the code appear at once, without rebuilding. Start on
 | API            | Lint       | `scripts/lint-api.sh`   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api python lint.py` |
 |                | Unit tests | `scripts/test-api.sh`   | `docker compose -f docker-compose.dev.yml run --rm --build api pytest`                   |
 
+**After changing the API**, run `scripts/api-types.sh`. It updates the TypeScript types that both applications use.
+
 **To run only some tests**, add a part of the file name: `scripts/test-fan.sh classNames`, or `scripts/test-api.sh -k health`.
 
 The API tests use their own database, next to the development one, so they never change your development data.

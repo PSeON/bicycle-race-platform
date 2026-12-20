@@ -12,6 +12,7 @@ from app.routes import (
     admin_results,
     admin_session,
     admin_shared,
+    public,
 )
 from app.routes.dependencies import check_origin, forbid_caching
 from app.routes.errors import ErrorAnswer, add_error_handlers
@@ -47,6 +48,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     ):
         admin.include_router(module.router)
     app.include_router(admin)
+    app.include_router(public.router)
 
     @app.get("/health", include_in_schema=False)
     def get_health() -> dict[str, str]:

@@ -16,13 +16,14 @@ backend/
     seed/         invented races, teams and riders
   migrations/
   tests/
-  check.py        runs all checks of the backend
+  lint.py         fixes, formats and checks the code of the backend
 frontend/
   fan/            package, image and web server configuration
   admin/          the same for administration
   shared/         source code used by both
   buildTools/     build check for component names, lint rules
 gateway/          Caddy configuration and image, without application files
+scripts/          shortcuts for the development commands in the README
 tools/apiTypes/   separate package that generates API types
 docker-compose.yml       production
 docker-compose.dev.yml   development servers

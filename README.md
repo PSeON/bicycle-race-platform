@@ -41,35 +41,38 @@ Read more: [Short tour](./docs/short-tour.md)
 
 ### Develop
 
-In development, changes to the code appear at once, without rebuilding. Start only the part you work on:
+In development, changes to the code appear at once, without rebuilding. Start only the part you work on, with the script or the command:
 
-| Part           | Run                                                         | Open                        |
-| -------------- | ----------------------------------------------------------- | --------------------------- |
-| Public pages   | `docker compose -f docker-compose.dev.yml up --build fan`   | http://localhost:8081       |
-| Administration | `docker compose -f docker-compose.dev.yml up --build admin` | http://localhost:8081/admin |
-| API            | `docker compose -f docker-compose.dev.yml up --build api`   | http://localhost:8000/docs  |
+| Part           | Run                                                         | Open                        | Script                 |
+| -------------- | ----------------------------------------------------------- | --------------------------- | ---------------------- |
+| Public pages   | `docker compose -f docker-compose.dev.yml up --build fan`   | http://localhost:8081       | `scripts/dev-fan.sh`   |
+| Administration | `docker compose -f docker-compose.dev.yml up --build admin` | http://localhost:8081/admin | `scripts/dev-admin.sh` |
+| API            | `docker compose -f docker-compose.dev.yml up --build api`   | http://localhost:8000/docs  | `scripts/dev-api.sh`   |
+| Everything     | `docker compose -f docker-compose.dev.yml up --build`       | All of the above            | `scripts/dev-all.sh`   |
 
 - **Everything a part needs starts with it**: the gateway, the API and its database.
-- **To work on both applications**, name both in one command: `… up --build fan admin`. The gateway answers with an error (502) for one that is not running.
-- **Stop** the part with Ctrl+C. The gateway, API and database keep running, so the next start is faster. To stop them too: `docker compose -f docker-compose.dev.yml down`.
+- **An application that is not running** gives an error (502) from the gateway.
+- **Stop** the part with Ctrl+C. The gateway, API and database keep running, so the next start is faster. To stop them too: `docker compose -f docker-compose.dev.yml down`, or `scripts/dev-stop.sh`.
 - **Development has its own data**, separate from the normal app on port 8080. Both can run at the same time, but signing in to one signs you out of the other, because browsers share cookies between ports.
 - **The content security policy is looser in development.** Check finished work in the normal app: `docker compose up --build`.
 
-#### Checks
+#### Lint and test
 
-The development containers also check the code: formatting, linting, types, tests and, for the applications, the build.
+| Part           | Does       | Run                                                                                      | Script                  |
+| -------------- | ---------- | ---------------------------------------------------------------------------------------- | ----------------------- |
+| Public pages   | Lint       | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build fan npm run lint`   | `scripts/lint-fan.sh`   |
+| Administration | Lint       | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build admin npm run lint` | `scripts/lint-admin.sh` |
+| API            | Lint       | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api python lint.py` | `scripts/lint-api.sh`   |
+| Public pages   | Unit tests | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build fan npm run test`   | `scripts/test-fan.sh`   |
+| Administration | Unit tests | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build admin npm run test` | `scripts/test-admin.sh` |
+| API            | Unit tests | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api pytest`         | `scripts/test-api.sh`   |
 
-| Part           | Check everything                                                                          |
-| -------------- | ----------------------------------------------------------------------------------------- |
-| Public pages   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build fan npm run check`   |
-| Administration | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build admin npm run check` |
-| API            | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api python check.py` |
+- **Lint changes your files.** It fixes what it can, formats the code, and then checks types and, for the applications, the build. It fails if a problem remains.
+- **To run only some tests**, add a part of the file name: `scripts/test-fan.sh classNames`, or `scripts/test-api.sh -k health`.
 
-To format the code and fix what can be fixed, end the command with `npm run fix`, or `python check.py --fix` for the API. Single checks work the same way, such as `npm run test` or `pytest`.
+After changing `frontend/shared`, lint and test both applications, because each compiles it with its own packages.
 
-After changing `frontend/shared`, check both applications, because each compiles it with its own packages.
-
-The containers run as user 1000, so files they format still belong to you. If `id -u` shows another number, put `DEV_UID=$(id -u)` in front of the command.
+The containers run as user 1000, so files they format still belong to you. If `id -u` shows another number, put `DEV_UID=$(id -u)` in front of the commands. The scripts do this by themselves.
 
 #### Editor
 

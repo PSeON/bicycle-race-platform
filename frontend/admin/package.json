@@ -9,11 +9,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "check": "npm run format:check && npm run lint && tsc && npm run test && vite build --outDir /tmp/dist --emptyOutDir",
-    "fix": "npm run lint -- --fix && npm run format",
     "format": "cd .. && prettier --write admin shared buildTools tsconfig.base.json",
-    "format:check": "cd .. && prettier --check admin shared buildTools tsconfig.base.json",
-    "lint": "cd .. && eslint --config admin/eslint.config.js --max-warnings=0 admin shared buildTools",
+    "lint": "(cd .. && eslint --fix --config admin/eslint.config.js --max-warnings=0 admin shared buildTools); lint=$?; npm run format && [ $lint -eq 0 ] && tsc && vite build --outDir /tmp/dist --emptyOutDir",
     "test": "vitest run"
   },
   "dependencies": {

@@ -44,12 +44,12 @@ flowchart LR
 
 ## Workflows
 
-| Workflow | Runs on                              | Does                                                                  |
-| -------- | ------------------------------------ | --------------------------------------------------------------------- |
-| Check    | Every pull request                   | Runs the checks of each part, as three jobs at the same time          |
-| Preview  | Pull requests from this repository   | Builds images, starts or updates the copy, and posts its address      |
-| Clean up | Pull request closed, and every night | Deletes copies that are no longer needed, with their data             |
-| Release  | Merge to `main`                      | Builds images and updates staging. After approval, updates production |
+| Workflow | Runs on                              | Does                                                                                                                                              |
+| -------- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Check    | Every pull request                   | Runs lint and unit tests of each part, as three jobs at the same time. Also fails if lint changed a file, because then the code was not formatted |
+| Preview  | Pull requests from this repository   | Builds images, starts or updates the copy, and posts its address                                                                                  |
+| Clean up | Pull request closed, and every night | Deletes copies that are no longer needed, with their data                                                                                         |
+| Release  | Merge to `main`                      | Builds images and updates staging. After approval, updates production                                                                             |
 
 Only **Check** is planned, once the code is on GitHub. It needs no access to AWS.
 

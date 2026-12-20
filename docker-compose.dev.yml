@@ -2,8 +2,8 @@
 #   docker compose -f docker-compose.dev.yml up --build fan
 # Then open http://localhost:8081
 #
-# The same containers run the checks:
-#   docker compose -f docker-compose.dev.yml run --rm --no-deps fan npm run check
+# The same containers run lint and tests:
+#   docker compose -f docker-compose.dev.yml run --rm --no-deps --build fan npm run lint
 #
 # They run as user 1000, so files they change still belong to you. Set DEV_UID if yours differs.
 name: bicycle-race-platform-dev
@@ -102,7 +102,7 @@ services:
     volumes:
       - ./backend/app:/srv/app
       - ./backend/tests:/srv/tests
-      - ./backend/check.py:/srv/check.py
+      - ./backend/lint.py:/srv/lint.py
       - ./backend/pyproject.toml:/srv/pyproject.toml:ro
 
   # Separate from the database of the normal app, so unfinished changes cannot break it.

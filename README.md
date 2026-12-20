@@ -92,15 +92,16 @@ Who the platform is for, what it does, how it models bicycle racing and how peop
 
 How the system is built, why it is built that way and how it can grow.
 
-| Document                                              | Description                                                                                                         |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [Design document](./docs/3-tech-design.md)            | Technical design overview.                                                                                          |
-| [Architecture](./docs/3-architecture.md)              | The system's components, data model and API, and how data moves between them.                                       |
-| [Key decisions and trade-offs](./docs/3-decisions.md) | The reasoning behind the main technical choices.                                                                    |
-| [Scaling and evolution](./docs/3-scaling.md)          | How the design could support live tracking during a stage and many concurrent viewers.                              |
-| [Deployment](./docs/3-deployment.md)                  | How the platform could run on Amazon Web Services, with staging, production and temporary copies for pull requests. |
+| Document                                     | Description                                                                                                         |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [Design document](./docs/3-tech-design.md)   | The whole picture: components, technologies, key decisions and their trade-offs.                                    |
+| [Architecture](./docs/3-architecture.md)     | How each part works: data model, saving, calculation, API, security and frontend.                                   |
+| [Scaling and evolution](./docs/3-scaling.md) | How the design could support live tracking during a stage and many concurrent viewers.                              |
+| [Deployment](./docs/3-deployment.md)         | How the platform could run on Amazon Web Services, with staging, production and temporary copies for pull requests. |
 
 ## 4. Implementation
+
+The order of work and the approved packages are in the [Plan](./docs/4-plan.md).
 
 ### 4.1. Coding conventions
 

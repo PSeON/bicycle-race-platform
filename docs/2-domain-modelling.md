@@ -1,6 +1,6 @@
 # Domain modelling
 
-This document defines the main concepts of a bicycle race, how they relate, and the rules that connect them. It covers the features in [Features](./2-2-features.md).
+This document defines the main concepts of a bicycle race, how they relate, and the rules that connect them. It covers the features in [Features](./2-features.md).
 
 The definitions use TypeScript-like syntax to be precise and short. They are not source code: the backend is in Python, and database tables and the API belong in the architecture document.
 
@@ -357,6 +357,16 @@ A and B have the same total. B leads because B's time trial had fewer hundredths
 | A rider is disqualified after the stage was confirmed | The result set becomes corrected, and the standings change from that stage on                                                                       |
 | A rider is disqualified from an earlier stage         | Their later results stay on record, but the calculation ignores them. Other riders move up on those stages only if a commissaire corrects them      |
 | An abandon is withdrawn after later stages            | The rider gets "did not start" on the next recorded stage, so every finish stays complete. If they did take part, a commissaire corrects that stage |
+
+**Why a withdrawn abandon adds "did not start".** Without it, the finishes of later stages would no longer cover every rider in the race:
+
+| Option                                                 | Effect                                                                          |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------- |
+| **Record "did not start" on the next recorded stage**  | Every finish stays complete. The commissaire may need to correct that stage too |
+| Reject the change until the later stages are corrected | Cannot work: those stages reject the rider, who still counts as out of the race |
+| Change several stages in one save                      | Most exact, but needs its own screen for a rare case                            |
+
+The cost is that a "did not start" can be wrong until someone corrects it, and that an official later stage becomes marked as corrected.
 
 ## UCI regulations
 

@@ -83,7 +83,7 @@ Do not use the BEM separators `__` and `--`.
 
 **Class names in the HTML are exactly those in the source**, also in production. No tool may add a hash to them or shorten them, so a page can be inspected and any class found by searching the code. Hashes in the names of built files, such as `index-B4x9.css`, are fine: they let browsers cache files safely.
 
-Class names are global, so they are safe only because [component names are unique](./4-1-typescript-conventions.md#unique-component-names).
+Class names are global, so they are safe only because [component names are unique](./4-typescript-conventions.md#unique-component-names).
 
 ## Structure and nesting
 
@@ -194,4 +194,4 @@ SCSS is used for a few things that CSS cannot do. Otherwise, prefer plain CSS.
 
 ## Formatting
 
-The formatter in [TypeScript and React conventions](./4-1-typescript-conventions.md#tools) also covers CSS. No separate CSS linter is proposed: with two small applications, the rules above can be checked in review.
+The formatter in [TypeScript and React conventions](./4-typescript-conventions.md#tools) also covers CSS. No separate CSS linter is proposed: with two small applications, the rules above can be checked in review.

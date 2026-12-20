@@ -1,6 +1,6 @@
 # Target audiences
 
-This document describes who the platform is for, what each group needs, and which groups the MVP puts first. The features that meet these needs are described in [Features](./2-2-features.md).
+This document describes who the platform is for, what each group needs, and which groups the MVP puts first. The features that meet these needs are described in [Features](./2-features.md).
 
 ## Summary
 

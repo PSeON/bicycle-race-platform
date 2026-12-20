@@ -1,6 +1,6 @@
 # Competitor analysis
 
-This document describes the products our audiences can already use, what they do well, and what that means for the platform. The audiences are defined in [Target audiences](./2-1-target-audiences.md).
+This document describes the products our audiences can already use, what they do well, and what that means for the platform. The audiences are defined in [Target audiences](./2-target-audiences.md).
 
 Researched in December 2026 from public pages: vendor sites, app store listings and search results. No product was used hands-on. "Not found" means the reviewed sources did not mention a capability, not that it is missing.
 

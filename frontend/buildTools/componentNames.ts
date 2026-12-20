@@ -6,7 +6,7 @@ export type SourceFile = {
 const componentDeclaration =
   /^(?:export\s+)?(?:default\s+)?(?:(?:async\s+)?function|const|let|class)\s+([A-Z][A-Za-z0-9]*)/gm;
 
-/** Finds components that break the naming rules in docs/4-1-typescript-conventions.md. */
+/** Finds components that break the naming rules in docs/4-typescript-conventions.md. */
 export function findComponentProblems(files: readonly SourceFile[]): string[] {
   const problems: string[] = [];
   const firstPathByName = new Map<string, string>();

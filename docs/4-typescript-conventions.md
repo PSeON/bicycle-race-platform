@@ -1,8 +1,8 @@
 # TypeScript and React conventions
 
-These are the rules for both frontend applications. Their structure and live updates are described in [Technical design](./3-tech-design.md#frontend-applications), and styling in [CSS conventions](./4-1-css-conventions.md). Checked against current tool documentation in December 2026.
+These are the rules for both frontend applications. Their [structure](./3-architecture.md#frontend-applications) and [live updates](./3-architecture.md#reading-data-and-live-updates) are described in Architecture, and styling in [CSS conventions](./4-css-conventions.md). Checked against current tool documentation in December 2026.
 
-**Status: proposed.** The tools are [approved](./3-tech-design.md#approved-dependencies).
+**Status: proposed.** The tools are [approved](./4-plan.md#approved-dependencies).
 
 ## Tools
 
@@ -104,15 +104,15 @@ type SaveState =
 
 - **Types use `PascalCase`, functions and variables use `camelCase`.** The only exception is a component: it is a function, but React requires a capital letter. Constants are not written in `UPPER_CASE`, and types have no prefix such as `IRace` or `TRace`.
 - Properties use `camelCase` too, which matches the JSON of our API. Names in the generated API types stay as generated.
-- Folders follow the same rule as files: `StandingsTable/` for a component, `camelCase` for the rest. Style files are covered in [CSS conventions](./4-1-css-conventions.md#files). Names required by a tool, such as `vite.config.ts`, stay as they are.
+- Folders follow the same rule as files: `StandingsTable/` for a component, `camelCase` for the rest. Style files are covered in [CSS conventions](./4-css-conventions.md#files). Names required by a tool, such as `vite.config.ts`, stay as they are.
 - Use named exports. Import directly from the file, without `index.ts` files that only re-export.
 - `fan` and `admin` may import from `shared`, never from each other. `shared` imports from neither.
 - Keep a component, its styles and its tests in one folder.
-- Use the words of the [glossary](./2-3-domain-modelling.md#glossary).
+- Use the words of the [glossary](./2-domain-modelling.md#glossary).
 
 ## Unique component names
 
-**Every React component has a unique name across `fan`, `admin` and `shared`, whatever folder it is in.** A name then leads to exactly one file, one set of [class names](./4-1-css-conventions.md#class-names) and one entry in React's developer tools.
+**Every React component has a unique name across `fan`, `admin` and `shared`, whatever folder it is in.** A name then leads to exactly one file, one set of [class names](./4-css-conventions.md#class-names) and one entry in React's developer tools.
 
 - Each `.tsx` file defines one component, with the same name as the file. Small helper components get their own file too.
 - If two components need the same name, add what makes them different: `FanStageHeader` and `AdminStageHeader`, not two `StageHeader`.
@@ -172,7 +172,7 @@ Requirements are listed in [Core design requirements](./2-core-requirements.md#a
 
 ## Tests
 
-What to test is listed in [Technical design](./3-tech-design.md#testing).
+What to test is listed in [Architecture](./3-architecture.md#testing).
 
 - Keep logic in plain functions and reducers, and test those directly. No simulated browser is installed, and none is needed for this.
 - Check complete screens in Chrome.

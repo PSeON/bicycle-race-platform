@@ -4,7 +4,7 @@ This document lists the qualities the platform needs beyond its features: how it
 
 **Status: proposed**, except for INT-5, SEC-10, SEC-12, SEC-13, PRV-4, SEO-3, SEO-4 and SEO-6, which are accepted. The other requirements are suggestions until the developer accepts them. Numeric targets are starting points and have not been measured.
 
-They build on the other product documents, which take precedence if they disagree: [Target audiences](./2-1-target-audiences.md), [Competitors](./2-1-competitors.md) and [Features](./2-2-features.md).
+They build on the other product documents, which take precedence if they disagree: [Target audiences](./2-target-audiences.md), [Competitors](./2-competitors.md) and [Features](./2-features.md).
 
 ## Priorities
 
@@ -125,7 +125,7 @@ Many fans arrive from a search engine or a shared link, usually to a specific st
 | SEO-6 | The first response also includes a description and a link preview for shared links                                                                           | Should   |
 | SEO-7 | A sitemap, canonical addresses and [SportsEvent](https://schema.org/SportsEvent) structured data                                                             | Later    |
 
-SEO-3, SEO-4 and SEO-6 are met together by one later step, described in [Technical design](./3-tech-design.md#later-step-pre-rendered-fan-pages). Until then, search engines must run JavaScript to read a page, link previews are the same for every page, and a missing page shows a "not found" message without the 404 status.
+SEO-3, SEO-4 and SEO-6 are met together by one later step, described in [Architecture](./3-architecture.md#later-step-pre-rendered-fan-pages). Until then, search engines must run JavaScript to read a page, link previews are the same for every page, and a missing page shows a "not found" message without the 404 status.
 
 ## Reliability and operations
 

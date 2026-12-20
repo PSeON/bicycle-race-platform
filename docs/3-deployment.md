@@ -1,6 +1,6 @@
 # Deployment
 
-This document describes how the platform would run on Amazon Web Services (AWS) and be deployed from GitHub. Running it locally is covered in the [README](../README.md#getting-started), and growth beyond this setup in [Scaling and evolution](./3-3-scaling.md).
+This document describes how the platform would run on Amazon Web Services (AWS) and be deployed from GitHub. Running it locally is covered in the [README](../README.md#getting-started), and growth beyond this setup in [Scaling and evolution](./3-scaling.md).
 
 **Status: accepted as a design.** No deployment is planned, and nothing here has been run on AWS. The [preparation](#what-the-project-must-support) is part of the project, the rest is not.
 
@@ -55,12 +55,12 @@ Only **Check** is planned, once the code is on GitHub. It needs no access to AWS
 
 ## Risks
 
-| Risk                                                         | Response                                                                                                                             |
-| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Pull requests run code nobody has reviewed                   | Their server has no access to staging or production. Requests from outside contributors are checked, but never deployed              |
-| Previews show unfinished work to strangers                   | They are protected with a password and excluded from search engines                                                                  |
-| Returning to an older version does not undo database changes | Migrations work with both the previous and the new version: add first, remove in a later release                                     |
-| Each deployment interrupts the site for a few seconds        | Accepted while the API [runs as one process](./3-2-decisions.md#simulation-inside-the-api). Production is not updated during a stage |
+| Risk                                                         | Response                                                                                                                                           |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pull requests run code nobody has reviewed                   | Their server has no access to staging or production. Requests from outside contributors are checked, but never deployed                            |
+| Previews show unfinished work to strangers                   | They are protected with a password and excluded from search engines                                                                                |
+| Returning to an older version does not undo database changes | Migrations work with both the previous and the new version: add first, remove in a later release                                                   |
+| Each deployment interrupts the site for a few seconds        | Accepted while the API [runs as one process](./3-architecture.md#why-the-simulation-runs-inside-the-api). Production is not updated during a stage |
 
 ## What the project must support
 
@@ -73,4 +73,4 @@ Only **Check** is planned, once the code is on GitHub. It needs no access to AWS
 | A Compose file for servers, which gets images from a registry instead of building them                                                      | Step 8   |
 | Deployment instructions in the README, marked as not tested on AWS                                                                          | Step 8   |
 
-The steps are those in [Order of work](./3-tech-design.md#order-of-work).
+The steps are those in [Order of work](./4-plan.md#order-of-work).

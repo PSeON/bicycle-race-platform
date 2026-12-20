@@ -2,7 +2,7 @@
 
 This document describes how the platform could serve many more viewers, show live positions and grow new features. **It is design only. None of it will be built in the MVP**, and all traffic figures are assumptions used for estimates.
 
-It starts from the system in [Technical design](./3-tech-design.md) and [Architecture](./3-1-architecture.md).
+It starts from the system in [Technical design](./3-tech-design.md) and [Architecture](./3-architecture.md).
 
 ## Where the load comes from
 

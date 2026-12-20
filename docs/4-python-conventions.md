@@ -1,8 +1,8 @@
 # Python conventions
 
-These are the rules for the backend code. Layers, the code layout and transaction steps are described in [Architecture](./3-1-architecture.md), and the reasons for synchronous code in [Key decisions](./3-2-decisions.md#python-code-synchronous). Checked against current tool documentation in December 2026.
+These are the rules for the backend code. Layers, the code layout and transaction steps are described in [Architecture](./3-architecture.md), including the reasons for [synchronous code](./3-architecture.md#why-synchronous-python). Checked against current tool documentation in December 2026.
 
-**Status: proposed.** The tools are [approved](./3-tech-design.md#approved-dependencies).
+**Status: proposed.** The tools are [approved](./4-plan.md#approved-dependencies).
 
 ## Tools
 
@@ -47,7 +47,7 @@ Checks run in the development container. The commands are in the [README](../REA
 
 ## Names and comments
 
-- Use the words of the [glossary](./2-3-domain-modelling.md#glossary): `awarded_time`, not `final_time`.
+- Use the words of the [glossary](./2-domain-modelling.md#glossary): `awarded_time`, not `final_time`.
 - Functions say what they do (`confirm_results`). Yes/no values read as statements (`is_published`).
 - Avoid modules called `utils` or `helpers`. Name them after their content.
 - Comments explain why, not what. Rules taken from the UCI regulations cite the article.
@@ -133,14 +133,14 @@ def put_finish(
 
 ## Errors and logs
 
-- Services raise their own exceptions, such as `VersionConflict`. One handler turns them, and FastAPI's own validation errors, into the [common error format](./3-1-architecture.md#errors). Services never raise `HTTPException`.
+- Services raise their own exceptions, such as `VersionConflict`. One handler turns them, and FastAPI's own validation errors, into the [common error format](./3-architecture.md#errors). Services never raise `HTTPException`.
 - Catch only exceptions you can handle. A bare `except`, or one that hides the error, is not allowed.
 - Use the standard `logging` module with one logger per module. Log an error once, where it is handled, with the race and stage but no request body, password or cookie (OPS-5).
 - Settings come from environment variables, are read once at startup and fail immediately if missing.
 
 ## Tests
 
-What to test is listed in [Technical design](./3-tech-design.md#testing).
+What to test is listed in [Architecture](./3-architecture.md#testing).
 
 - Name a test after the rule it proves: `test_abandoned_rider_leaves_all_classifications`.
 - Use `parametrize` for several cases of one rule, and small builder functions for test data.

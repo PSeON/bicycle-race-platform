@@ -1,6 +1,6 @@
 # Features
 
-This document describes what the platform does, what belongs in the MVP, and what was left out and why. It builds on the needs in [Target audiences](./2-1-target-audiences.md) and the findings in [Competitors](./2-1-competitors.md).
+This document describes what the platform does, what belongs in the MVP, and what was left out and why. It builds on the needs in [Target audiences](./2-target-audiences.md) and the findings in [Competitors](./2-competitors.md).
 
 ## Summary
 
@@ -94,7 +94,7 @@ Calculated by the system from recorded results and penalties, and never edited b
 - Each rider's movement since the previous stage is calculated for every classification.
 - One-day classics show only the race result, without classifications.
 
-Tie-breaking and same-time groups follow the rules in [Domain modelling](./2-3-domain-modelling.md), which were checked against the UCI regulations.
+Tie-breaking and same-time groups follow the rules in [Domain modelling](./2-domain-modelling.md), which were checked against the UCI regulations.
 
 ## Public pages
 

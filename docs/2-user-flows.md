@@ -1,6 +1,6 @@
 # User flows
 
-This document describes the steps users take to complete their main tasks. It builds on the needs in [Target audiences](./2-1-target-audiences.md), the scope in [Features](./2-2-features.md) and the rules in [Domain modelling](./2-3-domain-modelling.md), which take precedence if they disagree. Codes such as UI-12 refer to [Core design requirements](./2-core-requirements.md).
+This document describes the steps users take to complete their main tasks. It builds on the needs in [Target audiences](./2-target-audiences.md), the scope in [Features](./2-features.md) and the rules in [Domain modelling](./2-domain-modelling.md), which take precedence if they disagree. Codes such as UI-12 refer to [Core design requirements](./2-core-requirements.md).
 
 ## Summary
 
@@ -210,7 +210,7 @@ While the race is in progress, pages update without a reload and keep the reader
 └──────────────────────────────┘
 ```
 
-The figures come from the [worked example](./2-3-domain-modelling.md#worked-example).
+The figures come from the [worked example](./2-domain-modelling.md#worked-example).
 
 **Variations**
 

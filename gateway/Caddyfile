@@ -12,23 +12,8 @@
 	}
 }
 
-# File names of assets contain a hash, so an existing file never changes.
-(assets) {
-	@found file
-	header @found Cache-Control "public, max-age=31536000, immutable"
-	file_server
-}
-
-# Every other address opens the application, which then shows the right page.
-(application) {
-	header Cache-Control no-cache
-	try_files {path} /index.html
-	file_server
-}
-
 :80 {
 	encode zstd gzip
-
 	import security
 
 	@admin path /admin /admin/*
@@ -38,27 +23,12 @@
 		reverse_proxy api:8000
 	}
 
-	# Assets come first: a missing one is a real 404, not the application's start page.
-	handle /admin/assets/* {
-		root * /srv
-		import assets
-	}
-
-	handle /assets/* {
-		root * /srv/fan
-		import assets
-	}
-
-	redir /admin /admin/
-
-	handle_path /admin/* {
-		root * /srv/admin
-		import application
+	handle @admin {
+		reverse_proxy admin:80
 	}
 
 	handle {
-		root * /srv/fan
-		import application
+		reverse_proxy fan:80
 	}
 
 	# Error answers do not pass through the rules above, so they need the headers too.

@@ -8,7 +8,7 @@ These are the rules for both frontend applications. Their structure and live upd
 
 | Job           | Tool                          | Rule                                                                                                      |
 | ------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Packages      | npm                           | One `package-lock.json` for the workspace. Images install with `npm ci` (OPS-4)                           |
+| Packages      | npm                           | `fan` and `admin` each have their own `package.json` and lock file. Images install with `npm ci` (OPS-4)  |
 | Type checking | TypeScript 6                  | `tsc --noEmit` runs before every build, because Vite does not check types                                 |
 | Linting       | ESLint with typescript-eslint | Strict type-aware rules and the React rules. It also stops imports between `fan` and `admin`. No warnings |
 | Formatting    | Prettier                      | Default settings, also for SCSS, JSON and HTML                                                            |
@@ -20,16 +20,28 @@ These are the rules for both frontend applications. Their structure and live upd
 
 **API types need a separate setup.** `openapi-typescript` 7.13 accepts only TypeScript 5, so it cannot share an installation with TypeScript 6. It has its own small package, `tools/apiTypes`, with its own lock file. Its output is committed and never edited by hand, so normal builds do not need the generator. A check generates the file again and fails if it differs.
 
+## Packages
+
+| Folder                           | Contains                                                            |
+| -------------------------------- | ------------------------------------------------------------------- |
+| `frontend/fan`, `frontend/admin` | Everything needed to build and run that application                 |
+| `frontend`                       | Tools that check all the code: ESLint, Prettier, Vitest, TypeScript |
+| `frontend/shared`                | Source code only, without packages of its own                       |
+
+- **An application lists every package it uses.** One installed only in `frontend` works on a developer's computer, but breaks the image build.
+- **`shared` is compiled with the packages of the application that uses it.** Each application can therefore upgrade alone, as long as `shared` works with both versions.
+- **Keep the versions equal unless there is a reason not to**, and update `frontend` together with the applications.
+
 ## Install scripts are disabled
 
-Packages can run their own code while being installed, with full access to the machine. This is a common way to spread malware, so it is switched off in `frontend/.npmrc`, which is committed:
+Packages can run their own code while being installed, with full access to the machine. This is a common way to spread malware, so it is switched off in the `.npmrc` of every package, which is committed:
 
 ```ini
 ignore-scripts=true
 ```
 
 - **Set it in the project**, not only on one computer. npm 12 blocks these scripts of dependencies by default, but older versions, including npm 11, run them.
-- **Every folder with its own `package.json` and lock file needs this file**, including the separate package for API types. npm does not read it from a parent project.
+- **Every folder with its own `package.json` and lock file needs this file**, as `frontend`, `fan`, `admin` and `tools/apiTypes` do. npm does not read it from a parent folder.
 - **Docker images copy `.npmrc` before running `npm ci`.** Otherwise the setting has no effect there.
 - **Do not use `pre` and `post` scripts** in our own `package.json`, such as `prebuild`. This setting skips them without a warning. Call each step directly: `"build": "tsc --noEmit && vite build"`.
 - **If a package does not work without its install script**, look for another one. An exception needs the developer's approval.
@@ -111,7 +123,7 @@ type SaveState =
 - If two components need the same name, add what makes them different: `FanStageHeader` and `AdminStageHeader`, not two `StageHeader`.
 - Names that differ only in capital letters count as the same, because some file systems do not tell them apart.
 
-**The build enforces this.** A small Vite plugin of our own, with no extra dependency, runs at the start of each build and in the development server. It always reads all three folders, even when only one application is built. The build stops if:
+**The build enforces this.** A small Vite plugin of our own, with no extra dependency, runs at the start of each build and in the development server. On a developer's computer it always reads all three folders, even when only one application is built. A Docker image contains only its own application and `shared`, so a name used in both `fan` and `admin` is found by `tools/check.py`, not by the image build. The build stops if:
 
 - two components have the same name, with both file paths in the message;
 - a file defines a component with a different name than its own, or more than one.

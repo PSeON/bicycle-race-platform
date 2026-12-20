@@ -17,12 +17,13 @@ The first start takes a few minutes, because it downloads and builds everything.
 
 If port 8080 is already in use, change the first number of `"8080:80"` in `docker-compose.yml`.
 
-| To                              | Run                                                  |
-| ------------------------------- | ---------------------------------------------------- |
-| Stop the app and keep its data  | `docker compose down`                                |
-| Delete all data and start fresh | `docker compose down --volumes`, then start again    |
-| Rebuild after changing the code | `docker compose up --build`                          |
-| Read the logs of one part       | `docker compose logs api` (or `database`, `gateway`) |
+| To                                  | Run                                                                  |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| Stop the app and keep its data      | `docker compose down`                                                |
+| Delete all data and start fresh     | `docker compose down --volumes`, then start again                    |
+| Rebuild after changing the code     | `docker compose up --build`                                          |
+| Rebuild and replace one application | `docker compose up --build --detach --no-deps admin` (or `fan`)      |
+| Read the logs of one part           | `docker compose logs api` (or `database`, `fan`, `admin`, `gateway`) |
 
 ## Develop
 
@@ -33,6 +34,8 @@ Install the packages once:
 ```sh
 (cd backend && uv sync --no-build)
 (cd frontend && npm ci)
+(cd frontend/fan && npm ci)
+(cd frontend/admin && npm ci)
 ```
 
 Run every check (formatting, linting, types, tests and builds):

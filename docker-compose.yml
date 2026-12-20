@@ -35,14 +35,38 @@ services:
       interval: 30s
       timeout: 3s
 
-  gateway:
+  fan:
     build:
-      context: .
-      dockerfile: gateway/Dockerfile
+      context: frontend
+      dockerfile: fan/Dockerfile
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/"]
+      start_period: 60s
+      start_interval: 1s
+      interval: 30s
+      timeout: 3s
+
+  admin:
+    build:
+      context: frontend
+      dockerfile: admin/Dockerfile
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1/admin/"]
+      start_period: 60s
+      start_interval: 1s
+      interval: 30s
+      timeout: 3s
+
+  gateway:
+    build: gateway
     ports:
       - "8080:80"
     depends_on:
       api:
+        condition: service_healthy
+      fan:
+        condition: service_healthy
+      admin:
         condition: service_healthy
 
 volumes:

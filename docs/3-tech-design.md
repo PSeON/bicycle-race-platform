@@ -8,8 +8,8 @@ It implements the [Features](./2-2-features.md), [Domain modelling](./2-3-domain
 
 ## Summary
 
-- **Three containers:** a gateway, a Python API and a PostgreSQL database.
-- **Two React applications:** one for fans and one for administration. Both are single-page applications (SPAs), served as static files.
+- **Five containers:** a gateway, the two applications, a Python API and a PostgreSQL database.
+- **Two React applications:** one for fans and one for administration. Both are single-page applications (SPAs), served as static files. Each has its own packages and image, so it can be built and deployed alone.
 - **Python provides only JSON, React creates all HTML.** The API owns every rule, and the applications display data and pass on what users enter.
 - **Classifications are a pure calculation** in plain Python, with no database or web code, so they are easy to test.
 - **One transaction per change** saves the results, the new standings and the change log entry together.
@@ -25,7 +25,7 @@ It implements the [Features](./2-2-features.md), [Domain modelling](./2-3-domain
 | Fans and officials need different things      | Two applications and two parts of the API                                |
 | Low cost of serving many fans                 | Static files, with no page rendering per visitor                         |
 | Viewers see changes within 10 seconds (PRF-2) | Polling is enough, so no permanent connections                           |
-| One `docker compose up`, no manual steps      | Few containers, automatic migrations and seed data                       |
+| One `docker compose up`, no manual steps      | Simple containers, automatic migrations and seed data                    |
 | Two days                                      | Widely used tools, one backend service, no message queue or cache server |
 
 ## Components
@@ -33,24 +33,24 @@ It implements the [Features](./2-2-features.md), [Domain modelling](./2-3-domain
 ```mermaid
 flowchart LR
     B[Browser] --> G[Gateway<br/>Caddy]
-    G -- "/" --> FA[Fan app<br/>static files]
-    G -- "/admin" --> AD[Administration app<br/>static files]
+    G -- "/" --> FA[Fan app<br/>Caddy, static files]
+    G -- "/admin" --> AD[Administration app<br/>Caddy, static files]
     G -- "/api" --> A[API<br/>FastAPI]
     A --> D[(PostgreSQL)]
     A -.- S[Simulation loop<br/>inside the API]
 ```
 
-| Component          | Responsible for                                                                                 | Not responsible for                                |
-| ------------------ | ----------------------------------------------------------------------------------------------- | -------------------------------------------------- |
-| Gateway            | The only public port (SEC-7), serving both applications, routing, compression, security headers | Any application logic                              |
-| Fan app            | Public pages, formatting times and gaps, live updates                                           | Anything that needs an account                     |
-| Administration app | Sign-in, race setup, result entry, change log                                                   | Permissions, validation that matters, calculations |
-| API                | Rules, permissions, calculations, change log, simulation                                        | HTML, or how anything looks                        |
-| Database           | Storage, unique values, transactions                                                            | Calculations                                       |
+| Component          | Responsible for                                                      | Not responsible for                                |
+| ------------------ | -------------------------------------------------------------------- | -------------------------------------------------- |
+| Gateway            | The only public port (SEC-7), routing, compression, security headers | Any application logic                              |
+| Fan app            | Public pages, formatting times and gaps, live updates                | Anything that needs an account                     |
+| Administration app | Sign-in, race setup, result entry, change log                        | Permissions, validation that matters, calculations |
+| API                | Rules, permissions, calculations, change log, simulation             | HTML, or how anything looks                        |
+| Database           | Storage, unique values, transactions                                 | Calculations                                       |
 
-Both applications are built with Node.js when the gateway image is built. Node.js does not run afterwards.
+Each application is built with Node.js inside its own image, which then only serves the finished files. Node.js does not run afterwards.
 
-Everything shares one address, so there is no cross-origin setup. Each application could later be deployed separately.
+Everything shares one address, so there is no cross-origin setup. If one application is down, the rest keeps working.
 
 ## Technology
 
@@ -168,7 +168,7 @@ This makes drafts hard to leak (SEC-2) and public answers easy to cache (PRF-6).
 
 ## Frontend applications
 
-The code is one workspace with three parts:
+The code has three parts. The two applications are separate packages, and `shared` is source code that each of them compiles with its own packages:
 
 ```text
 frontend/
@@ -210,7 +210,7 @@ flowchart LR
 
 1. A small background container runs the same React fan app and saves each page as an HTML file, with its title, link preview and data built in.
 2. Pages are rendered again when a published race changes its setup, when a finish is recorded, and when results are confirmed or corrected. Sprints and climbs during a stage do not trigger it.
-3. The gateway serves the files. In the browser, React takes over and polls for live data as before.
+3. The fan container serves the files. In the browser, React takes over and polls for live data as before.
 4. An address without a file returns 404 together with the normal app. A newly published race therefore still opens during the seconds before its files are ready.
 
 The cost is one rendering per change, not per visitor, and no visitor request reaches Node.js. The renderer uses only the public API, so it cannot see drafts. If it stops, existing pages keep working and still load fresh data.
@@ -247,7 +247,7 @@ Sessions are stored in the database rather than in signed tokens (JWT), because 
 
 1. The database starts and reports that it is ready.
 2. The API applies migrations, then adds seed data only if it has not been added before (OPS-1).
-3. The gateway starts once the API is healthy.
+3. The gateway starts once the API and both applications are healthy.
 
 **Seed data** is created through the services, so its standings and change log are real. Dates are relative to the day of the first start, so the tour is always in progress when a reviewer opens it.
 

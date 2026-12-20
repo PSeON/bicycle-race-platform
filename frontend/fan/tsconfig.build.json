@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  // The test tools are not installed in the Docker image.
+  "exclude": ["dist", "node_modules", "vite.config.ts", "**/*.test.*"]
+}

@@ -16,8 +16,13 @@ backend/
     seed/         invented races, teams and riders
   migrations/
   tests/
-frontend/         see Technical design
-gateway/          Caddy configuration and image
+frontend/
+  fan/            package, image and web server configuration
+  admin/          the same for administration
+  shared/         source code used by both
+  buildTools/     build check for component names
+  package.json    tools for checking all of the frontend
+gateway/          Caddy configuration and image, without application files
 tools/            checks, and the separate package that generates API types
 docker-compose.yml
 ```

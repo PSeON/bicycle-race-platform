@@ -19,7 +19,7 @@ function forbidImportsFrom(folders) {
 }
 
 export default defineConfig(
-  globalIgnores(["dist", "shared/apiTypes.d.ts"]),
+  globalIgnores(["**/dist", "shared/apiTypes.d.ts"]),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,
@@ -47,7 +47,6 @@ export default defineConfig(
       "eslint.config.js",
       "vitest.config.ts",
       "*/vite.config.ts",
-      "buildTools/appConfig.ts",
       "buildTools/uniqueComponentNames.ts",
     ],
     extends: [tseslint.configs.disableTypeChecked],

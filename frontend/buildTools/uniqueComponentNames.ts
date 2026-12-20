@@ -3,13 +3,14 @@ import { join } from "node:path";
 import type { Plugin } from "vite";
 import { findComponentProblems } from "./componentNames.ts";
 
-/** Stops the build if a component breaks the naming rules. Always reads all three folders. */
+/** Stops the build if a component breaks the naming rules. Reads all three folders, if present. */
 export function uniqueComponentNames(frontendFolder: string): Plugin {
   return {
     name: "unique-component-names",
     buildStart() {
       const files = globSync("{fan,admin,shared}/**/*.tsx", {
         cwd: frontendFolder,
+        exclude: ["**/node_modules/**"],
       })
         .toSorted()
         .map((path) => ({

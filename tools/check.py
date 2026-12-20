@@ -14,7 +14,9 @@ CHECKS = [
     ("frontend", ["npm", "run", "format:check"]),
     ("frontend", ["npm", "run", "lint"]),
     ("frontend", ["npm", "run", "test"]),
-    ("frontend", ["npm", "run", "build"]),
+    ("frontend", ["npm", "run", "typecheck"]),
+    ("frontend/fan", ["npm", "run", "build"]),
+    ("frontend/admin", ["npm", "run", "build"]),
 ]
 
 

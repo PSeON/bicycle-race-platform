@@ -1,9 +1,9 @@
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app import prepare
-from app.data.models import User
+from app.data.models import Base, User
 from app.services.demo import add_demo_accounts
 from app.settings import Settings
 
@@ -16,11 +16,22 @@ def environment(
     return monkeypatch
 
 
-def test_preparing_twice_does_not_duplicate_demo_accounts(
+def test_preparing_twice_changes_nothing(
     environment: pytest.MonkeyPatch, sessions: sessionmaker[Session]
 ) -> None:
+    def count_rows() -> dict[str, int | None]:
+        with sessions() as session:
+            return {
+                table.name: session.scalar(select(func.count()).select_from(table))
+                for table in Base.metadata.sorted_tables
+            }
+
     assert prepare.main() == 0
+    prepared = count_rows()
+    assert prepared["race"] == 4
+
     assert prepare.main() == 0
+    assert count_rows() == prepared
 
     with sessions() as session:
         usernames = session.scalars(select(User.username).order_by(User.username)).all()

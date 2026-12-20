@@ -2,7 +2,7 @@
 
 This document explains how each part of the system works, one topic at a time, together with its trade-offs. For the whole picture, read [Technical design](./3-tech-design.md) first. Fields and racing rules are in [Domain modelling](./2-domain-modelling.md).
 
-**Status: accepted.** The project setup and the backend are built, except for the seed data and the simulation.
+**Status: accepted.** The project setup and the backend are built, except for the simulation.
 
 ## Contents
 
@@ -438,7 +438,7 @@ This setup has not been tried, so it starts with a prototype of one page. An aut
 
 **Migrations do not run inside the API**, because several copies of it would start them at the same time. A deployment also needs them to finish before the new release starts. How to write them is in the [Python conventions](./4-python-conventions.md#migrations).
 
-**Seed data** is created through the services, so its standings and change log are real. Dates are relative to the day of the first start, so the tour is always in progress when a reviewer opens it.
+**Seed data** is created through the services, so its standings and change log are real. Dates are relative to the day of the first start, so the tour is always in progress when a reviewer opens it. [Seed data](./4-seed-data.md) describes the races.
 
 **The simulation** plans all its steps in the database when a commissaire starts it. A small loop in the API carries out each step when it is due, through the same services a commissaire uses. A restart therefore continues where it stopped. If a step becomes invalid, for example because someone edited the same stage, the simulation stops and leaves the results as they are.
 

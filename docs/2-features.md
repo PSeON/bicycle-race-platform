@@ -115,7 +115,7 @@ For fans, team staff and media. No account is needed, and every page has its own
 
 ## Demo
 
-- **Seed data:** a stage race in progress with several completed stages, a finished one-day classic and its upcoming race for the next year, linked as one race series, with realistic but invented teams and riders.
+- **Seed data:** a stage race in progress with several completed stages, a finished one-day classic and its upcoming race for the next year, linked as one race series, with realistic but invented teams and riders. A draft of next year's stage race shows organisers what is missing before publishing.
 - **Demo accounts:** one organiser and one commissaire. Each works with all races, because users are not assigned to particular races.
 - **Simulated race (should):** plays out the next stage step by step, from intermediate sprints and climbs to the finish. It records results the same way a commissaire does, so it shows the real product rather than a separate demo mode. A commissaire starts it. It updates the stage status itself, and leaves the results provisional for the commissaire to confirm.
 

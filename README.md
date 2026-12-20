@@ -126,13 +126,13 @@ The order of work and the approved packages are in the [Plan](./docs/4-plan.md).
 
 How do we must write our code.
 
-| Document                                                           | Description                                                                             |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
-| [Python conventions](./docs/4-python-conventions.md)               |                                                                                         |
-| [TypeScript/React conventions](./docs/4-typescript-conventions.md) |                                                                                         |
-| [CSS conventions](./docs/4-css-conventions.md)                     |                                                                                         |
-| [Seed data and race simulation](./docs/4-seed-data.md)             | Realistic races, stages, teams and riders that make the app useful as soon as it opens. |
-| [Tests](./docs/4-tests.md)                                         | Automated tests for the logic where correctness matters most.                           |
+| Document                                                           | Description                                                                        |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| [Python conventions](./docs/4-python-conventions.md)               |                                                                                    |
+| [TypeScript/React conventions](./docs/4-typescript-conventions.md) |                                                                                    |
+| [CSS conventions](./docs/4-css-conventions.md)                     |                                                                                    |
+| [Seed data](./docs/4-seed-data.md)                                 | The invented races, teams and riders that make the app useful as soon as it opens. |
+| [Tests](./docs/4-tests.md)                                         | Automated tests for the logic where correctness matters most.                      |
 
 ## 5. AI usage
 

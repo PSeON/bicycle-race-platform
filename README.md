@@ -43,12 +43,12 @@ Read more: [Short tour](./docs/short-tour.md)
 
 In development, changes to the code appear at once, without rebuilding. Start only the part you work on, with the script or the command:
 
-| Part           | Run                                                         | Open                        | Script                 |
-| -------------- | ----------------------------------------------------------- | --------------------------- | ---------------------- |
-| Public pages   | `docker compose -f docker-compose.dev.yml up --build fan`   | http://localhost:8081       | `scripts/dev-fan.sh`   |
-| Administration | `docker compose -f docker-compose.dev.yml up --build admin` | http://localhost:8081/admin | `scripts/dev-admin.sh` |
-| API            | `docker compose -f docker-compose.dev.yml up --build api`   | http://localhost:8000/docs  | `scripts/dev-api.sh`   |
-| Everything     | `docker compose -f docker-compose.dev.yml up --build`       | All of the above            | `scripts/dev-all.sh`   |
+| Part           | Shortcut script        | Run                                                         | Open                        |
+| -------------- | ---------------------- | ----------------------------------------------------------- | --------------------------- |
+| Public pages   | `scripts/dev-fan.sh`   | `docker compose -f docker-compose.dev.yml up --build fan`   | http://localhost:8081       |
+| Administration | `scripts/dev-admin.sh` | `docker compose -f docker-compose.dev.yml up --build admin` | http://localhost:8081/admin |
+| API            | `scripts/dev-api.sh`   | `docker compose -f docker-compose.dev.yml up --build api`   | http://localhost:8000/docs  |
+| Everything     | `scripts/dev-all.sh`   | `docker compose -f docker-compose.dev.yml up --build`       | All of the above            |
 
 - **Everything a part needs starts with it**: the gateway, the API and its database.
 - **An application that is not running** gives an error (502) from the gateway.
@@ -58,14 +58,14 @@ In development, changes to the code appear at once, without rebuilding. Start on
 
 #### Lint and test
 
-| Part           | Does       | Run                                                                                      | Script                  |
-| -------------- | ---------- | ---------------------------------------------------------------------------------------- | ----------------------- |
-| Public pages   | Lint       | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build fan npm run lint`   | `scripts/lint-fan.sh`   |
-| Administration | Lint       | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build admin npm run lint` | `scripts/lint-admin.sh` |
-| API            | Lint       | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api python lint.py` | `scripts/lint-api.sh`   |
-| Public pages   | Unit tests | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build fan npm run test`   | `scripts/test-fan.sh`   |
-| Administration | Unit tests | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build admin npm run test` | `scripts/test-admin.sh` |
-| API            | Unit tests | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api pytest`         | `scripts/test-api.sh`   |
+| Part           | Does       | Shortcut script         | Run                                                                                      |
+| -------------- | ---------- | ----------------------- | ---------------------------------------------------------------------------------------- |
+| Public pages   | Lint       | `scripts/lint-fan.sh`   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build fan npm run lint`   |
+| Administration | Lint       | `scripts/lint-admin.sh` | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build admin npm run lint` |
+| API            | Lint       | `scripts/lint-api.sh`   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api python lint.py` |
+| Public pages   | Unit tests | `scripts/test-fan.sh`   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build fan npm run test`   |
+| Administration | Unit tests | `scripts/test-admin.sh` | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build admin npm run test` |
+| API            | Unit tests | `scripts/test-api.sh`   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api pytest`         |
 
 - **Lint changes your files.** It fixes what it can, formats the code, and then checks types and, for the applications, the build. It fails if a problem remains.
 - **To run only some tests**, add a part of the file name: `scripts/test-fan.sh classNames`, or `scripts/test-api.sh -k health`.

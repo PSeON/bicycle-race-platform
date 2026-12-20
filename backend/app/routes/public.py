@@ -7,7 +7,14 @@ from fastapi import APIRouter, Depends, Response
 from sqlalchemy.orm import Session
 
 from app.data.database import open_snapshot
-from app.data.models import Race, ResultSet, ScoringLocation, Stage, StageOutcome
+from app.data.models import (
+    Race,
+    ResultSet,
+    Rider,
+    ScoringLocation,
+    Stage,
+    StageOutcome,
+)
 from app.domain.race import LocationKind, Outcome
 from app.domain.standings import ClassificationKind
 from app.routes.dependencies import Sessions
@@ -191,7 +198,7 @@ def get_rider(slug: str, rider_slug: str, session: PublicSession) -> RiderAnswer
     return RiderAnswer(
         race=_build_header(race),
         rider=_link_riders(race)[entry.id],
-        age=calculate_age(entry.rider.date_of_birth, race.start_date),
+        age=_get_age(entry.rider, race),
         departure=_build_departure(page.departure),
         standings_after_stage=latest.stage.number if latest else None,
         standings_status=latest.standings[0].status if latest else None,
@@ -232,13 +239,20 @@ def get_team(slug: str, team_slug: str, session: PublicSession) -> TeamAnswer:
         riders=[
             TeamRider(
                 rider=riders[rider.id],
-                age=calculate_age(rider.rider.date_of_birth, race.start_date),
+                age=_get_age(rider.rider, race),
                 departure=_build_departure(page.departures.get(rider.id)),
                 standings=_find_rider_standings(latest, rider.start_number),
             )
             for rider in entry.riders
         ],
     )
+
+
+def _get_age(rider: Rider, race: Race) -> int | None:
+    """Return the age on the first day. Anonymous riders have only a stand-in birthday."""
+    if rider.is_anonymous:
+        return None
+    return calculate_age(rider.date_of_birth, race.start_date)
 
 
 def _build_header(race: Race) -> RaceHeader:

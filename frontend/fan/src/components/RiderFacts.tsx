@@ -7,10 +7,11 @@ import { paths } from "~/paths";
 type RiderFactsProps = {
   readonly race: string;
   readonly rider: RiderLink;
-  readonly age: number;
+  /** Missing for a rider whose details were deleted. */
+  readonly age: number | null;
 };
 
-/** Number, team, country and age of a rider. */
+/** Number, team, country and age of a rider, leaving out what is not known. */
 export function RiderFacts({ race, rider, age }: RiderFactsProps) {
   return (
     <div className="RiderFacts">
@@ -23,7 +24,9 @@ export function RiderFacts({ race, rider, age }: RiderFactsProps) {
           {rider.team.name}
         </Link>
         <br />
-        {rider.nationality} · {age} years old
+        {[rider.nationality, age === null ? "" : `${String(age)} years old`]
+          .filter(Boolean)
+          .join(" · ")}
       </p>
     </div>
   );

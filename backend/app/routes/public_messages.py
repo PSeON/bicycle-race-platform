@@ -214,8 +214,8 @@ class RiderPenalty(Message):
 class RiderAnswer(Message):
     race: RaceHeader
     rider: RiderLink
-    # On the first day of the race.
-    age: int
+    # On the first day of the race. Missing for a rider whose details were deleted.
+    age: int | None
     departure: Departure | None
     standings_after_stage: int | None
     standings_status: ResultStatus | None
@@ -226,7 +226,8 @@ class RiderAnswer(Message):
 
 class TeamRider(Message):
     rider: RiderLink
-    age: int
+    # Missing for a rider whose details were deleted.
+    age: int | None
     departure: Departure | None
     standings: list[RiderStanding]
 

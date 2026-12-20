@@ -261,6 +261,57 @@
             "description": "Client Error"
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "race setup"
+        ],
+        "summary": "Remove Race",
+        "description": "Delete a race with everything in it, optionally with its teams and riders who are in no\nother race. Its change log stays.",
+        "operationId": "remove_race_api_admin_races__slug__delete",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "withCompetitors",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Withcompetitors"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceDeletionOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
       }
     },
     "/api/admin/races/{slug}/start-list": {
@@ -744,6 +795,7 @@
           "teams and riders"
         ],
         "summary": "List Teams",
+        "description": "Return all teams, except anonymous ones.",
         "operationId": "list_teams_api_admin_teams_get",
         "responses": {
           "200": {
@@ -752,7 +804,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/TeamOutput"
+                    "$ref": "#/components/schemas/TeamListItem"
                   },
                   "type": "array",
                   "title": "Response List Teams Api Admin Teams Get"
@@ -862,6 +914,47 @@
             "description": "Client Error"
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "teams and riders"
+        ],
+        "summary": "Remove Team",
+        "description": "Delete a team, or make it anonymous if it is in a published race (PRV-6).",
+        "operationId": "remove_team_api_admin_teams__team_id__delete",
+        "parameters": [
+          {
+            "name": "team_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Team Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
       }
     },
     "/api/admin/riders": {
@@ -870,6 +963,7 @@
           "teams and riders"
         ],
         "summary": "List Riders",
+        "description": "Return all riders, except anonymous ones.",
         "operationId": "list_riders_api_admin_riders_get",
         "responses": {
           "200": {
@@ -878,7 +972,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/RiderOutput"
+                    "$ref": "#/components/schemas/RiderListItem"
                   },
                   "type": "array",
                   "title": "Response List Riders Api Admin Riders Get"
@@ -988,6 +1082,47 @@
             "description": "Client Error"
           }
         }
+      },
+      "delete": {
+        "tags": [
+          "teams and riders"
+        ],
+        "summary": "Remove Rider",
+        "description": "Delete a rider, or make them anonymous if they are in a published race (PRV-6).",
+        "operationId": "remove_rider_api_admin_riders__rider_id__delete",
+        "parameters": [
+          {
+            "name": "rider_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Rider Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DeletionOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
       }
     },
     "/api/admin/series": {
@@ -1004,7 +1139,7 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/SeriesOutput"
+                    "$ref": "#/components/schemas/SeriesListItem"
                   },
                   "type": "array",
                   "title": "Response List Series Api Admin Series Get"
@@ -1603,6 +1738,56 @@
         }
       }
     },
+    "/api/admin/changes": {
+      "get": {
+        "tags": [
+          "changes"
+        ],
+        "summary": "Get All Changes",
+        "description": "Return the log of everything. Commissaires see only that of published races (SEC-2).",
+        "operationId": "get_all_changes_api_admin_changes_get",
+        "parameters": [
+          {
+            "name": "before",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangesOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
     "/api/public/races": {
       "get": {
         "tags": [
@@ -1966,6 +2151,28 @@
           "isSimulated": {
             "type": "boolean",
             "title": "Issimulated"
+          },
+          "raceSlug": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raceslug"
+          },
+          "raceName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Racename"
           }
         },
         "additionalProperties": false,
@@ -2032,6 +2239,19 @@
         "title": "ClimbCategory",
         "description": "Listed from the hardest to the easiest, which is also the order for breaking ties."
       },
+      "DeletionOutput": {
+        "properties": {
+          "effect": {
+            "$ref": "#/components/schemas/Effect"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "effect"
+        ],
+        "title": "DeletionOutput"
+      },
       "Departure": {
         "properties": {
           "stageNumber": {
@@ -2049,6 +2269,14 @@
           "outcome"
         ],
         "title": "Departure"
+      },
+      "Effect": {
+        "type": "string",
+        "enum": [
+          "deleted",
+          "anonymised"
+        ],
+        "title": "Effect"
       },
       "ErrorAnswer": {
         "properties": {
@@ -2833,6 +3061,23 @@
         "title": "RaceChanges",
         "description": "Only the details to change. The series and the youth limit can be removed with null."
       },
+      "RaceDeletionOutput": {
+        "properties": {
+          "deletedCompetitors": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Deletedcompetitors"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "deletedCompetitors"
+        ],
+        "title": "RaceDeletionOutput"
+      },
       "RaceFormat": {
         "type": "string",
         "enum": [
@@ -3282,7 +3527,14 @@
             "$ref": "#/components/schemas/RiderLink"
           },
           "age": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Age"
           },
           "departure": {
@@ -3461,6 +3713,62 @@
           "team"
         ],
         "title": "RiderLink"
+      },
+      "RiderListItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "nationality": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Nationality"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date",
+            "title": "Dateofbirth"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "teamName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teamname"
+          },
+          "isInPublishedRace": {
+            "type": "boolean",
+            "title": "Isinpublishedrace"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "nationality",
+          "dateOfBirth",
+          "id",
+          "slug",
+          "teamName",
+          "isInPublishedRace"
+        ],
+        "title": "RiderListItem"
       },
       "RiderOutput": {
         "properties": {
@@ -3756,6 +4064,46 @@
           "name"
         ],
         "title": "SeriesInput"
+      },
+      "SeriesListItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 500,
+                "pattern": "^[^\\x00]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "raceCount": {
+            "type": "integer",
+            "title": "Racecount"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "id",
+          "raceCount"
+        ],
+        "title": "SeriesListItem"
       },
       "SeriesOutput": {
         "properties": {
@@ -4447,6 +4795,55 @@
         ],
         "title": "TeamLink"
       },
+      "TeamListItem": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9]{2,4}$",
+            "title": "Code"
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "title": "Country"
+          },
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "riderCount": {
+            "type": "integer",
+            "title": "Ridercount"
+          },
+          "isInPublishedRace": {
+            "type": "boolean",
+            "title": "Isinpublishedrace"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "code",
+          "country",
+          "id",
+          "slug",
+          "riderCount",
+          "isInPublishedRace"
+        ],
+        "title": "TeamListItem"
+      },
       "TeamOutput": {
         "properties": {
           "name": {
@@ -4492,7 +4889,14 @@
             "$ref": "#/components/schemas/RiderLink"
           },
           "age": {
-            "type": "integer",
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Age"
           },
           "departure": {

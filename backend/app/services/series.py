@@ -5,7 +5,7 @@ from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.data.models import Race, RaceSeries
@@ -25,8 +25,16 @@ class SeriesDetails:
     description: str | None = None
 
 
-def get_all_series(session: Session) -> list[RaceSeries]:
-    return list(session.scalars(select(RaceSeries).order_by(RaceSeries.name)))
+def get_all_series(session: Session) -> list[tuple[RaceSeries, int]]:
+    """Return every series with the number of its races."""
+    race_count = func.count(Race.id)
+    query = (
+        select(RaceSeries, race_count)
+        .outerjoin(Race, Race.series_id == RaceSeries.id)
+        .group_by(RaceSeries.id)
+        .order_by(RaceSeries.name)
+    )
+    return list(session.execute(query))
 
 
 def create_series(

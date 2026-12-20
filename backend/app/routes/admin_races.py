@@ -3,7 +3,7 @@
 from datetime import UTC, date, datetime
 from typing import Annotated, Self
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Query, status
 from pydantic import AwareDatetime, Field, StrictInt, field_validator
 
 from app.data.models import Race, ScoringLocation, Stage
@@ -26,6 +26,7 @@ from app.routes.messages import (
     Name,
     require_value,
 )
+from app.services.deletion import delete_race
 from app.services.progress import (
     cancel_race,
     cancel_stage,
@@ -325,6 +326,31 @@ def put_start_list(
             session, slug=slug, teams=teams, by=user, now=datetime.now(UTC)
         )
         return RaceOutput.from_race(race)
+
+
+class RaceDeletionOutput(Message):
+    # The teams and riders that were deleted with the race.
+    deleted_competitors: list[str]
+
+
+@router.delete("/races/{slug}")
+def remove_race(
+    slug: str,
+    user: CurrentOrganiser,
+    sessions: Sessions,
+    with_competitors: Annotated[bool, Query(alias="withCompetitors")] = False,
+) -> RaceDeletionOutput:
+    """Delete a race with everything in it, optionally with its teams and riders who are in no
+    other race. Its change log stays."""
+    with sessions.begin() as session:
+        deleted = delete_race(
+            session,
+            slug=slug,
+            with_competitors=with_competitors,
+            by=user,
+            now=datetime.now(UTC),
+        )
+        return RaceDeletionOutput(deleted_competitors=deleted)
 
 
 # Stages

@@ -20,6 +20,7 @@ from app.services.competitors import (
     update_rider,
     update_team,
 )
+from app.services.deletion import Effect, delete_rider, delete_team
 from app.services.series import (
     SeriesDetails,
     create_series,
@@ -42,6 +43,13 @@ class TeamOutput(TeamInput):
     slug: str
 
 
+class TeamListItem(TeamOutput):
+    # On its start list in its latest race.
+    rider_count: int
+    # Deleting it then makes it anonymous instead.
+    is_in_published_race: bool
+
+
 class RiderInput(Message):
     name: Name
     nationality: CountryCode
@@ -51,6 +59,17 @@ class RiderInput(Message):
 class RiderOutput(RiderInput):
     id: int
     slug: str
+
+
+class RiderListItem(RiderOutput):
+    # In their latest race.
+    team_name: str | None
+    # Deleting them then makes them anonymous instead.
+    is_in_published_race: bool
+
+
+class DeletionOutput(Message):
+    effect: Effect
 
 
 class SeriesInput(Message):
@@ -74,6 +93,10 @@ class SeriesOutput(SeriesInput):
     id: int
 
 
+class SeriesListItem(SeriesOutput):
+    race_count: int
+
+
 class ScoringDefaults(Message):
     """Usual points and bonuses, for filling in new stages."""
 
@@ -85,9 +108,17 @@ class ScoringDefaults(Message):
 
 
 @router.get("/teams", tags=["teams and riders"])
-def list_teams(_user: CurrentOrganiser, sessions: Sessions) -> list[TeamOutput]:
+def list_teams(_user: CurrentOrganiser, sessions: Sessions) -> list[TeamListItem]:
+    """Return all teams, except anonymous ones."""
     with sessions() as session:
-        return [TeamOutput.model_validate(team) for team in get_teams(session)]
+        return [
+            TeamListItem(
+                **TeamOutput.model_validate(item.team).model_dump(),
+                rider_count=item.rider_count,
+                is_in_published_race=item.is_in_published_race,
+            )
+            for item in get_teams(session)
+        ]
 
 
 @router.post("/teams", status_code=status.HTTP_201_CREATED, tags=["teams and riders"])
@@ -116,10 +147,28 @@ def put_team(
         return TeamOutput.model_validate(team)
 
 
+@router.delete("/teams/{team_id}", tags=["teams and riders"])
+def remove_team(
+    team_id: int, user: CurrentOrganiser, sessions: Sessions
+) -> DeletionOutput:
+    """Delete a team, or make it anonymous if it is in a published race (PRV-6)."""
+    with sessions.begin() as session:
+        effect = delete_team(session, team_id=team_id, by=user, now=datetime.now(UTC))
+        return DeletionOutput(effect=effect)
+
+
 @router.get("/riders", tags=["teams and riders"])
-def list_riders(_user: CurrentOrganiser, sessions: Sessions) -> list[RiderOutput]:
+def list_riders(_user: CurrentOrganiser, sessions: Sessions) -> list[RiderListItem]:
+    """Return all riders, except anonymous ones."""
     with sessions() as session:
-        return [RiderOutput.model_validate(rider) for rider in get_riders(session)]
+        return [
+            RiderListItem(
+                **RiderOutput.model_validate(item.rider).model_dump(),
+                team_name=item.team_name,
+                is_in_published_race=item.is_in_published_race,
+            )
+            for item in get_riders(session)
+        ]
 
 
 @router.post("/riders", status_code=status.HTTP_201_CREATED, tags=["teams and riders"])
@@ -148,10 +197,28 @@ def put_rider(
         return RiderOutput.model_validate(rider)
 
 
+@router.delete("/riders/{rider_id}", tags=["teams and riders"])
+def remove_rider(
+    rider_id: int, user: CurrentOrganiser, sessions: Sessions
+) -> DeletionOutput:
+    """Delete a rider, or make them anonymous if they are in a published race (PRV-6)."""
+    with sessions.begin() as session:
+        effect = delete_rider(
+            session, rider_id=rider_id, by=user, now=datetime.now(UTC)
+        )
+        return DeletionOutput(effect=effect)
+
+
 @router.get("/series", tags=["series"])
-def list_series(_user: CurrentOrganiser, sessions: Sessions) -> list[SeriesOutput]:
+def list_series(_user: CurrentOrganiser, sessions: Sessions) -> list[SeriesListItem]:
     with sessions() as session:
-        return [SeriesOutput.model_validate(one) for one in get_all_series(session)]
+        return [
+            SeriesListItem(
+                **SeriesOutput.model_validate(series).model_dump(),
+                race_count=race_count,
+            )
+            for series, race_count in get_all_series(session)
+        ]
 
 
 @router.post("/series", status_code=status.HTTP_201_CREATED, tags=["series"])

@@ -52,7 +52,12 @@ export interface paths {
         readonly get: operations["get_race_for_editing_api_admin_races__slug__get"];
         readonly put?: never;
         readonly post?: never;
-        readonly delete?: never;
+        /**
+         * Remove Race
+         * @description Delete a race with everything in it, optionally with its teams and riders who are in no
+         *     other race. Its change log stays.
+         */
+        readonly delete: operations["remove_race_api_admin_races__slug__delete"];
         readonly options?: never;
         readonly head?: never;
         /** Patch Race */
@@ -220,7 +225,10 @@ export interface paths {
             readonly path?: never;
             readonly cookie?: never;
         };
-        /** List Teams */
+        /**
+         * List Teams
+         * @description Return all teams, except anonymous ones.
+         */
         readonly get: operations["list_teams_api_admin_teams_get"];
         readonly put?: never;
         /** Post Team */
@@ -242,7 +250,11 @@ export interface paths {
         /** Put Team */
         readonly put: operations["put_team_api_admin_teams__team_id__put"];
         readonly post?: never;
-        readonly delete?: never;
+        /**
+         * Remove Team
+         * @description Delete a team, or make it anonymous if it is in a published race (PRV-6).
+         */
+        readonly delete: operations["remove_team_api_admin_teams__team_id__delete"];
         readonly options?: never;
         readonly head?: never;
         readonly patch?: never;
@@ -255,7 +267,10 @@ export interface paths {
             readonly path?: never;
             readonly cookie?: never;
         };
-        /** List Riders */
+        /**
+         * List Riders
+         * @description Return all riders, except anonymous ones.
+         */
         readonly get: operations["list_riders_api_admin_riders_get"];
         readonly put?: never;
         /** Post Rider */
@@ -277,7 +292,11 @@ export interface paths {
         /** Put Rider */
         readonly put: operations["put_rider_api_admin_riders__rider_id__put"];
         readonly post?: never;
-        readonly delete?: never;
+        /**
+         * Remove Rider
+         * @description Delete a rider, or make them anonymous if they are in a published race (PRV-6).
+         */
+        readonly delete: operations["remove_rider_api_admin_riders__rider_id__delete"];
         readonly options?: never;
         readonly head?: never;
         readonly patch?: never;
@@ -455,6 +474,26 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/admin/changes": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * Get All Changes
+         * @description Return the log of everything. Commissaires see only that of published races (SEC-2).
+         */
+        readonly get: operations["get_all_changes_api_admin_changes_get"];
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/public/races": {
         readonly parameters: {
             readonly query?: never;
@@ -598,6 +637,10 @@ export interface components {
             readonly newValue: components["schemas"]["JsonValue"];
             /** Issimulated */
             readonly isSimulated: boolean;
+            /** Raceslug */
+            readonly raceSlug?: string | null;
+            /** Racename */
+            readonly raceName?: string | null;
         };
         /** ChangesOutput */
         readonly ChangesOutput: {
@@ -617,12 +660,21 @@ export interface components {
          * @enum {string}
          */
         readonly ClimbCategory: "HC" | "1" | "2" | "3" | "4";
+        /** DeletionOutput */
+        readonly DeletionOutput: {
+            readonly effect: components["schemas"]["Effect"];
+        };
         /** Departure */
         readonly Departure: {
             /** Stagenumber */
             readonly stageNumber: number;
             readonly outcome: components["schemas"]["Outcome"];
         };
+        /**
+         * Effect
+         * @enum {string}
+         */
+        readonly Effect: "deleted" | "anonymised";
         /** ErrorAnswer */
         readonly ErrorAnswer: {
             /** Code */
@@ -849,6 +901,11 @@ export interface components {
             /** Youthbornonorafter */
             readonly youthBornOnOrAfter?: string | null;
         };
+        /** RaceDeletionOutput */
+        readonly RaceDeletionOutput: {
+            /** Deletedcompetitors */
+            readonly deletedCompetitors: readonly string[];
+        };
         /**
          * RaceFormat
          * @enum {string}
@@ -1018,7 +1075,7 @@ export interface components {
             readonly race: components["schemas"]["RaceHeader"];
             readonly rider: components["schemas"]["RiderLink"];
             /** Age */
-            readonly age: number;
+            readonly age: number | null;
             readonly departure: components["schemas"]["Departure"] | null;
             /** Standingsafterstage */
             readonly standingsAfterStage: number | null;
@@ -1069,6 +1126,26 @@ export interface components {
             /** Startnumber */
             readonly startNumber: number;
             readonly team: components["schemas"]["TeamLink"];
+        };
+        /** RiderListItem */
+        readonly RiderListItem: {
+            /** Name */
+            readonly name: string;
+            /** Nationality */
+            readonly nationality: string;
+            /**
+             * Dateofbirth
+             * Format: date
+             */
+            readonly dateOfBirth: string;
+            /** Id */
+            readonly id: number;
+            /** Slug */
+            readonly slug: string;
+            /** Teamname */
+            readonly teamName: string | null;
+            /** Isinpublishedrace */
+            readonly isInPublishedRace: boolean;
         };
         /** RiderOutput */
         readonly RiderOutput: {
@@ -1160,6 +1237,17 @@ export interface components {
             readonly name: string;
             /** Description */
             readonly description?: string | null;
+        };
+        /** SeriesListItem */
+        readonly SeriesListItem: {
+            /** Name */
+            readonly name: string;
+            /** Description */
+            readonly description?: string | null;
+            /** Id */
+            readonly id: number;
+            /** Racecount */
+            readonly raceCount: number;
         };
         /** SeriesOutput */
         readonly SeriesOutput: {
@@ -1374,6 +1462,23 @@ export interface components {
             /** Code */
             readonly code: string;
         };
+        /** TeamListItem */
+        readonly TeamListItem: {
+            /** Name */
+            readonly name: string;
+            /** Code */
+            readonly code: string;
+            /** Country */
+            readonly country: string;
+            /** Id */
+            readonly id: number;
+            /** Slug */
+            readonly slug: string;
+            /** Ridercount */
+            readonly riderCount: number;
+            /** Isinpublishedrace */
+            readonly isInPublishedRace: boolean;
+        };
         /** TeamOutput */
         readonly TeamOutput: {
             /** Name */
@@ -1391,7 +1496,7 @@ export interface components {
         readonly TeamRider: {
             readonly rider: components["schemas"]["RiderLink"];
             /** Age */
-            readonly age: number;
+            readonly age: number | null;
             readonly departure: components["schemas"]["Departure"] | null;
             /** Standings */
             readonly standings: readonly components["schemas"]["RiderStanding"][];
@@ -1462,7 +1567,9 @@ export type ChangeOutput = components['schemas']['ChangeOutput'];
 export type ChangesOutput = components['schemas']['ChangesOutput'];
 export type ClassificationKind = components['schemas']['ClassificationKind'];
 export type ClimbCategory = components['schemas']['ClimbCategory'];
+export type DeletionOutput = components['schemas']['DeletionOutput'];
 export type Departure = components['schemas']['Departure'];
+export type Effect = components['schemas']['Effect'];
 export type ErrorAnswer = components['schemas']['ErrorAnswer'];
 export type FieldError = components['schemas']['FieldError'];
 export type FinishRow = components['schemas']['FinishRow'];
@@ -1485,6 +1592,7 @@ export type Progress = components['schemas']['Progress'];
 export type PublicSeries = components['schemas']['PublicSeries'];
 export type RaceAnswer = components['schemas']['RaceAnswer'];
 export type RaceChanges = components['schemas']['RaceChanges'];
+export type RaceDeletionOutput = components['schemas']['RaceDeletionOutput'];
 export type RaceFormat = components['schemas']['RaceFormat'];
 export type RaceHeader = components['schemas']['RaceHeader'];
 export type RaceInput = components['schemas']['RaceInput'];
@@ -1500,6 +1608,7 @@ export type RiderEntryInput = components['schemas']['RiderEntryInput'];
 export type RiderEntryOutput = components['schemas']['RiderEntryOutput'];
 export type RiderInput = components['schemas']['RiderInput'];
 export type RiderLink = components['schemas']['RiderLink'];
+export type RiderListItem = components['schemas']['RiderListItem'];
 export type RiderOutput = components['schemas']['RiderOutput'];
 export type RiderPenalty = components['schemas']['RiderPenalty'];
 export type RiderStageResult = components['schemas']['RiderStageResult'];
@@ -1508,6 +1617,7 @@ export type Role = components['schemas']['Role'];
 export type ScoringDefaults = components['schemas']['ScoringDefaults'];
 export type SeriesChanges = components['schemas']['SeriesChanges'];
 export type SeriesInput = components['schemas']['SeriesInput'];
+export type SeriesListItem = components['schemas']['SeriesListItem'];
 export type SeriesOutput = components['schemas']['SeriesOutput'];
 export type SeriesReference = components['schemas']['SeriesReference'];
 export type SignInInput = components['schemas']['SignInInput'];
@@ -1523,6 +1633,7 @@ export type StartListInput = components['schemas']['StartListInput'];
 export type TeamAnswer = components['schemas']['TeamAnswer'];
 export type TeamInput = components['schemas']['TeamInput'];
 export type TeamLink = components['schemas']['TeamLink'];
+export type TeamListItem = components['schemas']['TeamListItem'];
 export type TeamOutput = components['schemas']['TeamOutput'];
 export type TeamRider = components['schemas']['TeamRider'];
 export type TeamRosterInput = components['schemas']['TeamRosterInput'];
@@ -1703,6 +1814,39 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["RaceOutput"];
+                };
+            };
+            /** @description Client Error */
+            readonly "4XX": {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorAnswer"];
+                };
+            };
+        };
+    };
+    readonly remove_race_api_admin_races__slug__delete: {
+        readonly parameters: {
+            readonly query?: {
+                readonly withCompetitors?: boolean;
+            };
+            readonly header?: never;
+            readonly path: {
+                readonly slug: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["RaceDeletionOutput"];
                 };
             };
             /** @description Client Error */
@@ -2091,7 +2235,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": readonly components["schemas"]["TeamOutput"][];
+                    readonly "application/json": readonly components["schemas"]["TeamListItem"][];
                 };
             };
             /** @description Client Error */
@@ -2173,6 +2317,37 @@ export interface operations {
             };
         };
     };
+    readonly remove_team_api_admin_teams__team_id__delete: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly team_id: number;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["DeletionOutput"];
+                };
+            };
+            /** @description Client Error */
+            readonly "4XX": {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorAnswer"];
+                };
+            };
+        };
+    };
     readonly list_riders_api_admin_riders_get: {
         readonly parameters: {
             readonly query?: never;
@@ -2188,7 +2363,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": readonly components["schemas"]["RiderOutput"][];
+                    readonly "application/json": readonly components["schemas"]["RiderListItem"][];
                 };
             };
             /** @description Client Error */
@@ -2270,6 +2445,37 @@ export interface operations {
             };
         };
     };
+    readonly remove_rider_api_admin_riders__rider_id__delete: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly rider_id: number;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["DeletionOutput"];
+                };
+            };
+            /** @description Client Error */
+            readonly "4XX": {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorAnswer"];
+                };
+            };
+        };
+    };
     readonly list_series_api_admin_series_get: {
         readonly parameters: {
             readonly query?: never;
@@ -2285,7 +2491,7 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content: {
-                    readonly "application/json": readonly components["schemas"]["SeriesOutput"][];
+                    readonly "application/json": readonly components["schemas"]["SeriesListItem"][];
                 };
             };
             /** @description Client Error */
@@ -2647,6 +2853,37 @@ export interface operations {
             readonly path: {
                 readonly slug: string;
             };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ChangesOutput"];
+                };
+            };
+            /** @description Client Error */
+            readonly "4XX": {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorAnswer"];
+                };
+            };
+        };
+    };
+    readonly get_all_changes_api_admin_changes_get: {
+        readonly parameters: {
+            readonly query?: {
+                readonly before?: number | null;
+            };
+            readonly header?: never;
+            readonly path?: never;
             readonly cookie?: never;
         };
         readonly requestBody?: never;

@@ -125,7 +125,7 @@ type Team = {
 type Rider = {
   name: string;
   nationality: string;
-  dateOfBirth: Date; // the public sees only the age
+  dateOfBirth: Date; // the public sees only the age, and none for an anonymous rider
 };
 
 // A team taking part in a race
@@ -183,7 +183,7 @@ Organisers can delete anything, also after publishing, because laws such as data
 
 - Anonymising cannot be undone, and also removes the details from earlier change log entries.
 - Results stay because removing a rider would move every rider behind them, and change confirmed results for reasons that have nothing to do with the race.
-- An anonymous rider keeps their places in every classification, including youth: only whether they were young enough is kept for each race.
+- An anonymous rider keeps their places in every classification, including youth: only whether they were young enough is kept for each race. Their pages show no country or age.
 - Deleting a race can also delete the teams and riders that are in no other race, which removes a test race in one step.
 - Anonymous teams and riders do not count for unique names.
 

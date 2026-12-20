@@ -18,6 +18,7 @@ from sqlalchemy import (
     Numeric,
     Text,
     UniqueConstraint,
+    false,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -196,6 +197,8 @@ class Team(Base):
     name: Mapped[str]
     code: Mapped[str]
     country: Mapped[str]
+    # Its details were deleted, but its results stay (PRV-6).
+    is_anonymous: Mapped[bool] = mapped_column(default=False, server_default=false())
 
 
 class Rider(Base):
@@ -205,7 +208,10 @@ class Rider(Base):
     slug: Mapped[str] = mapped_column(unique=True)
     name: Mapped[str]
     nationality: Mapped[str]
+    # Of an anonymous rider, a stand-in that only tells whether they were young enough.
     date_of_birth: Mapped[date]
+    # Their details were deleted, but their results stay (PRV-6).
+    is_anonymous: Mapped[bool] = mapped_column(default=False, server_default=false())
 
 
 class TeamEntry(Base):
@@ -413,6 +419,8 @@ class ChangeLogEntry(Base):
 
     id: Mapped[int] = mapped_column(primary_key=True)
     race_id: Mapped[int | None] = mapped_column(ForeignKey("race.id"))
+    # Kept when the race is deleted, which clears race_id.
+    race_name: Mapped[str | None]
     at: Mapped[datetime]
     user_id: Mapped[int] = mapped_column(ForeignKey("user.id"), index=True)
     action: Mapped[str]
@@ -421,5 +429,6 @@ class ChangeLogEntry(Base):
     is_simulated: Mapped[bool] = mapped_column(default=False)
 
     user: Mapped[User] = relationship(lazy="raise")
+    race: Mapped[Race | None] = relationship(lazy="raise")
 
     __table_args__ = (Index(None, "race_id", "at"),)

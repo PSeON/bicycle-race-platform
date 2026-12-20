@@ -52,9 +52,11 @@ export function TeamRiders({ race, kinds, riders }: TeamRidersProps) {
                   rider={rider}
                   hasTeam={false}
                   detail={
-                    departure === null
-                      ? `${String(age)} years old`
-                      : `${outcomeNames[departure.outcome]}, stage ${String(departure.stageNumber)}`
+                    departure !== null
+                      ? `${outcomeNames[departure.outcome]}, stage ${String(departure.stageNumber)}`
+                      : age === null
+                        ? undefined
+                        : `${String(age)} years old`
                   }
                 />
               </th>

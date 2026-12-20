@@ -17,13 +17,13 @@ ENV PYTEST_ADDOPTS="-p no:cacheprovider" \
     RUFF_CACHE_DIR=/tmp/ruff \
     VIRTUAL_ENV=/srv/.venv
 RUN uv sync --locked --no-build
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app"]
+CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--reload", "--reload-dir", "app"]
 
-# Production. It comes last, so it is built unless another stage is requested.
+# Production, for both the API and the "migrate" container. It comes last, so it is built unless another stage is requested.
 FROM base AS production
 RUN uv sync --locked --no-dev --no-build
 COPY app ./app
+COPY migrations ./migrations
 RUN useradd --system app
 USER app
-# One process only: the simulation will run inside the API.
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]

@@ -221,6 +221,7 @@ type Penalty = {
 - Results can be recorded only once the stage is in progress.
 - Sprints, climbs, non-starters and abandons can be saved during the stage.
 - The finish is saved only when every rider still in the race has an outcome. A stage counts once its finish is recorded, so a partial finish would produce wrong standings.
+- A finish can be recorded only once every earlier stage has its finish or is cancelled. Otherwise the standings would look complete but leave a stage out.
 - Positions and places start at 1 and have no gaps or repetitions. A sprint or climb can list only the first riders.
 - A rider with a place at a sprint or climb cannot be recorded as "did not start" on that stage.
 

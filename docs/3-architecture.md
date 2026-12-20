@@ -2,7 +2,7 @@
 
 This document explains how each part of the system works, one topic at a time, together with its trade-offs. For the whole picture, read [Technical design](./3-tech-design.md) first. Fields and racing rules are in [Domain modelling](./2-domain-modelling.md).
 
-**Status: accepted.** So far only the project setup and the domain package are built.
+**Status: accepted.** So far the project setup, the domain package, the database tables and signing in are built.
 
 ## Contents
 
@@ -28,6 +28,9 @@ backend/
     domain/       calculation, validation, status rules
     data/         models and queries
     seed/         invented races, teams and riders
+    settings.py   read from environment variables
+    prepare.py    run by the "migrate" container
+    add_account.py
   migrations/
   tests/
   lint.py         fixes, formats and checks the code of the backend
@@ -84,22 +87,23 @@ Tables follow the [domain model](./2-domain-modelling.md) closely. The differenc
 
 This table lists only keys and rules that the fields do not make obvious.
 
-| Table              | Unique                                    | Other rules                                                                  |
-| ------------------ | ----------------------------------------- | ---------------------------------------------------------------------------- |
-| `race`             | `slug`                                    | Deleting its series clears the link                                          |
-| `team`, `rider`    | `slug`                                    |                                                                              |
-| `stage`            | race + number                             |                                                                              |
-| `scoring_location` | stage, for rows of kind "finish"          | Distance is not negative                                                     |
-| `team_entry`       | race + team                               |                                                                              |
-| `start_list_entry` | race + rider, race + start number         | Has its own `race_id`, see below                                             |
-| `result_set`       | stage                                     |                                                                              |
-| `stage_outcome`    | result set + rider, result set + position | Position and awarded time are present exactly when the outcome is "finished" |
-| `passage`          | location + rider, location + place        |                                                                              |
-| `penalty`          | -                                         | A rider can have several. Amount is above zero, reason is not empty          |
-| `standings`        | stage + classification                    |                                                                              |
-| `change_log_entry` | -                                         | Indexed by race and time. No code updates or deletes rows                    |
-| `session`          | token hash                                | Deleted with its user                                                        |
-| `simulation_step`  | stage + order                             | Indexed by due time, for steps not yet done                                  |
+| Table              | Unique                                    | Other rules                                                                          |
+| ------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------ |
+| `race`             | `slug`                                    | Deleting its series clears the link                                                  |
+| `team`, `rider`    | `slug`                                    |                                                                                      |
+| `stage`            | race + number                             |                                                                                      |
+| `scoring_location` | stage, for rows of kind "finish"          | Distance is not negative                                                             |
+| `team_entry`       | race + team                               |                                                                                      |
+| `start_list_entry` | race + rider, race + start number         | Has its own `race_id`, see below                                                     |
+| `result_set`       | stage                                     |                                                                                      |
+| `stage_outcome`    | result set + rider, result set + position | Position and awarded time are present exactly when the outcome is "finished"         |
+| `passage`          | location + rider, location + place        |                                                                                      |
+| `penalty`          | -                                         | A rider can have several. Amount is above zero, reason is not empty                  |
+| `standings`        | stage + classification                    |                                                                                      |
+| `change_log_entry` | -                                         | Indexed by race and time. No code updates or deletes rows                            |
+| `session`          | token hash                                | Deleted with its user                                                                |
+| `failed_sign_in`   | -                                         | Indexed by source and time. The source is a hash of the username and network address |
+| `simulation_step`  | stage + order                             | Indexed by due time, for steps not yet done                                          |
 
 - **`start_list_entry` repeats the race** already known through its team entry. Without it, the database could not check that a rider or number is unique across teams. A combined foreign key to `team_entry` (id and race) keeps the two equal.
 - **Some rules need several tables**, so services check them: a published race has a stage and a start list, every stage has a finish, and a result refers only to riders of the same race.
@@ -231,7 +235,7 @@ This makes drafts hard to leak (SEC-2) and public answers easy to cache (PRF-6).
 
 | Method and address                                                     | Who                | Purpose                                                                   |
 | ---------------------------------------------------------------------- | ------------------ | ------------------------------------------------------------------------- |
-| `POST /session`, `DELETE /session`                                     | Anyone, both roles | Sign in, sign out                                                         |
+| `POST /session`, `GET /session`, `DELETE /session`                     | Anyone, both roles | Sign in, see who is signed in, sign out                                   |
 | `GET` on races and stages                                              | Both roles         | Data for editing. Only organisers see drafts                              |
 | `POST`, `PATCH`, `PUT` on races, stages, teams and start list          | Organiser          | Setup                                                                     |
 | `POST /races/{race}/publish`, `…/stages/{n}/start`, `finish`, `cancel` | Organiser          | Publication and progress                                                  |
@@ -293,26 +297,28 @@ All errors have one format, so forms can show them in place (UI-11):
 }
 ```
 
-| Code               | HTTP | Meaning                                                  | What the app does                                           |
-| ------------------ | ---- | -------------------------------------------------------- | ----------------------------------------------------------- |
-| `invalid_input`    | 422  | One or more fields are wrong                             | Shows each message next to its field                        |
-| `version_conflict` | 409  | Someone else changed the results                         | Keeps the entered data and offers to load the saved results |
-| `wrong_status`     | 409  | Not possible now, such as confirming a stage in progress | Explains why and reloads the status                         |
-| `not_signed_in`    | 401  | No session, or it has expired                            | Opens sign-in, then returns to the page                     |
-| `forbidden`        | 403  | The role does not allow this action                      | Shows the message                                           |
-| `not_found`        | 404  | Missing, or hidden as a draft                            | Shows the "not found" page                                  |
+| Code                | HTTP | Meaning                                                                              | What the app does                                           |
+| ------------------- | ---- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `invalid_input`     | 422  | One or more fields are wrong                                                         | Shows each message next to its field                        |
+| `version_conflict`  | 409  | Someone else changed the results                                                     | Keeps the entered data and offers to load the saved results |
+| `wrong_status`      | 409  | Not possible now, such as confirming a stage in progress                             | Explains why and reloads the status                         |
+| `not_signed_in`     | 401  | No session, or it has expired                                                        | Opens sign-in, then returns to the page                     |
+| `wrong_credentials` | 401  | The username or password is wrong                                                    | Shows the message                                           |
+| `too_many_attempts` | 429  | Five failed sign-ins within five minutes, with the same username and network address | Shows the message                                           |
+| `forbidden`         | 403  | The role does not allow this action, or the request came from another site           | Shows the message                                           |
+| `not_found`         | 404  | Missing, or hidden as a draft                                                        | Shows the "not found" page                                  |
 
 ## Security
 
-| Topic             | Approach                                                                                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sign-in           | A random session token in an `HttpOnly`, `SameSite=Lax` cookie, sent only to `/api/admin`. Only its hash is stored, and signing out deletes the session |
-| Passwords         | Hashed with scrypt, which is part of Python's standard library                                                                                          |
-| Repeated sign-ins | Failed attempts are counted in the database, so the limit applies to all copies of the API together (SEC-8)                                             |
-| Permissions       | Checked in the API on every administration request, never only in the app                                                                               |
-| Forged requests   | The API rejects changes whose `Origin` header is not our own address                                                                                    |
-| Injected content  | React escapes text, queries use parameters, and a content security policy limits scripts                                                                |
-| Private data      | Public responses have their own types, which contain age but not date of birth (PRV-1)                                                                  |
+| Topic             | Approach                                                                                                                                                                                                                                             |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign-in           | A random session token in an `HttpOnly`, `SameSite=Lax` cookie, sent only to `/api/admin`. Only its hash is stored, and signing out deletes the session                                                                                              |
+| Passwords         | Hashed with scrypt, which is part of Python's standard library                                                                                                                                                                                       |
+| Repeated sign-ins | After five failures in five minutes, the same username and network address must wait. The count is in the database, so it applies to all copies of the API together (SEC-8). Counting the address too prevents others from locking a commissaire out |
+| Permissions       | Checked in the API on every administration request, never only in the app                                                                                                                                                                            |
+| Forged requests   | The API rejects changes whose `Origin` header is not our own address                                                                                                                                                                                 |
+| Injected content  | React escapes text, queries use parameters, and a content security policy limits scripts                                                                                                                                                             |
+| Private data      | Public responses have their own types, which contain age but not date of birth (PRV-1)                                                                                                                                                               |
 
 The session cookie is marked `Secure` when the site runs on HTTPS. The local demo uses plain HTTP.
 

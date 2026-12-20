@@ -165,6 +165,19 @@ def test_rider_who_left_on_a_cancelled_stage_is_still_in_the_race() -> None:
     assert find_finish_problems(race, 2, finish) == []
 
 
+def test_finish_needs_the_finishes_of_all_earlier_stages() -> None:
+    race = build_race(
+        build_stage(1, in_order(1, 2, 3)),
+        build_stage(2, is_finish_recorded=False),
+        build_stage(3, is_finish_recorded=False, progress=Progress.CANCELLED),
+        build_stage(4, is_finish_recorded=False),
+    )
+
+    assert find_finish_problems(race, 4, in_order(1, 2, 3)) == [
+        Problem(message="Record the finish of stage 2 first, or have it cancelled.")
+    ]
+
+
 def test_rider_with_a_place_at_a_sprint_did_start() -> None:
     race = build_race(
         build_stage(

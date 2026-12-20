@@ -1,0 +1,93 @@
+"""Gives tests a real PostgreSQL database, separate from the one used for development."""
+
+from collections.abc import Iterator
+from dataclasses import replace
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, create_engine, text
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.data.database import open_sessions
+from app.data.models import Base, Role
+from app.main import create_app
+from app.prepare import PROJECT_FILE
+from app.services.accounts import create_account
+from app.services.passwords import hash_password
+from app.settings import Settings, read_settings
+
+ORIGIN = "http://testserver"
+PASSWORD = "correct password"  # noqa: S105 - test value
+
+
+@pytest.fixture(scope="session")
+def settings() -> Settings:
+    """Return settings for an empty test database with the current schema."""
+    development = read_settings()
+    url = development.database_url.set(database="races_test")
+    server = create_engine(development.database_url, isolation_level="AUTOCOMMIT")
+    with server.connect() as connection:
+        connection.execute(text("DROP DATABASE IF EXISTS races_test WITH (FORCE)"))
+        connection.execute(text("CREATE DATABASE races_test"))
+    server.dispose()
+    command.upgrade(build_alembic_config(url), "head")
+    return replace(development, database_url=url)
+
+
+def build_alembic_config(url: object) -> Config:
+    config = Config(toml_file=PROJECT_FILE)
+    config.attributes["database_url"] = url
+    return config
+
+
+@pytest.fixture(scope="session")
+def engine(settings: Settings) -> Iterator[Engine]:
+    engine = create_engine(settings.database_url)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def empty_database(engine: Engine) -> None:
+    tables = ", ".join(f'"{table}"' for table in Base.metadata.tables)
+    with engine.begin() as connection:
+        connection.execute(text(f"TRUNCATE {tables} RESTART IDENTITY"))
+
+
+@pytest.fixture
+def sessions(
+    settings: Settings, empty_database: None
+) -> Iterator[sessionmaker[Session]]:
+    with open_sessions(settings.database_url) as sessions:
+        yield sessions
+
+
+@pytest.fixture
+def client(settings: Settings, empty_database: None) -> Iterator[TestClient]:
+    """Return a browser that uses the app from its own address."""
+    with TestClient(
+        create_app(settings), headers={"Origin": ORIGIN}, raise_server_exceptions=False
+    ) as client:
+        yield client
+
+
+@pytest.fixture(scope="session")
+def password_hash() -> str:
+    """Hash the password only once, because hashing is slow on purpose."""
+    return hash_password(PASSWORD)
+
+
+@pytest.fixture
+def accounts(sessions: sessionmaker[Session], password_hash: str) -> None:
+    """Add one account for each role, named like the role."""
+    with sessions.begin() as session:
+        for role in Role:
+            create_account(
+                session,
+                username=role,
+                name=f"Test {role}",
+                role=role,
+                password_hash=password_hash,
+            )

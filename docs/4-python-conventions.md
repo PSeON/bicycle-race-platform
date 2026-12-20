@@ -143,6 +143,7 @@ Every migration must work while the previous release is still running, and after
 - **Copy data in small batches**, each in its own transaction, and make it safe to run again. Copy only once the previous release already writes the new column, otherwise rows are missed.
 - **Stored JSON follows the same rules.** The previous release must be able to read what the new one writes.
 - **Downgrades are only for development.** Never run them in production.
+- Create a migration with `docker compose -f docker-compose.dev.yml run --rm api alembic revision --autogenerate -m "add stage notes"`. A test fails if a model changes without one.
 - Read each generated migration before committing it. Never edit one that others have already run.
 
 ## Errors and logs

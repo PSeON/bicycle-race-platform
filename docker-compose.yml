@@ -6,32 +6,56 @@ x-restricted: &restricted
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
 
+# Settings of the API. The defaults work locally. Demo mode must be "off" anywhere else.
+x-api-settings: &api-settings
+  DATABASE_HOST: ${DATABASE_HOST:-database}
+  DATABASE_PORT: ${DATABASE_PORT:-5432}
+  DATABASE_NAME: ${DATABASE_NAME:-races}
+  DATABASE_USER: ${DATABASE_USER:-races}
+  DATABASE_PASSWORD: ${DATABASE_PASSWORD:-races}
+  DEMO_MODE: ${DEMO_MODE:-on}
+
 services:
   database:
     image: postgres:18
     environment:
-      POSTGRES_DB: races
-      POSTGRES_USER: races
-      # Demo value. The database is not reachable from outside the containers.
-      POSTGRES_PASSWORD: races
+      POSTGRES_DB: ${DATABASE_NAME:-races}
+      POSTGRES_USER: ${DATABASE_USER:-races}
+      # The default is a demo value. The database is not reachable from outside the containers.
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-races}
     volumes:
       - database:/var/lib/postgresql
     healthcheck:
-      test: ["CMD", "pg_isready", "--username=races", "--dbname=races", "--host=127.0.0.1"]
+      test: ["CMD", "pg_isready", "--host=127.0.0.1"]
       # Checks often while starting, then rarely, to keep the logs readable.
       start_period: 60s
       start_interval: 1s
       interval: 30s
       timeout: 3s
 
+  # Updates the database schema, then stops. Built like the API, with a different command.
+  migrate:
+    <<: *restricted
+    image: bicycle-race-platform/migrate:${VERSION:-latest}
+    pull_policy: never
+    build: backend
+    command: ["python", "-m", "app.prepare"]
+    environment:
+      <<: *api-settings
+    depends_on:
+      database:
+        condition: service_healthy
+
   api:
     <<: *restricted
     image: bicycle-race-platform/api:${VERSION:-latest}
     pull_policy: never
     build: backend
+    environment:
+      <<: *api-settings
     depends_on:
-      database:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test:
         - CMD
@@ -78,7 +102,7 @@ services:
     pull_policy: never
     build: gateway
     ports:
-      - "8080:80"
+      - "${PUBLIC_PORT:-8080}:80"
     depends_on:
       api:
         condition: service_healthy

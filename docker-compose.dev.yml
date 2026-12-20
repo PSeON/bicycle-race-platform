@@ -13,6 +13,14 @@ x-restricted: &restricted
   cap_drop: [ALL]
   security_opt: ["no-new-privileges:true"]
 
+x-api-settings: &api-settings
+  DATABASE_HOST: database
+  DATABASE_PORT: 5432
+  DATABASE_NAME: races
+  DATABASE_USER: races
+  DATABASE_PASSWORD: races
+  DEMO_MODE: "on"
+
 services:
   # Answers with an error for an application that is not running.
   gateway:
@@ -84,6 +92,26 @@ services:
           # Everyone may write here, because Vite keeps its cache in this folder.
           mode: 0o1777
 
+  # Updates the database schema, then stops.
+  migrate:
+    <<: *restricted
+    image: bicycle-race-platform/migrate:dev
+    pull_policy: never
+    build:
+      context: backend
+      target: dev
+    command: ["python", "-m", "app.prepare"]
+    environment:
+      <<: *api-settings
+    depends_on:
+      database:
+        condition: service_healthy
+    user: ${DEV_UID:-1000}
+    volumes:
+      - ./backend/app:/srv/app
+      - ./backend/migrations:/srv/migrations
+      - ./backend/pyproject.toml:/srv/pyproject.toml:ro
+
   api:
     <<: *restricted
     image: bicycle-race-platform/api:dev
@@ -94,9 +122,11 @@ services:
     ports:
       # Only for the API documentation, http://localhost:8000/docs
       - "127.0.0.1:8000:8000"
+    environment:
+      <<: *api-settings
     depends_on:
-      database:
-        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
     healthcheck:
       test:
         - CMD
@@ -110,6 +140,7 @@ services:
     user: ${DEV_UID:-1000}
     volumes:
       - ./backend/app:/srv/app
+      - ./backend/migrations:/srv/migrations
       - ./backend/tests:/srv/tests
       - ./backend/lint.py:/srv/lint.py
       - ./backend/pyproject.toml:/srv/pyproject.toml:ro

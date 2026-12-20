@@ -33,6 +33,7 @@ def find_finish_problems(
     stage = _get_stage(race, stage_number)
     departures = _find_departures(race, stage_number)
     problems = [
+        *_find_unrecorded_stages(race, stage_number),
         *_find_rider_problems(race, departures, [o.start_number for o in outcomes]),
         *_find_duplicates(
             [o.start_number for o in outcomes], [o.position for o in outcomes]
@@ -140,6 +141,23 @@ def _get_stage(race: RaceData, stage_number: int) -> Stage:
 
 def _get_passages(stage: Stage) -> tuple[Passage, ...]:
     return stage.results.passages if stage.results else ()
+
+
+def _find_unrecorded_stages(race: RaceData, stage_number: int) -> list[Problem]:
+    """Require earlier finishes, without which the standings would look complete but be wrong."""
+    unrecorded = sorted(
+        stage.number
+        for stage in race.stages
+        if stage.number < stage_number
+        and stage.progress is not Progress.CANCELLED
+        and not (stage.results and stage.results.is_finish_recorded)
+    )
+    return [
+        Problem(
+            message=f"Record the finish of stage {number} first, or have it cancelled."
+        )
+        for number in unrecorded
+    ]
 
 
 def _find_departures(race: RaceData, stage_number: int) -> dict[int, int]:

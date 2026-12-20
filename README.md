@@ -56,13 +56,15 @@ In development, changes to the code appear at once, without rebuilding. Start on
 | Administration | Lint       | `scripts/lint-admin.sh` | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build admin npm run lint` |
 |                | Unit tests | `scripts/test-admin.sh` | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build admin npm run test` |
 | API            | Lint       | `scripts/lint-api.sh`   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api python lint.py` |
-|                | Unit tests | `scripts/test-api.sh`   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api pytest`         |
+|                | Unit tests | `scripts/test-api.sh`   | `docker compose -f docker-compose.dev.yml run --rm --build api pytest`                   |
 
 **To run only some tests**, add a part of the file name: `scripts/test-fan.sh classNames`, or `scripts/test-api.sh -k health`.
 
+The API tests use their own database, next to the development one, so they never change your development data.
+
 ## Build for deployment
 
-Build the images of all parts, or only one of them (`fan`, `admin`, `api` or `gateway`):
+Build the images of all parts, or only one of them (`fan`, `admin`, `api`, `migrate` or `gateway`). `migrate` updates the database before the API starts:
 
 ```sh
 VERSION=1.0 docker compose build
@@ -70,6 +72,21 @@ VERSION=1.0 docker compose build fan
 ```
 
 The images are named `bicycle-race-platform/fan:1.0` and so on. Without `VERSION`, they are tagged `latest`.
+
+Anywhere except on your own computer, set these before `docker compose up`, for example in a file named `.env`:
+
+| Setting                                                            | Default               | Set it to                                                              |
+| ------------------------------------------------------------------ | --------------------- | ---------------------------------------------------------------------- |
+| `DEMO_MODE`                                                        | `on`                  | `off`, which leaves out demo accounts and refuses the default password |
+| `DATABASE_PASSWORD`                                                | `races`               | A long random password                                                 |
+| `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USER` | The included database | The address of another database, if you use one                        |
+| `PUBLIC_PORT`                                                      | `8080`                | The port of the site                                                   |
+
+Without demo accounts, add the first one yourself. The command asks for the password:
+
+```sh
+docker compose exec api python -m app.add_account --username anna --name "Anna Berg" --role organiser
+```
 
 ## 1. Goals
 

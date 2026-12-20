@@ -7,8 +7,6 @@
 :80 {
 	root * /srv
 
-	redir /admin /admin/
-
 	# File names of assets contain a hash, so an existing file never changes.
 	# A missing one is a real 404, not the application's start page.
 	handle /admin/assets/* {

@@ -5,10 +5,6 @@ import { uniqueComponentNames } from "../buildTools/uniqueComponentNames.ts";
 
 const frontendFolder = resolve(import.meta.dirname, "..");
 
-// During development, everything else comes from the app started with "docker compose up".
-const appUrl = process.env.APP_URL ?? "http://localhost:8080";
-const apiUrl = process.env.API_URL ?? appUrl;
-
 export default defineConfig({
   plugins: [react(), uniqueComponentNames(frontendFolder)],
   resolve: {
@@ -19,10 +15,11 @@ export default defineConfig({
     // The content security policy does not allow files embedded as data addresses.
     assetsInlineLimit: 0,
   },
+  // Runs in Docker behind the gateway, which expects every application on port 80.
   server: {
-    port: 5173,
+    host: true,
+    port: 80,
     strictPort: true,
     fs: { allow: [frontendFolder] },
-    proxy: { "/api": apiUrl, "/admin": appUrl },
   },
 });

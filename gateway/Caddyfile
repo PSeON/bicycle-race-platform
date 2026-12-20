@@ -3,9 +3,10 @@
 	auto_https off
 }
 
+# The policy is strict unless a setting replaces it, which only docker-compose.dev.yml does.
 (security) {
 	header {
-		Content-Security-Policy "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'"
+		Content-Security-Policy "{$CONTENT_SECURITY_POLICY:default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'}"
 		Referrer-Policy strict-origin-when-cross-origin
 		X-Content-Type-Options nosniff
 		-Server
@@ -22,6 +23,8 @@
 	handle /api/* {
 		reverse_proxy api:8000
 	}
+
+	redir /admin /admin/
 
 	handle @admin {
 		reverse_proxy admin:80

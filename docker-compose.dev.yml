@@ -1,11 +1,25 @@
-# Development. Start only what you work on, for example:
+# Development. Start only what you work on. Everything it needs starts with it:
 #   docker compose -f docker-compose.dev.yml up --build --watch fan
-#
-# "fan" and "admin" use the API of the app started with "docker compose up".
-# To use the API from this file instead, put API_URL=http://api:8000 before the command.
+# Then open http://localhost:8081
 name: bicycle-race-platform-dev
 
 services:
+  # Answers with an error for an application that is not running.
+  gateway:
+    image: bicycle-race-platform/gateway:dev
+    pull_policy: never
+    build: gateway
+    environment:
+      # Vite places small scripts and styles directly in the page.
+      CONTENT_SECURITY_POLICY: "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
+    ports:
+      - "127.0.0.1:8081:80"
+    develop:
+      watch:
+        - action: sync+restart
+          path: gateway/Caddyfile
+          target: /etc/caddy/Caddyfile
+
   fan:
     image: bicycle-race-platform/fan:dev
     pull_policy: never
@@ -13,13 +27,11 @@ services:
       context: frontend
       dockerfile: fan/Dockerfile
       target: dev
-    environment:
-      APP_URL: http://host.docker.internal:8080
-      API_URL: ${API_URL:-http://host.docker.internal:8080}
-    extra_hosts:
-      - host.docker.internal:host-gateway
-    ports:
-      - "127.0.0.1:5173:5173"
+    depends_on:
+      api:
+        condition: service_healthy
+      gateway:
+        condition: service_started
     develop:
       watch:
         - action: sync
@@ -42,13 +54,11 @@ services:
       context: frontend
       dockerfile: admin/Dockerfile
       target: dev
-    environment:
-      APP_URL: http://host.docker.internal:8080
-      API_URL: ${API_URL:-http://host.docker.internal:8080}
-    extra_hosts:
-      - host.docker.internal:host-gateway
-    ports:
-      - "127.0.0.1:5174:5174"
+    depends_on:
+      api:
+        condition: service_healthy
+      gateway:
+        condition: service_started
     develop:
       watch:
         - action: sync
@@ -71,10 +81,21 @@ services:
       context: backend
       target: dev
     ports:
+      # Only for the API documentation, http://localhost:8000/docs
       - "127.0.0.1:8000:8000"
     depends_on:
       database:
         condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"
+      start_period: 60s
+      start_interval: 1s
+      interval: 30s
+      timeout: 3s
     develop:
       watch:
         - action: sync

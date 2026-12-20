@@ -11,7 +11,8 @@ COPY admin ./
 
 # Development: updates the browser when the code changes. Used by docker-compose.dev.yml.
 FROM packages AS dev
-CMD ["npm", "run", "dev", "--", "--host", "0.0.0.0"]
+# Started without npm, which would report every normal stop as an error.
+CMD ["node_modules/.bin/vite"]
 
 FROM packages AS build
 RUN npm run build

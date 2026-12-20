@@ -41,18 +41,19 @@ Read more: [Short tour](./docs/short-tour.md)
 
 ### Develop
 
-In development, changes to the code appear at once, without rebuilding. Start the app as described above and leave it running. Then start only the part you work on:
+In development, changes to the code appear at once, without rebuilding. Start only the part you work on:
 
-| Part           | Run                                                                 | Open                         |
-| -------------- | ------------------------------------------------------------------- | ---------------------------- |
-| Public pages   | `docker compose -f docker-compose.dev.yml up --build --watch fan`   | http://localhost:5173        |
-| Administration | `docker compose -f docker-compose.dev.yml up --build --watch admin` | http://localhost:5174/admin/ |
-| API            | `docker compose -f docker-compose.dev.yml up --build --watch api`   | http://localhost:8000/docs   |
+| Part           | Run                                                                 | Open                        |
+| -------------- | ------------------------------------------------------------------- | --------------------------- |
+| Public pages   | `docker compose -f docker-compose.dev.yml up --build --watch fan`   | http://localhost:8081       |
+| Administration | `docker compose -f docker-compose.dev.yml up --build --watch admin` | http://localhost:8081/admin |
+| API            | `docker compose -f docker-compose.dev.yml up --build --watch api`   | http://localhost:8000/docs  |
 
-- **Stop** a part with Ctrl+C.
-- **`fan` and `admin` use the API of the app on port 8080.** To use the API you are developing, start `api` as well and put `API_URL=http://api:8000` in front of the command for `fan` or `admin`.
-- **The API has its own development database**, so its data differs from the app on port 8080.
-- **Development has no security headers.** Check finished work in the normal app: `docker compose up --build`.
+- **Everything a part needs starts with it**: the gateway, the API and its database.
+- **To work on both applications**, name both in one command: `… --watch fan admin`. The gateway answers with an error (502) for one that is not running.
+- **Stop** the part with Ctrl+C. The gateway, API and database keep running, so the next start is faster. To stop them too: `docker compose -f docker-compose.dev.yml down`.
+- **Development has its own data**, separate from the normal app on port 8080. Both can run at the same time, but signing in to one signs you out of the other, because browsers share cookies between ports.
+- **The content security policy is looser in development.** Check finished work in the normal app: `docker compose up --build`.
 
 To run the checks, and for types and linting in an editor, install the packages on your computer once. This requires [uv](https://docs.astral.sh/uv/) and Node.js 26 or later:
 

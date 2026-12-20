@@ -152,6 +152,7 @@ Test files and the entry file `main.tsx`, which defines no component, are not ch
 - **Expected errors are returned**, such as invalid fields or a version conflict. The form shows them and keeps the input. Unexpected errors are thrown and shown by the route's error page.
 - **Polling calls `revalidate()`** from `useRevalidator`, which loads data again without resetting the page.
 - **Load routes lazily**, so a page downloads only its own code.
+- **Expect a file to be missing after a deployment.** Vite reports this with the `vite:preloadError` event. The fan app then reloads the page, at most once. The administration app asks first, so entered results are not lost.
 - Wait for every promise, or mark it with `void` when the result really does not matter.
 
 ## Dates, times and gaps

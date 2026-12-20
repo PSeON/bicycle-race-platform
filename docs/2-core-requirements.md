@@ -2,7 +2,7 @@
 
 This document lists the qualities the platform needs beyond its features: how it should look, perform, protect data and be found. The [project goals](./1-goals.md) do not mention most of them, but a real product would need them.
 
-**Status: proposed**, except for INT-5, SEC-10, SEC-12, SEC-13, PRV-4, SEO-3, SEO-4 and SEO-6, which are accepted. The other requirements are suggestions until the developer accepts them. Numeric targets are starting points and have not been measured.
+**Status: proposed**, except for INT-5, SEC-10, SEC-12, SEC-13, PRV-4, SEO-3, SEO-4, SEO-6 and OPS-8 to OPS-11, which are accepted. The other requirements are suggestions until the developer accepts them. Numeric targets are starting points and have not been measured.
 
 They build on the other product documents, which take precedence if they disagree: [Target audiences](./2-target-audiences.md), [Competitors](./2-competitors.md) and [Features](./2-features.md).
 
@@ -129,15 +129,19 @@ SEO-3, SEO-4 and SEO-6 are met together by one later step, described in [Archite
 
 ## Reliability and operations
 
-| ID    | Requirement                                                                                            | Priority |
-| ----- | ------------------------------------------------------------------------------------------------------ | -------- |
-| OPS-1 | Data survives a restart. Starting again does not duplicate or reset seed data                          | Must     |
-| OPS-2 | Services wait for the ones they depend on, and the database schema is created or updated automatically | Must     |
-| OPS-3 | Once started, the app needs no internet access. Fonts, icons and scripts are served locally            | Must     |
-| OPS-4 | Dependency versions are locked, so every build gives the same result                                   | Must     |
-| OPS-5 | Server errors are logged with enough context to investigate, without passwords or session data         | Must     |
-| OPS-6 | The latest two versions of Chrome, Edge, Firefox and Safari are supported, including on phones         | Should   |
-| OPS-7 | Monitoring and alerts, an availability target during races, and updates without downtime               | Later    |
+| ID     | Requirement                                                                                                                                     | Priority |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| OPS-1  | Data survives a restart. Starting again does not duplicate or reset seed data                                                                   | Must     |
+| OPS-2  | Services wait for the ones they depend on, and the database schema is created or updated automatically                                          | Must     |
+| OPS-3  | Once started, the app needs no internet access. Fonts, icons and scripts are served locally                                                     | Must     |
+| OPS-4  | Dependency versions are locked, so every build gives the same result                                                                            | Must     |
+| OPS-5  | Server errors are logged with enough context to investigate, without passwords or session data                                                  | Must     |
+| OPS-6  | The latest two versions of Chrome, Edge, Firefox and Safari are supported, including on phones                                                  | Should   |
+| OPS-7  | Monitoring and alerts, and an availability target during races                                                                                  | Later    |
+| OPS-8  | Deploying a release, or going back to the previous one, causes no noticeable downtime                                                           | Later    |
+| OPS-9  | After a failure of our own application or server, the site recovers by itself within minutes. Failures of the hosting provider are out of scope | Later    |
+| OPS-10 | The system works correctly with one or several copies running at the same time                                                                  | Should   |
+| OPS-11 | Migrations work with both the new and the previous release, and do not block visitors                                                           | Should   |
 
 ## How to check them
 

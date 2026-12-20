@@ -7,10 +7,10 @@ This document lists the order of work and the packages the project may use. What
 ## Order of work
 
 1. Domain calculation with its tests.
-2. Database, services and API for setup and results, with settings and demo mode.
+2. Database, services and API for setup and results, with settings, demo mode, the `migrate` container and [migrations without downtime](./4-python-conventions.md#migrations).
 3. Seed data and the full Docker setup.
-4. Fan app.
-5. Administration app: result entry first, then race setup.
+4. Fan app, including pages that stay open during a deployment.
+5. Administration app: result entry first, then race setup. It handles open pages the same way, but asks before reloading.
 6. _Should_ features, in the order set in [Features](./2-features.md).
 7. Pre-rendered fan pages.
 8. Delivery: documentation, and [preparation for deployment](./3-deployment.md#what-the-project-must-support).

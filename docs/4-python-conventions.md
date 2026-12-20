@@ -129,6 +129,20 @@ def put_finish(
 - Set `lazy="raise"` on relationships and load what is needed with `selectinload()`. A forgotten load then fails in tests instead of sending one query per rider.
 - Give every constraint a predictable name through a naming convention on `MetaData`, so migrations can refer to it.
 - Pass values as parameters. Never build SQL from text.
+
+## Migrations
+
+Every migration must work while the previous release is still running, and after going back to it (OPS-11). [Deployment](./3-deployment.md#migrations) explains why, with an example.
+
+- **Add first, remove later.** Never rename a column or change its type in place. Add a new one, use it, and drop the old one in a later release.
+- **New columns are optional or have a fixed default**, because the previous release does not fill them.
+- **A migration that removes something names the first release that no longer needs it**, in its description.
+- **Set a short `lock_timeout`.** A migration that cannot get its lock then fails and can be repeated, instead of making every visitor wait behind it.
+- **Create indexes with `CONCURRENTLY`**, inside Alembic's `autocommit_block()`. If it fails, drop the unfinished index before trying again.
+- **Add constraints as `NOT VALID`**, including `NOT NULL`, and validate them in a separate transaction.
+- **Copy data in small batches**, each in its own transaction, and make it safe to run again. Copy only once the previous release already writes the new column, otherwise rows are missed.
+- **Stored JSON follows the same rules.** The previous release must be able to read what the new one writes.
+- **Downgrades are only for development.** Never run them in production.
 - Read each generated migration before committing it. Never edit one that others have already run.
 
 ## Errors and logs

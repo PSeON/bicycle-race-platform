@@ -8,7 +8,7 @@ It implements the [Features](./2-features.md), [Domain modelling](./2-domain-mod
 
 ## Summary
 
-- **Five containers:** a gateway, the two applications, a Python API and a PostgreSQL database.
+- **Five containers:** a gateway, the two applications, a Python API and a PostgreSQL database. A sixth prepares the database at startup and then stops.
 - **Two React applications:** one for fans and one for administration. Both are single-page applications (SPAs), served as static files. Each has its own packages and image, so it can be built and deployed alone.
 - **Python provides only JSON, React creates all HTML.** The API owns every rule, and the applications display data and pass on what users enter.
 - **Classifications are a pure calculation** in plain Python, with no database or web code, so they are easy to test.
@@ -105,8 +105,9 @@ Each link leads to the details and reasons. Most also say what would make us cha
 | [Store sessions in the database](./3-architecture.md#why-sessions-are-stored-in-the-database), not in signed tokens          | One more database query per administration request                                                                               |
 | [Check the request's origin](./3-architecture.md#why-the-origin-check-is-enough), instead of using form tokens               | Only browsers can use the administration API easily                                                                              |
 | [Build two single-page applications](./3-architecture.md#frontend-applications)                                              | Content is missing from the first response until pages are [pre-rendered](./3-architecture.md#later-step-pre-rendered-fan-pages) |
-| [Run the simulation inside the API](./3-architecture.md#why-the-simulation-runs-inside-the-api), not in a separate container | Only one API process for now                                                                                                     |
-| [Host on EC2](./3-deployment.md#why-ec2) if it is ever deployed                                                              | If the server fails, the site is down                                                                                            |
+| [Run the simulation inside the API](./3-architecture.md#why-the-simulation-runs-inside-the-api), not in a separate container | Each step must be claimed in the database, so that only one copy of the API runs it                                              |
+| [Host on ECS](./3-deployment.md#why-ecs) if it is ever deployed, with the [database on RDS](./3-deployment.md#database)      | More to configure on AWS than one server, and higher costs                                                                       |
+| [Never reverse a migration](./3-deployment.md#going-back)                                                                    | Some database changes are spread over several releases                                                                           |
 
 ## Scaling
 
@@ -114,7 +115,7 @@ Design only, covered in [Scaling and evolution](./3-scaling.md). The current des
 
 - Public data depends only on the race version, so responses can be cached and shared between viewers.
 - Polling can be replaced with server-sent events without changing how data is saved.
-- Both applications are static files, so they can be served from a content delivery network (CDN). Before running several API containers, the simulation loop must ensure that each step runs only once.
+- Both applications are static files, so they can be served from a content delivery network (CDN). Several copies of the API can run at once.
 - Live positions would be a separate service with its own storage. They never affect official results.
 
 ## Risks

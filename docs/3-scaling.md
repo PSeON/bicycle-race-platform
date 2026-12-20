@@ -22,12 +22,12 @@ The answers are the same for everyone, so the solution is to share them, not to 
 
 Each step is taken only when the previous one is no longer enough.
 
-| Step | Change                                        | Take it when                                                     |
-| ---- | --------------------------------------------- | ---------------------------------------------------------------- |
-| 1    | Put a CDN in front of the public site and API | Before any public launch with a large audience                   |
-| 2    | Run several API containers                    | One container is too busy, or updates must not interrupt service |
-| 3    | Add a read-only database copy                 | Reads that miss the cache slow down saving                       |
-| 4    | Replace polling with server-sent events       | Updates must arrive within about a second                        |
+| Step | Change                                        | Take it when                                                  |
+| ---- | --------------------------------------------- | ------------------------------------------------------------- |
+| 1    | Put a CDN in front of the public site and API | Before any public launch with a large audience                |
+| 2    | Run several API containers                    | One container is too busy, or its failure must not be noticed |
+| 3    | Add a read-only database copy                 | Reads that miss the cache slow down saving                    |
+| 4    | Replace polling with server-sent events       | Updates must arrive within about a second                     |
 
 ### Caching public answers
 
@@ -45,11 +45,7 @@ Each step is taken only when the previous one is no longer enough.
 
 ### Several API containers
 
-The API keeps no user state in memory, so containers can be added freely once three things change:
-
-- **Simulation.** Each step is claimed with `SELECT … FOR UPDATE SKIP LOCKED` and marked as done in the same transaction as its results. Only one container can then carry it out.
-- **Migrations.** They run once as a separate step before deployment, not when each container starts. Changes are made in two releases, adding first and removing later, so old and new containers can run together.
-- **Connections.** Each container has a limited pool, and a connection pooler such as PgBouncer is added if their total approaches the database limit.
+The API keeps no user state in memory, and [every deployment](./3-deployment.md#a-deployment-step-by-step) already runs two copies for a short time. Adding more therefore needs only one change: **database connections.** Each container has a limited pool, and a connection pooler such as PgBouncer is added if their total approaches the database limit.
 
 ### A read-only database copy
 

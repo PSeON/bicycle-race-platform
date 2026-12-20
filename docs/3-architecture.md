@@ -244,6 +244,7 @@ This makes drafts hard to leak (SEC-2) and public answers easy to cache (PRF-6).
 - **Saves replace a whole section.** Sending the same save twice gives the same result, and the form matches the request.
 - **Actions with consequences have their own address**, such as publishing or confirming, so permissions and log entries stay clear.
 - **Confirming also sends the version**, so a commissaire can only confirm the results they are looking at.
+- **Changes add first and remove later.** A new release still accepts and answers requests from pages of the previous one, see [Deployment](./3-deployment.md#pages-that-are-already-open).
 - **A draft returns 404**, as for a missing race, in the public part and to commissaires.
 
 ### Message format
@@ -303,14 +304,15 @@ All errors have one format, so forms can show them in place (UI-11):
 
 ## Security
 
-| Topic            | Approach                                                                                                                                                |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Sign-in          | A random session token in an `HttpOnly`, `SameSite=Lax` cookie, sent only to `/api/admin`. Only its hash is stored, and signing out deletes the session |
-| Passwords        | Hashed with scrypt, which is part of Python's standard library                                                                                          |
-| Permissions      | Checked in the API on every administration request, never only in the app                                                                               |
-| Forged requests  | The API rejects changes whose `Origin` header is not our own address                                                                                    |
-| Injected content | React escapes text, queries use parameters, and a content security policy limits scripts                                                                |
-| Private data     | Public responses have their own types, which contain age but not date of birth (PRV-1)                                                                  |
+| Topic             | Approach                                                                                                                                                |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sign-in           | A random session token in an `HttpOnly`, `SameSite=Lax` cookie, sent only to `/api/admin`. Only its hash is stored, and signing out deletes the session |
+| Passwords         | Hashed with scrypt, which is part of Python's standard library                                                                                          |
+| Repeated sign-ins | Failed attempts are counted in the database, so the limit applies to all copies of the API together (SEC-8)                                             |
+| Permissions       | Checked in the API on every administration request, never only in the app                                                                               |
+| Forged requests   | The API rejects changes whose `Origin` header is not our own address                                                                                    |
+| Injected content  | React escapes text, queries use parameters, and a content security policy limits scripts                                                                |
+| Private data      | Public responses have their own types, which contain age but not date of birth (PRV-1)                                                                  |
 
 The session cookie is marked `Secure` when the site runs on HTTPS. The local demo uses plain HTTP.
 
@@ -410,8 +412,11 @@ This setup has not been tried, so it starts with a prototype of one page. An aut
 ## Startup, seed data and simulation
 
 1. The database starts and reports that it is ready.
-2. The API applies migrations, then adds seed data only if it has not been added before (OPS-1).
-3. The gateway starts once the API and both applications are healthy.
+2. The `migrate` container updates the database schema, adds seed data in demo mode if it has not been added before (OPS-1), and stops. It uses the same image as the API.
+3. The API starts once `migrate` has succeeded.
+4. The gateway starts once the API and both applications are healthy.
+
+**Migrations do not run inside the API**, because several copies of it would start them at the same time. A deployment also needs them to finish before the new release starts. How to write them is in the [Python conventions](./4-python-conventions.md#migrations).
 
 **Seed data** is created through the services, so its standings and change log are real. Dates are relative to the day of the first start, so the tour is always in progress when a reviewer opens it.
 
@@ -421,9 +426,9 @@ This setup has not been tried, so it starts with a prototype of one page. An aut
 
 A separate worker container would be cleaner, but adds a service to start and monitor for a demo feature. Inside the API, the simulation uses the services directly.
 
-The cost is that the API runs as one process, because a second one would carry out each step again.
+Several copies of the API can run at once (OPS-10). Each one therefore claims a step with `SELECT … FOR UPDATE SKIP LOCKED` and marks it as done in the same transaction as its results, so only one can carry it out. The cost is this extra care, and that a slow simulation step uses the API's own processor time.
 
-**Reconsider when** a second API process is needed. [Scaling](./3-scaling.md#several-api-containers) describes the fix.
+**Reconsider when** other background work is added. A separate worker would then be worth its cost.
 
 ## Testing
 

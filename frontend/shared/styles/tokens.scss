@@ -1,0 +1,19 @@
+@layer tokens {
+  :root {
+    color-scheme: light;
+
+    --color-text: oklch(25% 0.02 260);
+    --color-surface: oklch(99% 0.005 260);
+    --color-focus: oklch(50% 0.2 260);
+
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-4: 1rem;
+
+    --font-body: system-ui, sans-serif;
+    --text-small: 0.875rem;
+    --text-body: 1rem;
+
+    --layer-sticky: 1;
+  }
+}

@@ -7,23 +7,22 @@
 
 .StagePicker-stage {
   align-content: center;
-  border: 1px solid transparent;
-  border-radius: var(--radius-medium);
+  border-radius: var(--radius-small);
   color: var(--color-text);
   font-variant-numeric: tabular-nums;
   min-block-size: var(--size-touch);
   min-inline-size: var(--size-touch);
   text-align: center;
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
 
   &:hover {
     background-color: var(--color-raised);
   }
 
   &[aria-current] {
-    background-color: var(--color-road);
-    border-color: var(--color-road);
-    color: var(--color-road-text);
+    background-color: var(--color-accent-fill);
+    color: var(--color-accent-strong);
     font-weight: var(--weight-heavy);
-    text-decoration: none;
   }
 }

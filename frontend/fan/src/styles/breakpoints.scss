@@ -1,4 +1,5 @@
 // For @container and @media conditions, where custom properties do not work.
-$width-small: 28rem;
-$width-medium: 40rem;
-$width-wide: 60rem;
+// The same values as --bp-narrow, --bp-medium and --bp-wide in tokens.scss.
+$bp-narrow: 448px;
+$bp-medium: 640px;
+$bp-wide: 960px;

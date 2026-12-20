@@ -1,8 +1,8 @@
 .StageTypeIcon {
-  block-size: 1.125rem;
+  block-size: 18px;
   fill: none;
   flex: none;
-  inline-size: 1.5rem;
+  inline-size: var(--size-icon);
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;

@@ -1,8 +1,10 @@
 .RiderStages-heading {
-  border-block-end: 2px solid var(--color-text);
+  border-block-end: var(--border-thin) solid var(--color-line);
   color: var(--color-muted);
   font-size: var(--text-small);
-  padding: var(--space-1);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-small);
+  padding: var(--space-2) var(--space-1);
 
   &.m-number {
     text-align: end;
@@ -10,7 +12,11 @@
 }
 
 .RiderStages-row {
-  border-block-end: 1px solid var(--color-line);
+  border-block-end: var(--border-thin) solid var(--color-line);
+
+  &:last-child {
+    border-block-end: 0;
+  }
 }
 
 .RiderStages-cell {

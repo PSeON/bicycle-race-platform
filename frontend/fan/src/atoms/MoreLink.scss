@@ -3,4 +3,10 @@
   font-weight: var(--weight-strong);
   justify-self: start;
   min-block-size: var(--size-touch);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-accent-strong);
+    text-decoration: underline;
+  }
 }

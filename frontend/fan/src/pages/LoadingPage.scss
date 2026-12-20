@@ -1,17 +1,17 @@
+.LoadingPage-band {
+  background-color: var(--color-road);
+  block-size: 256px;
+}
+
+.LoadingPage-panel {
+  animation: LoadingPage-pulse var(--duration-pulse) ease-in-out infinite;
+  background-color: var(--color-raised);
+  block-size: 320px;
+  border-radius: var(--radius-large);
+}
+
 @keyframes LoadingPage-pulse {
   50% {
     opacity: 0.5;
   }
-}
-
-.LoadingPage-band {
-  background-color: var(--color-road);
-  block-size: 16rem;
-}
-
-.LoadingPage-panel {
-  animation: LoadingPage-pulse 1.6s ease-in-out infinite;
-  background-color: var(--color-raised);
-  block-size: 20rem;
-  border-radius: var(--radius-medium);
 }

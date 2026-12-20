@@ -7,15 +7,15 @@
   grid-template-columns: minmax(0, 1fr);
   margin-inline: auto;
   max-inline-size: var(--size-page);
-  padding: var(--space-4) var(--space-2) 0;
+  padding: var(--space-4) var(--space-3) 0;
 
-  @media (width >= #{$width-medium}) {
+  @media (width >= #{$bp-medium}) {
     gap: var(--space-6);
-    padding: var(--space-6) var(--space-4) 0;
+    padding: var(--space-6) var(--space-6) 0;
   }
 
-  &.m-split {
-    @media (width >= #{$width-wide}) {
+  @media (width >= #{$bp-wide}) {
+    &.m-split {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
   }

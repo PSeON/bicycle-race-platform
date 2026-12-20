@@ -7,31 +7,34 @@
 
 .StageList-stage {
   align-items: center;
-  border-block-start: 1px solid var(--color-line);
+  border-block-start: var(--border-thin) solid var(--color-line);
   display: grid;
   gap: var(--space-1) var(--space-3);
-  grid-template-columns: 2rem minmax(0, 1fr);
+  grid-template-columns: 32px minmax(0, 1fr);
   justify-items: start;
   padding-block: var(--space-3);
   position: relative;
+  transition: background-color var(--duration-fast) var(--easing-standard);
 
   &:hover {
     background-color: var(--color-raised);
   }
 
-  @container (inline-size >= #{$width-small}) {
-    grid-template-columns: 2rem minmax(0, 1fr) auto;
+  @container (inline-size >= #{$bp-narrow}) {
+    grid-template-columns: 32px minmax(0, 1fr) auto;
   }
 }
 
 .StageList-number {
+  color: var(--color-muted);
   font-size: var(--text-heading);
   font-variant-numeric: tabular-nums;
   font-weight: var(--weight-heavy);
   grid-row: span 2;
   justify-self: end;
+  line-height: var(--leading-heading);
 
-  @container (inline-size >= #{$width-small}) {
+  @container (inline-size >= #{$bp-narrow}) {
     grid-row: auto;
   }
 }
@@ -40,7 +43,6 @@
   display: grid;
 }
 
-// The whole row can be clicked.
 .StageList-link {
   color: var(--color-text);
   font-weight: var(--weight-strong);
@@ -63,4 +65,5 @@
   display: flex;
   font-size: var(--text-small);
   gap: var(--space-2);
+  line-height: var(--leading-small);
 }

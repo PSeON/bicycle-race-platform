@@ -1,12 +1,18 @@
+@use "../styles/breakpoints" as *;
+
 .Panel {
   background-color: var(--color-surface);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-medium);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-1);
   container-type: inline-size;
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
   grid-template-columns: minmax(0, 1fr);
-  padding: var(--space-4) var(--space-3);
+  padding: var(--space-4);
+
+  @media (width >= #{$bp-medium}) {
+    padding: var(--space-6);
+  }
 }
 
 .Panel-top {

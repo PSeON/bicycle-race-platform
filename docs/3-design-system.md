@@ -2,6 +2,15 @@
 
 This document describes how the fan app looks and why. The rules for writing styles are in [CSS conventions](./4-css-conventions.md).
 
+The design system and the artboards of every page are Claude artifacts, and they are the source of truth for the look of the fan app. When the code and the artifacts disagree, the artifacts win.
+
+| Link                                              | Description           |
+| ------------------------------------------------- | --------------------- |
+| https://claude.ai/artifact/7hoiy23fErYzVVF4TjSdRh | Design system         |
+| https://claude.ai/artifact/FybXfGRM9C1mxuMsqHXVLe | Fan website artboards |
+
+The design system uses the app's own class names, so its `tokens.css` and `components/bundle.css` match `frontend/fan/src/styles/tokens.scss` and the `.scss` file of each component. The bundle writes the app's media queries as container queries on the page, so an artboard of any width behaves like a browser window of that width.
+
 **Status: proposed.** It covers only the fan app. The administration app has its own look.
 
 ## See it
@@ -15,29 +24,36 @@ Start the fan app with `scripts/dev-fan.sh` and open http://localhost:8081/desig
 ## Principles
 
 1. **The answer first.** Each page starts with what a fan came for, such as who leads and by how much.
-2. **The look of the race.** The decoration comes from cycling: a road, pinned start numbers and leaders' jerseys. Everything else stays plain.
+2. **The look of the race.** The decoration comes from cycling: a dark road band, pinned start numbers and leaders' jerseys. Everything else stays quiet: white panels, hairlines and one accent colour.
 3. **Designed for a phone**, then given more room on larger screens.
 4. **Colour always has a partner.** A word, shape or icon says the same thing (ACC-1).
+5. **Pixel-aligned.** Every length is a whole number of pixels on a 4 px grid, and every text style is a fixed pair of font size and line height in pixels. Browser zoom scales everything; a larger default font size in the browser's settings does not.
 
 ## Elements
 
 | Element       | Appearance                                                                                             | Where                           |
 | ------------- | ------------------------------------------------------------------------------------------------------ | ------------------------------- |
-| Page band     | Dark, with a broken line at its lower edge, like a road                                                | Top of every page               |
-| Panel         | White, with a title and often a status                                                                 | Every block of content          |
+| Page band     | Dark, like a road, below a dark site header                                                            | Top of every page               |
+| Panel         | White with large rounded corners and a soft shadow, a title and often a status                         | Every block of content          |
 | Start number  | A bordered number, like the one on a jersey                                                            | Before every rider's name       |
 | Jersey        | Yellow for general, green for points, white with red dots for mountains, white for youth               | Next to a classification's name |
 | Stage type    | A small route profile, or a stopwatch for a time trial                                                 | Next to the type's name         |
-| Progress      | Outlined text. Only "in progress" is filled with red                                                   | Races and stages                |
-| Result status | Provisional is amber with a dashed outline, official is green, and official, corrected is purple       | Every result and classification |
+| Progress      | A neutral pill. "In progress" is a red pill with a gently pulsing dot                                  | Races and stages                |
+| Result status | A pastel pill with a dot: provisional is amber with a hollow dot, official green, corrected violet     | Every result and classification |
+| Choice        | Soft cobalt, the one accent colour: links, focus, the selected tab and the current stage               | Tabs and the stage picker       |
 | Movement      | ▲ 5, ▼ 3, = or "New"                                                                                   | Classifications                 |
 | Route         | A straight road with sprints and climbs at their distance. It shows no heights, as we do not know them | Stage page                      |
-| Notice        | A grey box that explains why something is missing. Red for an error                                    | Empty states and errors         |
+| Notice        | A grey box that explains why something is missing. Pale red for an error                               | Empty states and errors         |
 
 ## Colour and type
 
-- **Colours** are defined in `frontend/fan/src/styles/tokens.scss`, named by purpose. A test checks the contrast of every text and background pair (ACC-4).
+- **Colours** are defined in `frontend/fan/src/styles/tokens.scss` on two levels. Raw scales of soft warm greys and pastel hues (`--neutral-50`, `--cobalt-600`, `--red-700`…) hold the values. Named tokens (`--color-surface`, `--color-official`…) point at them, and components use only the named tokens. A future theme only re-points the named tokens. A test checks the contrast of every text and background pair (ACC-4).
+- **Elevation** has three levels of soft shadow: `--shadow-1` for panels, race cards and tabs at rest, `--shadow-2` for a hovered or selected card or tab, and `--shadow-3` for the sticky update notice and the skip link. Everything else is flat. Rows inside a panel are separated by 1 px hairlines.
+- **Corners**: 6 px for start numbers and the stage picker, 10 px for notices and standings tiles, 16 px for panels and cards, and fully round for labels and tabs.
 - **The font** is the one of the reader's device. It needs no download, so text appears at once. Digits in tables have equal widths, so times line up.
+- **Text styles** are fixed pairs: page title 28/36 px, or 40/48 px from 640 px wide; panel title 20/28; leader line and race names 18/28; body and rider names 16/24; small text 13/20; labels 12/16.
+- **Motion** is short and calm: 120 ms for colours and 200 ms for shadows. Only the live dot and the loading shapes move by themselves, and nothing moves when the reader asks for reduced motion.
+- **Widths**: from 640 px the gaps and panel padding grow to 24 px, from 960 px a section can show two columns, and content is at most 1120 px wide.
 
 ## Pages
 

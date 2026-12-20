@@ -60,6 +60,10 @@ const colors = [
     ],
   },
   {
+    title: "Accent, what you can act on or have chosen",
+    names: ["accent", "accent-strong", "accent-surface", "accent-fill"],
+  },
+  {
     title: "Road, the band at the top",
     names: ["road", "road-raised", "road-muted", "road-text", "road-focus"],
   },
@@ -67,6 +71,7 @@ const colors = [
     title: "States",
     names: [
       "live",
+      "live-surface",
       "provisional",
       "provisional-surface",
       "official",

@@ -1,16 +1,18 @@
 .StageRoute {
-  block-size: 4rem;
+  block-size: 64px;
   inline-size: 100%;
 }
 
 .StageRoute-road {
   stroke: var(--color-road);
+  stroke-linecap: round;
   stroke-width: 12;
 }
 
 .StageRoute-line {
   stroke: var(--color-road-text);
   stroke-dasharray: 12 10;
+  stroke-opacity: 0.5;
   stroke-width: 2;
 }
 
@@ -28,7 +30,7 @@
 
 .StageRoute-sign {
   fill: var(--color-text);
-  font-size: 0.9375rem;
+  font-size: var(--text-small);
   font-weight: var(--weight-heavy);
   text-anchor: middle;
 }

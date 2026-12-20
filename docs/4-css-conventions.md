@@ -1,6 +1,6 @@
 # CSS conventions
 
-These are the styling rules for both applications. They use plain SCSS files, without CSS Modules or a utility framework. Browser support was checked on MDN in December 2026.
+These are the styling rules for both applications. For the fan app, the [design system](./3-design-system.md) artifacts are the source of truth for every value. They use plain SCSS files, without CSS Modules or a utility framework. Browser support was checked on MDN in December 2026.
 
 **Status: proposed.**
 
@@ -23,7 +23,7 @@ fan/src/styles/
   global.scss        loads the four files below, imported once by the application
   layers.scss        order of the layers, loaded first
   reset.scss         removes browser differences
-  tokens.scss        colours, spacing, type sizes
+  tokens.scss        colours, shadows, spacing, type sizes, motion
   base.scss          plain elements: body, headings, links, focus
   breakpoints.scss   Sass variables for widths, produces no CSS
 fan/src/components/
@@ -49,17 +49,24 @@ Every colour, space, type size and stacking level comes from a custom property. 
   :root {
     color-scheme: light;
 
-    --color-text: oklch(24% 0.03 245);
-    --color-surface: oklch(100% 0 0);
-    --color-focus: oklch(55% 0.2 260);
+    // Raw scales
+    --neutral-0: #ffffff;
+    --neutral-900: #1b1917;
+    --cobalt-500: #466fbd;
 
-    --space-1: 0.25rem;
-    --space-2: 0.5rem;
-    --space-4: 1rem;
+    // Named tokens, used by components
+    --color-text: var(--neutral-900);
+    --color-surface: var(--neutral-0);
+    --color-focus: var(--cobalt-500);
 
-    --font-body: system-ui, sans-serif;
-    --text-small: 0.8125rem;
-    --text-body: 1rem;
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-4: 16px;
+
+    --text-small: 13px;
+    --leading-small: 20px;
+    --text-body: 16px;
+    --leading-body: 24px;
 
     --layer-sticky: 1;
   }
@@ -67,7 +74,8 @@ Every colour, space, type size and stacking level comes from a custom property. 
 ```
 
 - **Custom properties use only lowercase letters**, digits and hyphens, because some tools do not accept uppercase ones. One that belongs to a component starts with the component's name in lowercase: `--jerseyicon-color` for `JerseyIcon`.
-- **Name tokens by purpose**, not by appearance: `--color-error`, not `--color-red`.
+- **Colours have two levels.** Raw scales are named by appearance (`--neutral-200`, `--red-700`) and appear only in `tokens.scss`. Components use only the named tokens, which are named by purpose: `--color-error`, not `--red-700`.
+- **Use the names of the design system** for every token. A new token goes into the design system first.
 - **Result status and classification colours** are defined once in each application (UI-5).
 - **The dark theme comes later (UI-8).** Because colours exist only here, it will need `light-dark()` values and `color-scheme: light dark` in this file only.
 - **Add every new text and background pair to `contrast.test.ts`**, which checks their contrast (ACC-4).
@@ -104,7 +112,7 @@ Class names are global, so they are safe only because, within an application, [c
   display: grid;
   gap: var(--space-2);
 
-  @container (inline-size >= #{$width-medium}) {
+  @container (inline-size >= #{$bp-medium}) {
     grid-template-columns: auto 1fr;
   }
 }
@@ -155,10 +163,11 @@ SCSS is used for a few things that CSS cannot do. Otherwise, prefer plain CSS.
 ## Layout and size
 
 - **Start with the narrow layout** and add to it when there is more room. Check at 360 px (UI-1).
-- **Use container queries for components** and media queries for the page as a whole. Custom properties do not work inside their conditions, so take the width from `breakpoints.scss`.
+- **Use container queries for components** and media queries for the page as a whole. Custom properties do not work inside their conditions, so take the width from `breakpoints.scss`: `$bp-narrow` (448 px), `$bp-medium` (640 px) and `$bp-wide` (960 px), the same values as `--bp-narrow`, `--bp-medium` and `--bp-wide`.
 - **Use grid for two dimensions and flexbox for one.** Use `gap` for spacing in both.
 - **Use logical properties**, such as `margin-inline` and `padding-block`.
-- **Use `rem` for type and spacing**, so pages follow the reader's font size. Use `px` only for thin borders.
+- **The fan app uses whole pixels only**, on a 4 px grid, never `rem`, `em` or a unitless line height. Each font size is set together with its line height, such as `--text-small` with `--leading-small`, so no line of text takes a fraction of a pixel. Browser zoom still scales the page. A length that has no token, such as an 18 px icon, is a whole pixel value too. The administration app has its own look, designed together with its pages; until then it follows the same unit rule.
+- **Shadows** come only from `--shadow-1` to `--shadow-3`. Do not add other levels.
 - **Avoid fixed heights on text.** Where full-screen height is needed, use `dvh`, not `vh`.
 - **Reserve space** for images and loading content, so the page does not jump (PRF-4).
 - **Create stacking levels with `isolation: isolate`** and a token, not with large `z-index` numbers.
@@ -174,9 +183,9 @@ SCSS is used for a few things that CSS cannot do. Otherwise, prefer plain CSS.
 
 - Style `:focus-visible` once in `base.scss`. Never remove an outline without a visible replacement.
 - Buttons and links outside running text are at least 24 by 24 px, and preferably 44 px high on phones.
-- Do not rely on background colour alone. High contrast mode removes it, so jerseys and status labels keep a border and text.
+- Do not rely on background colour alone. High contrast mode removes it, so jerseys keep their outline, and status and progress labels keep their text and dot.
 - Never use CSS to change the visual order of things that can receive focus.
-- Keep motion short and only where it explains a change. `base.scss` turns it off on request:
+- Keep motion short and only where it explains a change. The one exception is the pulsing dot of "In progress", which shows that a race is live. `base.scss` turns all motion off on request:
 
 ```scss
 @layer base {

@@ -1,42 +1,32 @@
 import tokens from "./tokens.scss?raw";
 import { expect, test } from "vitest";
 
-type Color = { lightness: number; chroma: number; hue: number };
-
-function readColor(name: string): Color {
-  const values = new RegExp(
-    `--color-${name}: oklch\\(([\\d.]+)% ([\\d.]+) ([\\d.]+)\\)`,
-  ).exec(tokens);
-  if (values === null) {
+/** Follows a named colour to the raw scale it points at, and reads its hex value. */
+function readHex(name: string): string {
+  const value = new RegExp(`--${name}: ([^;]+);`).exec(tokens)?.[1];
+  if (value === undefined) {
     throw new Error(`There is no colour named "${name}".`);
   }
-  return {
-    lightness: Number(values[1]) / 100,
-    chroma: Number(values[2]),
-    hue: (Number(values[3]) * Math.PI) / 180,
-  };
+  const reference = /^var\(--([a-z0-9-]+)\)$/.exec(value);
+  return reference?.[1] === undefined ? value : readHex(reference[1]);
 }
 
-/** Converts OKLCH to linear sRGB, then to the luminance that WCAG uses. */
-function getLuminance({ lightness, chroma, hue }: Color): number {
-  const a = chroma * Math.cos(hue);
-  const b = chroma * Math.sin(hue);
-  const long = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
-  const medium = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
-  const short = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  const limit = (value: number) => Math.min(1, Math.max(0, value));
-  const red =
-    4.0767416621 * long - 3.3077115913 * medium + 0.2309699292 * short;
-  const green =
-    -1.2684380046 * long + 2.6097574011 * medium - 0.3413193965 * short;
-  const blue =
-    -0.0041960863 * long - 0.7034186147 * medium + 1.707614701 * short;
-  return 0.2126 * limit(red) + 0.7152 * limit(green) + 0.0722 * limit(blue);
+/** The relative luminance that WCAG uses. */
+function getLuminance(hex: string): number {
+  const channels = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/.exec(hex);
+  if (channels === null) {
+    throw new Error(`"${hex}" is not a six-digit hex colour.`);
+  }
+  const [red = 0, green = 0, blue = 0] = channels.slice(1).map((channel) => {
+    const value = Number.parseInt(channel, 16) / 255;
+    return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
 }
 
 function getContrast(first: string, second: string): number {
   const [darker = 0, lighter = 0] = [first, second]
-    .map((name) => getLuminance(readColor(name)))
+    .map((name) => getLuminance(readHex(`color-${name}`)))
     .toSorted((a, b) => a - b);
   return (lighter + 0.05) / (darker + 0.05);
 }
@@ -45,6 +35,7 @@ test.each([
   ["text", "page"],
   ["text", "surface"],
   ["text", "raised"],
+  ["text", "accent-surface"],
   ["muted", "page"],
   ["muted", "surface"],
   ["muted", "raised"],
@@ -57,7 +48,9 @@ test.each([
   ["road-text", "road-raised"],
   ["road-muted", "road"],
   ["road-muted", "road-raised"],
-  ["on-live", "live"],
+  ["accent-strong", "accent-surface"],
+  ["accent-strong", "accent-fill"],
+  ["live", "live-surface"],
   ["provisional", "provisional-surface"],
   ["official", "official-surface"],
   ["corrected", "corrected-surface"],

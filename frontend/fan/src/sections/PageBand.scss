@@ -2,27 +2,16 @@
 
 .PageBand {
   --color-focus: var(--color-road-focus);
-
+  --color-muted: var(--color-road-muted);
+  --color-link: var(--color-road-text);
   background-color: var(--color-road);
   color: var(--color-road-text);
-  padding-block: var(--space-2) var(--space-6);
+  padding-block: var(--space-2) var(--space-8);
 
-  // The broken line of a road.
-  &::after {
-    background-image: repeating-linear-gradient(
-      to right,
-      var(--color-road-text) 0 2.5rem,
-      transparent 2.5rem 5rem
-    );
-    block-size: 3px;
-    content: "";
-    display: block;
-    margin-block-start: var(--space-6);
-    opacity: 0.6;
-  }
-
-  @media (width >= #{$width-medium}) {
+  @media (width >= #{$bp-medium}) {
     --text-title: var(--text-title-wide);
+    --leading-title: var(--leading-title-wide);
+    --tracking-title: var(--tracking-title-wide);
   }
 }
 
@@ -33,10 +22,20 @@
   margin-inline: auto;
   max-inline-size: var(--size-page);
   padding-inline: var(--space-4);
+
+  @media (width >= #{$bp-medium}) {
+    padding-inline: var(--space-6);
+  }
 }
 
 .PageBand-race {
   align-content: center;
   color: var(--color-road-muted);
   min-block-size: var(--size-touch);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-road-text);
+    text-decoration: underline;
+  }
 }

@@ -1,8 +1,7 @@
-// Stays visible while scrolling, without moving the page.
 .UpdateNotice {
   background-color: var(--color-provisional-surface);
-  border: 1px solid var(--color-provisional);
   border-radius: var(--radius-medium);
+  box-shadow: var(--shadow-3);
   color: var(--color-provisional);
   font-weight: var(--weight-strong);
   inset-block-end: var(--space-4);

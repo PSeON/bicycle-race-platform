@@ -7,9 +7,9 @@ import {
   loadSample,
 } from "~/design/sampleAnswers";
 import { LoadingPage } from "~/pages/LoadingPage";
-import { RacePage } from "~/pages/RacePage";
-import { RacesPage } from "~/pages/RacesPage";
-import { StagePage } from "~/pages/StagePage";
+import { RacePage } from "~/pages/races/[race]/index";
+import { RacesPage } from "~/pages/index";
+import { StagePage } from "~/pages/races/[race]/stages/[stage]/index";
 import { createRoutes } from "~/routes";
 
 /** States that the sample data does not reach by itself. */

@@ -1,7 +1,7 @@
 import { generatePath, type RouteObject } from "react-router";
 import { LoadingPage } from "~/pages/LoadingPage";
 import { NotFoundPage } from "~/pages/NotFoundPage";
-import { PageLayout } from "~/pages/PageLayout";
+import { PageLayout } from "~/layouts/index";
 import { RouteProblem } from "~/pages/RouteProblem";
 
 /** Loads the data of a page. Its address is the same in the API. */
@@ -30,7 +30,7 @@ export function createRoutes(
               loader: createLoader("/races"),
               lazy: {
                 Component: async () =>
-                  (await import("~/pages/RacesPage")).RacesPage,
+                  (await import("~/pages/index")).RacesPage,
               },
             },
             {
@@ -38,7 +38,7 @@ export function createRoutes(
               loader: createLoader(race),
               lazy: {
                 Component: async () =>
-                  (await import("~/pages/RacePage")).RacePage,
+                  (await import("~/pages/races/[race]/index")).RacePage,
               },
             },
             {
@@ -46,7 +46,8 @@ export function createRoutes(
               loader: createLoader(`${race}/stages/:stage`),
               lazy: {
                 Component: async () =>
-                  (await import("~/pages/StagePage")).StagePage,
+                  (await import("~/pages/races/[race]/stages/[stage]/index"))
+                    .StagePage,
               },
             },
             {
@@ -54,7 +55,9 @@ export function createRoutes(
               loader: createLoader(`${race}/stages/:stage/standings/:kind`),
               lazy: {
                 Component: async () =>
-                  (await import("~/pages/StandingsPage")).StandingsPage,
+                  (
+                    await import("~/pages/races/[race]/stages/[stage]/standings/[kind]")
+                  ).StandingsPage,
               },
             },
             {
@@ -62,7 +65,8 @@ export function createRoutes(
               loader: createLoader(`${race}/riders/:rider`),
               lazy: {
                 Component: async () =>
-                  (await import("~/pages/RiderPage")).RiderPage,
+                  (await import("~/pages/races/[race]/riders/[rider]"))
+                    .RiderPage,
               },
             },
             {
@@ -70,7 +74,7 @@ export function createRoutes(
               loader: createLoader(`${race}/teams/:team`),
               lazy: {
                 Component: async () =>
-                  (await import("~/pages/TeamPage")).TeamPage,
+                  (await import("~/pages/races/[race]/teams/[team]")).TeamPage,
               },
             },
             ...extraPages,

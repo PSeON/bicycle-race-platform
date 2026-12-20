@@ -1,5 +1,5 @@
 /** Groups of components. Each may import only from those before it. */
-const groups = ["atoms", "components", "sections", "pages"];
+const groups = ["atoms", "components", "sections", "layouts", "pages"];
 
 /** Only a component's own styles are next to it. Everything else has an absolute path. */
 const relativeImports = {

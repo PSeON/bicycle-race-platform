@@ -96,6 +96,7 @@ type SaveState =
 | Item                                         | Style           | Example                     |
 | -------------------------------------------- | --------------- | --------------------------- |
 | Component and its `.tsx` file                | `PascalCase`    | `StandingsTable.tsx`        |
+| Page or layout named after its address       | The address     | `riders/[rider].tsx`        |
 | Other files                                  | `camelCase`     | `formatGap.ts`              |
 | Types, including type parameters             | `PascalCase`    | `StandingsRow`, `SaveState` |
 | Functions and variables, including constants | `camelCase`     | `formatGap`, `pollInterval` |
@@ -104,10 +105,10 @@ type SaveState =
 
 - **Types use `PascalCase`, functions and variables use `camelCase`.** The only exception is a component: it is a function, but React requires a capital letter. Constants are not written in `UPPER_CASE`, and types have no prefix such as `IRace` or `TRace`.
 - Properties use `camelCase` too, which matches the JSON of our API. Names in the generated API types stay as generated.
-- Folders use `camelCase`. Style files are covered in [CSS conventions](./4-css-conventions.md#files). Names required by a tool, such as `vite.config.ts`, stay as they are.
+- Folders use `camelCase`, except the address parameters in `pages` and `layouts`, such as `[race]`. Style files are covered in [CSS conventions](./4-css-conventions.md#files). Names required by a tool, such as `vite.config.ts`, stay as they are.
 - **Imports use absolute paths.** `~/` is the `src` folder of the application, and `~shared/` is `shared`, such as `import { RaceCard } from "~/components/RaceCard"`. Only a component's own style file is imported as `"./RaceCard.scss"`. ESLint reports other relative imports.
 - **Code in `shared` uses only `~shared/`**, because `~/` means a different folder in each application. Build and configuration files keep relative paths, because Node.js runs them directly.
-- Use named exports. Import directly from the file, without `index.ts` files that only re-export.
+- Use named exports. Import directly from the file, without `index.ts` files that only re-export. The `index.tsx` files of [pages and layouts](#pages-and-layouts-follow-nextjs) are pages, not re-exports.
 - `fan` and `admin` may import from `shared`, never from each other. `shared` imports from neither.
 - **`shared` holds only logic**: API types, formatting of times and dates, and small functions such as `classNames`. Components, styles and texts belong to one application, even if the other has similar ones. The build stops if `shared` contains a component or style file.
 - Keep a component, its styles, its tests and its small helpers next to each other, without a folder of their own.
@@ -115,26 +116,56 @@ type SaveState =
 
 ## Groups of components
 
-Each application keeps its code in `src`. Only `index.html`, files that are served unchanged (`public`) and the configuration are outside it. Components are sorted into four folders:
+Each application keeps its code in `src`. Only `index.html`, files that are served unchanged (`public`) and the configuration are outside it. Components are sorted into five folders:
 
 | Folder       | Contains                                                            | May import from   | Examples                   |
 | ------------ | ------------------------------------------------------------------- | ----------------- | -------------------------- |
 | `atoms`      | One small element, such as a label, icon or button                  | Atoms             | `StartNumber`, `MoreLink`  |
 | `components` | A building block made of atoms, such as a card, table or panel      | Atoms, components | `RaceCard`, `RankingTable` |
 | `sections`   | A part of a page with its full width, which arranges its own panels | Atoms, components | `PageBand`, `RaceOverview` |
+| `layouts`    | The frame around the pages below an address, such as header and footer | Atoms, components, sections | `PageLayout`       |
 | `pages`      | What an address opens. Reads the loaded data and stacks sections    | All of them       | `RacePage`, `StagePage`    |
 
 - **Imports go only in this direction.** ESLint reports anything else, so a group keeps its meaning.
 - **When in doubt, the imports decide.** An atom that needs a component is not an atom.
-- **A page has no styles of its own.** Its sections follow each other from top to bottom, and place panels side by side inside when there is room. Only the frame around all pages and the loading page are exceptions.
-- **No folder per component.** Files in a group stand next to each other, such as `RankingTable.tsx`, `RankingTable.scss` and `rankingRows.ts`.
+- **A page has no styles of its own.** Its sections follow each other from top to bottom, and place panels side by side inside when there is room. Only layouts and the loading page have styles.
+- **No folder per component.** Files in a group stand next to each other, such as `RankingTable.tsx`, `RankingTable.scss` and `rankingRows.ts`. Only `pages` and `layouts` have folders inside, described below.
 - Code that is not a component stays directly in `src`, such as `routes.ts`, unless only one group uses it.
+
+### Pages and layouts follow Next.js
+
+`pages` and `layouts` are organised like the `pages` folder of the [Next.js Pages Router](https://nextjs.org/docs/pages/building-your-application/routing), so the structure of the site can be read from the file tree:
+
+- **A file is named after its address.** A folder is a part of the address, and a parameter is written in square brackets: `riders/[rider].tsx` is `/races/:race/riders/:rider`.
+- **An address with addresses below it is the `index.tsx` of its folder**, so a page and the pages below it share one folder: `races/[race]/index.tsx` is `/races/:race`. `pages/index.tsx` is `/`.
+- **A layout is named after the address it surrounds**, together with every address below it. `layouts/index.tsx` surrounds every page, and a layout for all pages of a race would be `layouts/races/[race]/index.tsx`. Its styles have the same name, such as `layouts/index.scss`.
+- **Files that are not an address keep the name of their component**, such as `LoadingPage.tsx`, `NotFoundPage.tsx`, `ProblemPage.tsx` and `RouteProblem.tsx`. A name that starts with a capital letter is therefore never an address.
+
+```text
+pages/
+  index.tsx                          /
+  races/[race]/
+    index.tsx                        /races/:race
+    riders/[rider].tsx               /races/:race/riders/:rider
+    teams/[team].tsx                 /races/:race/teams/:team
+    stages/[stage]/
+      index.tsx                      /races/:race/stages/:stage
+      standings/[kind].tsx           /races/:race/stages/:stage/standings/:kind
+  LoadingPage.tsx, NotFoundPage.tsx, ProblemPage.tsx, RouteProblem.tsx
+layouts/
+  index.tsx, index.scss              around every address
+```
+
+- **The component inside keeps its own name**, such as `export function RiderPage`, and it must still be [unique](#unique-component-names). Import it by its path: `import { RiderPage } from "~/pages/races/[race]/riders/[rider]"`.
+- **These `index.tsx` files are pages, not files that re-export**, so the rule against such files does not apply to them.
+- **Only the files follow Next.js, not its routing.** `routes.ts` is still the list of routes. It gives each address its page, layout and the API address of its loader. Moving a file does not change an address, so a new page needs both its file and an entry in `routes.ts`.
+- **In a terminal, quote paths with brackets**, such as `"pages/races/[race]/index.tsx"`, because shells treat brackets as patterns.
 
 ## Unique component names
 
 **Every React component has a unique name within its application, whatever folder it is in.** A name then leads to exactly one file, one set of [class names](./4-css-conventions.md#class-names) and one entry in React's developer tools.
 
-- Each `.tsx` file defines one component, with the same name as the file. Small helper components get their own file too.
+- Each `.tsx` file defines one component, with the same name as the file. Small helper components get their own file too. Pages and layouts named after [their address](#pages-and-layouts-follow-nextjs) are the exception: they still define one component, but its name is not the name of the file.
 - If two components need the same name, add what makes them different: `StageHeader` and `RaceHeader`, not two `Header`.
 - `fan` and `admin` may use the same name, because they never appear on one page.
 - Names that differ only in capital letters count as the same, because some file systems do not tell them apart.
@@ -142,7 +173,7 @@ Each application keeps its code in `src`. Only `index.html`, files that are serv
 **The build enforces this.** A small Vite plugin of our own, with no extra dependency, runs at the start of each build and in the development server. The build stops if:
 
 - two components of the application have the same name, with both file paths in the message;
-- a file defines a component with a different name than its own, or more than one.
+- a file defines a component with a different name than its own, or more than one. A page or layout named after its address only needs to define exactly one component.
 
 Test files and the entry file `main.tsx`, which defines no component, are not checked.
 

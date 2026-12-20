@@ -31,7 +31,7 @@ fan/src/components/
   RankingTable.scss
 ```
 
-Each application has its own `styles` folder, and they share nothing. A component's style file is next to it and has the same name. The folders are described in [Groups of components](./4-typescript-conventions.md#groups-of-components). Other style files use `camelCase`.
+Each application has its own `styles` folder, and they share nothing. A component's style file is next to it and has the same name. A layout named after its address, such as `layouts/index.tsx`, has its styles in `layouts/index.scss`; the classes still start with the component's name. The folders are described in [Groups of components](./4-typescript-conventions.md#groups-of-components). Other style files use `camelCase`.
 
 ```scss
 // layers.scss

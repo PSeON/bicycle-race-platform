@@ -378,7 +378,7 @@ frontend/
   shared/   API types, formatting of times and dates
 ```
 
-Inside each application, components are sorted into [atoms, components, sections and pages](./4-typescript-conventions.md#groups-of-components).
+Inside each application, components are sorted into [atoms, components, sections, layouts and pages](./4-typescript-conventions.md#groups-of-components). Pages and layouts are named after their addresses, like the `pages` folder of Next.js.
 
 |                | Fan app                  | Administration app                  |
 | -------------- | ------------------------ | ----------------------------------- |

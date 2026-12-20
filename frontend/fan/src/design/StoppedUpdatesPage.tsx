@@ -1,5 +1,5 @@
 import { UpdateNotice } from "~/components/UpdateNotice";
-import { RacePage } from "~/pages/RacePage";
+import { RacePage } from "~/pages/races/[race]/index";
 
 export function StoppedUpdatesPage() {
   return (

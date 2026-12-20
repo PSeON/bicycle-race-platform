@@ -1,4 +1,4 @@
-import "./PageLayout.scss";
+import "./index.scss";
 import { Outlet, ScrollRestoration } from "react-router";
 import { SiteFooter } from "~/sections/SiteFooter";
 import { SiteHeader } from "~/sections/SiteHeader";

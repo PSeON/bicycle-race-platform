@@ -27,9 +27,18 @@ This starts the whole system, including seed data. No manual steps, external acc
 
 ### Demo credentials
 
-Demo accounts for trying the app in different user roles.
+Sign in at http://localhost:8080/admin with one of these accounts:
 
-Read more: [Demo credentials](./docs/demo-credentials.md)
+| Role        | Username      | Password           | Can                                               |
+| ----------- | ------------- | ------------------ | ------------------------------------------------- |
+| Organiser   | `organiser`   | `organiser-demo`   | Set up and publish races, start and finish stages |
+| Commissaire | `commissaire` | `commissaire-demo` | Record, confirm and correct results               |
+
+**They exist only in demo mode**, which is on by default when the app runs locally. Outside demo mode, the app refuses to start with a database that contains them. Never use demo mode on a server that others can reach.
+
+## Design document
+
+A short summary of the product and technical design, in a few pages: [DESIGN.md](./DESIGN.md). The documents below have the details.
 
 ## Develop
 
@@ -92,7 +101,7 @@ docker compose exec api python -m app.add_account --username anna --name "Anna B
 
 ## 1. Goals
 
-Initial project goals are described in: [Goals](./docs/1-goals.md)
+Initial project goals are described in: [Goals](./docs/1-goals.md).
 
 ## 2. Product design
 

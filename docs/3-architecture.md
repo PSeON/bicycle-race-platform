@@ -195,7 +195,7 @@ The ranking is stored as JSON rather than one row per rider. It is always read w
 
 ## Reading data and live updates
 
-- **Live updates.** While a race is in progress and the page is visible, the fan app asks for the race version every 5 seconds. If the number changed, only the page's data is reloaded, which keeps filters and scroll position (UI-6). If requests fail, the last data stays, with its age shown (UI-7).
+- **Live updates.** While a race is in progress and the page is visible, the fan app asks for the race version every 5 seconds. If the number changed, only the page's data is reloaded, which keeps filters and scroll position (UI-6). A hidden page does not poll, and checks at once when it is shown again. If requests fail, or the newer data cannot be loaded, the page keeps its last data and tries again on the next poll. Once it has not been sure for 10 seconds that its data is current, the delay PRF-2 allows, it shows how old the data is (UI-7).
 - **One snapshot per answer.** Public reads use a read-only transaction at the `REPEATABLE READ` level. With PostgreSQL's default level, a save between two queries could combine old results with new standings, which INT-1 forbids.
 - **Every public race answer contains the version it was built from.** The page compares that number, not the time of its last request, with the polled version. It therefore cannot miss a change made while it was loading. If a page combines several answers with different versions, it loads them again.
 - **Age is counted on the first day of the race.** Otherwise a birthday would change a page without changing the race version.

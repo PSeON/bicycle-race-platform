@@ -1200,6 +1200,14 @@ export function loadSample(address: string): Promise<unknown> {
       );
     case "teams":
       return Promise.resolve(team);
+    case "version": {
+      const race = [tour, classic, upcomingClassic].find(
+        (answer) => `/races/${answer.race.slug}/version` === address,
+      );
+      return race === undefined
+        ? Promise.reject(new NotFoundError(address))
+        : Promise.resolve({ version: race.race.version });
+    }
     case undefined:
     default:
       return Promise.reject(new NotFoundError(address));

@@ -2,7 +2,7 @@
 
 This document lists the order of work and the packages the project may use. What is built is described in [Technical design](./3-tech-design.md).
 
-**Status: accepted.** The project setup and steps 1 to 3 are done. Step 4 has started with the [design](./3-design-system.md), which is in review.
+**Status: accepted.** The project setup and steps 1 to 3 are done. Step 4 has started: the [design](./3-design-system.md) is in review, and live updates and reloading after a release are built.
 
 ## Order of work
 

@@ -1,4 +1,6 @@
+import { createElement } from "react";
 import { generatePath, type RouteObject } from "react-router";
+import { NotFoundError } from "~/notFoundError";
 import { LoadingPage } from "~/pages/LoadingPage";
 import { NotFoundPage } from "~/pages/NotFoundPage";
 import { PageLayout } from "~/layouts/index";
@@ -11,15 +13,32 @@ export function createRoutes(
   load: Load,
   extraPages: readonly RouteObject[] = [],
 ): RouteObject[] {
+  // The answer of the page on screen, for when loading it again fails.
+  let shown: { readonly address: string; readonly answer: unknown } | null =
+    null;
+
   function createLoader(address: string): NonNullable<RouteObject["loader"]> {
-    return ({ params, request }) =>
-      load(generatePath(address, params), request.signal);
+    return async ({ params, request }) => {
+      const path = generatePath(address, params);
+      try {
+        const answer = await load(path, request.signal);
+        shown = { address: path, answer };
+        return answer;
+      } catch (error) {
+        // Live updates load the page on screen again. If that fails, the page keeps its
+        // data and says how old it is (UI-7), instead of being replaced by an error.
+        if (shown?.address === path && !(error instanceof NotFoundError)) {
+          return shown.answer;
+        }
+        throw error;
+      }
+    };
   }
 
   const race = "/races/:race";
   return [
     {
-      Component: PageLayout,
+      element: createElement(PageLayout, { load }),
       HydrateFallback: LoadingPage,
       children: [
         {

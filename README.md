@@ -41,9 +41,20 @@ Read more: [Short tour](./docs/short-tour.md)
 
 ### Develop
 
-This is needed only for changing the code. It requires [uv](https://docs.astral.sh/uv/) and Node.js 26 or later.
+In development, changes to the code appear at once, without rebuilding. Start the app as described above and leave it running. Then start only the part you work on:
 
-Install the packages once:
+| Part           | Run                                                                 | Open                         |
+| -------------- | ------------------------------------------------------------------- | ---------------------------- |
+| Public pages   | `docker compose -f docker-compose.dev.yml up --build --watch fan`   | http://localhost:5173        |
+| Administration | `docker compose -f docker-compose.dev.yml up --build --watch admin` | http://localhost:5174/admin/ |
+| API            | `docker compose -f docker-compose.dev.yml up --build --watch api`   | http://localhost:8000/docs   |
+
+- **Stop** a part with Ctrl+C.
+- **`fan` and `admin` use the API of the app on port 8080.** To use the API you are developing, start `api` as well and put `API_URL=http://api:8000` in front of the command for `fan` or `admin`.
+- **The API has its own development database**, so its data differs from the app on port 8080.
+- **Development has no security headers.** Check finished work in the normal app: `docker compose up --build`.
+
+To run the checks, and for types and linting in an editor, install the packages on your computer once. This requires [uv](https://docs.astral.sh/uv/) and Node.js 26 or later:
 
 ```sh
 (cd backend && uv sync --no-build)
@@ -59,6 +70,17 @@ python3 tools/check.py
 ```
 
 The rules for the code are in the [Python](./docs/4-1-python-conventions.md), [TypeScript](./docs/4-1-typescript-conventions.md) and [CSS](./docs/4-1-css-conventions.md) conventions.
+
+### Build for deployment
+
+Build the images of all parts, or only one of them (`fan`, `admin`, `api` or `gateway`):
+
+```sh
+VERSION=1.0 docker compose build
+VERSION=1.0 docker compose build fan
+```
+
+The images are named `bicycle-race-platform/fan:1.0` and so on. Without `VERSION`, they are tagged `latest`.
 
 ## 1. Goals
 
@@ -117,6 +139,12 @@ Read more: [Key decisions and trade-offs](./docs/3-2-decisions.md)
 How the design could support live tracking during a stage and many concurrent viewers. This part is design only and is not implemented.
 
 Read more: [Scaling and evolution](./docs/3-3-scaling.md)
+
+### 3.4. Deployment
+
+How the platform could run on Amazon Web Services, with staging, production and temporary copies for pull requests. This is a design and has not been run on AWS.
+
+Read more: [Deployment](./docs/3-4-deployment.md)
 
 ## 4. Implementation
 

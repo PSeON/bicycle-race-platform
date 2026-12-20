@@ -123,7 +123,7 @@ type SaveState =
 - If two components need the same name, add what makes them different: `FanStageHeader` and `AdminStageHeader`, not two `StageHeader`.
 - Names that differ only in capital letters count as the same, because some file systems do not tell them apart.
 
-**The build enforces this.** A small Vite plugin of our own, with no extra dependency, runs at the start of each build and in the development server. On a developer's computer it always reads all three folders, even when only one application is built. A Docker image contains only its own application and `shared`, so a name used in both `fan` and `admin` is found by `tools/check.py`, not by the image build. The build stops if:
+**The build enforces this.** A small Vite plugin of our own, with no extra dependency, runs at the start of each build and in the development server. `npm run build` on a developer's computer always reads all three folders, even when only one application is built. A Docker image, also for development, contains only its own application and `shared`, so a name used in both `fan` and `admin` is found by `tools/check.py`, not by the image build. The build stops if:
 
 - two components have the same name, with both file paths in the message;
 - a file defines a component with a different name than its own, or more than one.

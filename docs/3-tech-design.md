@@ -1,6 +1,6 @@
 # Technical design
 
-This document describes how the platform is built and why. It is the overview: three further documents go deeper into [architecture](./3-1-architecture.md), [decisions](./3-2-decisions.md) and [scaling](./3-3-scaling.md).
+This document describes how the platform is built and why. It is the overview: further documents go deeper into [architecture](./3-1-architecture.md), [decisions](./3-2-decisions.md), [scaling](./3-3-scaling.md) and [deployment](./3-4-deployment.md).
 
 It implements the [Features](./2-2-features.md), [Domain modelling](./2-3-domain-modelling.md) and [User flows](./2-4-user-flows.md), which take precedence if they disagree. Codes such as INT-1 refer to [Core design requirements](./2-core-requirements.md).
 
@@ -191,7 +191,7 @@ frontend/
 - **Readable addresses** from the start, such as `/races/tour-of-example-2026/stages/4`, each with its own page title (SEO-1, SEO-2).
 - **Local times.** The browser shows start times in the viewer's time zone, with the zone named (UI-4).
 - **Live updates.** While a race is in progress and the page is visible, the fan app asks for the race version every 5 seconds. If the number changed, only the page's data is reloaded, which keeps filters and scroll position (UI-6). If requests fail, the last data stays, with its age shown (UI-7).
-- **Development.** Both apps run on the Vite development server, which passes `/api` requests to the Python API.
+- **Development.** Each part has a development server in Docker that reloads when its code changes, and can be started alone. Everything else comes from the normal app. Each Dockerfile builds both versions from the same base, so they use the same packages. The commands are in the [README](../README.md#develop).
 
 ## Later step: pre-rendered fan pages
 
@@ -276,14 +276,15 @@ Design only, covered in [Scaling and evolution](./3-3-scaling.md). The current d
 ## Order of work
 
 1. Domain calculation with its tests.
-2. Database, services and API for setup and results.
+2. Database, services and API for setup and results, with settings and demo mode.
 3. Seed data and the full Docker setup.
 4. Fan app.
 5. Administration app: result entry first, then race setup.
 6. _Should_ features, in the order set in [Features](./2-2-features.md).
 7. Pre-rendered fan pages.
+8. Delivery: documentation, and [preparation for deployment](./3-4-deployment.md#what-the-project-must-support).
 
-The fan app comes before administration because seed data already fills it, so the product can be shown early.
+If time runs short, the deployment work in step 8 is cut before the simulated race in step 6. The fan app comes before administration because seed data already fills it, so the product can be shown early.
 
 ## Risks
 

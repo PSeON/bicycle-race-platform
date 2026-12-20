@@ -5,6 +5,10 @@ import { uniqueComponentNames } from "../buildTools/uniqueComponentNames.ts";
 
 const frontendFolder = resolve(import.meta.dirname, "..");
 
+// During development, everything else comes from the app started with "docker compose up".
+const appUrl = process.env.APP_URL ?? "http://localhost:8080";
+const apiUrl = process.env.API_URL ?? appUrl;
+
 export default defineConfig({
   plugins: [react(), uniqueComponentNames(frontendFolder)],
   resolve: {
@@ -19,6 +23,6 @@ export default defineConfig({
     port: 5173,
     strictPort: true,
     fs: { allow: [frontendFolder] },
-    proxy: { "/api": "http://localhost:8000" },
+    proxy: { "/api": apiUrl, "/admin": appUrl },
   },
 });

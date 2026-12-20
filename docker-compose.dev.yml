@@ -1,0 +1,103 @@
+# Development. Start only what you work on, for example:
+#   docker compose -f docker-compose.dev.yml up --build --watch fan
+#
+# "fan" and "admin" use the API of the app started with "docker compose up".
+# To use the API from this file instead, put API_URL=http://api:8000 before the command.
+name: bicycle-race-platform-dev
+
+services:
+  fan:
+    image: bicycle-race-platform/fan:dev
+    pull_policy: never
+    build:
+      context: frontend
+      dockerfile: fan/Dockerfile
+      target: dev
+    environment:
+      APP_URL: http://host.docker.internal:8080
+      API_URL: ${API_URL:-http://host.docker.internal:8080}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "127.0.0.1:5173:5173"
+    develop:
+      watch:
+        - action: sync
+          path: frontend/fan
+          target: /frontend/fan
+          ignore:
+            - node_modules/
+            - dist/
+            - package-lock.json
+        - action: sync
+          path: frontend/shared
+          target: /frontend/shared
+        - action: rebuild
+          path: frontend/fan/package-lock.json
+
+  admin:
+    image: bicycle-race-platform/admin:dev
+    pull_policy: never
+    build:
+      context: frontend
+      dockerfile: admin/Dockerfile
+      target: dev
+    environment:
+      APP_URL: http://host.docker.internal:8080
+      API_URL: ${API_URL:-http://host.docker.internal:8080}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    ports:
+      - "127.0.0.1:5174:5174"
+    develop:
+      watch:
+        - action: sync
+          path: frontend/admin
+          target: /frontend/admin
+          ignore:
+            - node_modules/
+            - dist/
+            - package-lock.json
+        - action: sync
+          path: frontend/shared
+          target: /frontend/shared
+        - action: rebuild
+          path: frontend/admin/package-lock.json
+
+  api:
+    image: bicycle-race-platform/api:dev
+    pull_policy: never
+    build:
+      context: backend
+      target: dev
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      database:
+        condition: service_healthy
+    develop:
+      watch:
+        - action: sync
+          path: backend/app
+          target: /srv/app
+        - action: rebuild
+          path: backend/uv.lock
+
+  # Separate from the database of the normal app, so unfinished changes cannot break it.
+  database:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: races
+      POSTGRES_USER: races
+      POSTGRES_PASSWORD: races
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "--username=races", "--dbname=races", "--host=127.0.0.1"]
+      start_period: 60s
+      start_interval: 1s
+      interval: 30s
+      timeout: 3s
+
+volumes:
+  database:

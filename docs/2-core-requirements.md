@@ -2,7 +2,7 @@
 
 This document lists the qualities the platform needs beyond its features: how it should look, perform, protect data and be found. The [project goals](./1-goals.md) do not mention most of them, but a real product would need them.
 
-**Status: proposed**, except for INT-5, PRV-4, SEO-3, SEO-4 and SEO-6, which are accepted. The other requirements are suggestions until the developer accepts them. Numeric targets are starting points and have not been measured.
+**Status: proposed**, except for INT-5, SEC-10, SEC-12, PRV-4, SEO-3, SEO-4 and SEO-6, which are accepted. The other requirements are suggestions until the developer accepts them. Numeric targets are starting points and have not been measured.
 
 They build on the other product documents, which take precedence if they disagree: [Target audiences](./2-1-target-audiences.md), [Competitors](./2-1-competitors.md) and [Features](./2-2-features.md).
 
@@ -42,8 +42,9 @@ Wrong or lost results do more damage than any other failure.
 | SEC-7  | Only the web entry point is reachable from outside the containers, not the database                                          | Must     |
 | SEC-8  | Repeated failed sign-ins are slowed down                                                                                     | Should   |
 | SEC-9  | Security headers are set, including a content security policy                                                                | Should   |
-| SEC-10 | Demo accounts and default secrets exist only in demo mode. Outside it, the system refuses to start with them                 | Later    |
-| SEC-11 | HTTPS everywhere, two-step sign-in for both roles, and automatic checks for vulnerable dependencies                          | Later    |
+| SEC-10 | Demo accounts and default secrets exist only in demo mode. Outside it, the system refuses to start with them                 | Should   |
+| SEC-11 | Two-step sign-in for both roles, and automatic checks for vulnerable dependencies                                            | Later    |
+| SEC-12 | HTTPS is used wherever the site has a domain name. The local demo uses plain HTTP                                            | Should   |
 
 ## Privacy and legal
 

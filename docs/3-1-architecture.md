@@ -24,7 +24,8 @@ frontend/
   package.json    tools for checking all of the frontend
 gateway/          Caddy configuration and image, without application files
 tools/            checks, and the separate package that generates API types
-docker-compose.yml
+docker-compose.yml       production
+docker-compose.dev.yml   development servers
 ```
 
 Dependencies point one way: routes → services → domain and data. A test checks that `domain` imports nothing from the other packages.

@@ -1,3 +1,4 @@
+# Production. For development, see docker-compose.dev.yml.
 name: bicycle-race-platform
 
 services:
@@ -19,6 +20,8 @@ services:
       timeout: 3s
 
   api:
+    image: bicycle-race-platform/api:${VERSION:-latest}
+    pull_policy: never
     build: backend
     depends_on:
       database:
@@ -36,6 +39,8 @@ services:
       timeout: 3s
 
   fan:
+    image: bicycle-race-platform/fan:${VERSION:-latest}
+    pull_policy: never
     build:
       context: frontend
       dockerfile: fan/Dockerfile
@@ -47,6 +52,8 @@ services:
       timeout: 3s
 
   admin:
+    image: bicycle-race-platform/admin:${VERSION:-latest}
+    pull_policy: never
     build:
       context: frontend
       dockerfile: admin/Dockerfile
@@ -58,6 +65,8 @@ services:
       timeout: 3s
 
   gateway:
+    image: bicycle-race-platform/gateway:${VERSION:-latest}
+    pull_policy: never
     build: gateway
     ports:
       - "8080:80"

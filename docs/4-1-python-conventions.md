@@ -33,6 +33,8 @@ filterwarnings = ["error"]
 
 An ignored rule names the exact code and the reason: `# noqa: S608 - table name is a constant`.
 
+Checks run in the development container. The commands are in the [README](../README.md#develop).
+
 ## Language
 
 - **Type every function**, including tests. Use `list[int]`, `X | None`, `type Name = …` and `def first[T](…)`, not the older `typing` forms.

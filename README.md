@@ -43,32 +43,45 @@ Read more: [Short tour](./docs/short-tour.md)
 
 In development, changes to the code appear at once, without rebuilding. Start only the part you work on:
 
-| Part           | Run                                                                 | Open                        |
-| -------------- | ------------------------------------------------------------------- | --------------------------- |
-| Public pages   | `docker compose -f docker-compose.dev.yml up --build --watch fan`   | http://localhost:8081       |
-| Administration | `docker compose -f docker-compose.dev.yml up --build --watch admin` | http://localhost:8081/admin |
-| API            | `docker compose -f docker-compose.dev.yml up --build --watch api`   | http://localhost:8000/docs  |
+| Part           | Run                                                         | Open                        |
+| -------------- | ----------------------------------------------------------- | --------------------------- |
+| Public pages   | `docker compose -f docker-compose.dev.yml up --build fan`   | http://localhost:8081       |
+| Administration | `docker compose -f docker-compose.dev.yml up --build admin` | http://localhost:8081/admin |
+| API            | `docker compose -f docker-compose.dev.yml up --build api`   | http://localhost:8000/docs  |
 
 - **Everything a part needs starts with it**: the gateway, the API and its database.
-- **To work on both applications**, name both in one command: `… --watch fan admin`. The gateway answers with an error (502) for one that is not running.
+- **To work on both applications**, name both in one command: `… up --build fan admin`. The gateway answers with an error (502) for one that is not running.
 - **Stop** the part with Ctrl+C. The gateway, API and database keep running, so the next start is faster. To stop them too: `docker compose -f docker-compose.dev.yml down`.
 - **Development has its own data**, separate from the normal app on port 8080. Both can run at the same time, but signing in to one signs you out of the other, because browsers share cookies between ports.
 - **The content security policy is looser in development.** Check finished work in the normal app: `docker compose up --build`.
 
-To run the checks, and for types and linting in an editor, install the packages on your computer once. This requires [uv](https://docs.astral.sh/uv/) and Node.js 26 or later:
+#### Checks
+
+The development containers also check the code: formatting, linting, types, tests and, for the applications, the build.
+
+| Part           | Check everything                                                                          |
+| -------------- | ----------------------------------------------------------------------------------------- |
+| Public pages   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build fan npm run check`   |
+| Administration | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build admin npm run check` |
+| API            | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api python check.py` |
+
+To format the code and fix what can be fixed, end the command with `npm run fix`, or `python check.py --fix` for the API. Single checks work the same way, such as `npm run test` or `pytest`.
+
+After changing `frontend/shared`, check both applications, because each compiles it with its own packages.
+
+The containers run as user 1000, so files they format still belong to you. If `id -u` shows another number, put `DEV_UID=$(id -u)` in front of the command.
+
+#### Editor
+
+This is optional. To see types and errors while typing, also install the packages on your computer. This requires [uv](https://docs.astral.sh/uv/) and Node.js 26 or later:
 
 ```sh
 (cd backend && uv sync --no-build)
-(cd frontend && npm ci)
 (cd frontend/fan && npm ci)
 (cd frontend/admin && npm ci)
 ```
 
-Run every check (formatting, linting, types, tests and builds):
-
-```sh
-python3 tools/check.py
-```
+If npm reports missing permissions, Docker created an empty `node_modules` folder. Delete it with `rmdir` and try again.
 
 The rules for the code are in the [Python](./docs/4-1-python-conventions.md), [TypeScript](./docs/4-1-typescript-conventions.md) and [CSS](./docs/4-1-css-conventions.md) conventions.
 

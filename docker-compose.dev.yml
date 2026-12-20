@@ -1,6 +1,11 @@
 # Development. Start only what you work on. Everything it needs starts with it:
-#   docker compose -f docker-compose.dev.yml up --build --watch fan
+#   docker compose -f docker-compose.dev.yml up --build fan
 # Then open http://localhost:8081
+#
+# The same containers run the checks:
+#   docker compose -f docker-compose.dev.yml run --rm --no-deps fan npm run check
+#
+# They run as user 1000, so files they change still belong to you. Set DEV_UID if yours differs.
 name: bicycle-race-platform-dev
 
 services:
@@ -14,11 +19,6 @@ services:
       CONTENT_SECURITY_POLICY: "default-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; object-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'"
     ports:
       - "127.0.0.1:8081:80"
-    develop:
-      watch:
-        - action: sync+restart
-          path: gateway/Caddyfile
-          target: /etc/caddy/Caddyfile
 
   fan:
     image: bicycle-race-platform/fan:dev
@@ -32,20 +32,21 @@ services:
         condition: service_healthy
       gateway:
         condition: service_started
-    develop:
-      watch:
-        - action: sync
-          path: frontend/fan
-          target: /frontend/fan
-          ignore:
-            - node_modules/
-            - dist/
-            - package-lock.json
-        - action: sync
-          path: frontend/shared
-          target: /frontend/shared
-        - action: rebuild
-          path: frontend/fan/package-lock.json
+    user: ${DEV_UID:-1000}
+    volumes:
+      - ./frontend/fan:/frontend/fan
+      - ./frontend/shared:/frontend/shared
+      - ./frontend/buildTools:/frontend/buildTools
+      - ./frontend/tsconfig.base.json:/frontend/tsconfig.base.json
+      - ./frontend/.prettierignore:/frontend/.prettierignore:ro
+      # Needed to check that component names are unique across both applications.
+      - ./frontend/admin:/frontend/admin:ro
+      # Hides packages installed for the editor, so only those in the image are used.
+      - type: tmpfs
+        target: /frontend/fan/node_modules
+        tmpfs:
+          # Everyone may write here, because Vite keeps its cache in this folder.
+          mode: 0o1777
 
   admin:
     image: bicycle-race-platform/admin:dev
@@ -59,20 +60,21 @@ services:
         condition: service_healthy
       gateway:
         condition: service_started
-    develop:
-      watch:
-        - action: sync
-          path: frontend/admin
-          target: /frontend/admin
-          ignore:
-            - node_modules/
-            - dist/
-            - package-lock.json
-        - action: sync
-          path: frontend/shared
-          target: /frontend/shared
-        - action: rebuild
-          path: frontend/admin/package-lock.json
+    user: ${DEV_UID:-1000}
+    volumes:
+      - ./frontend/admin:/frontend/admin
+      - ./frontend/shared:/frontend/shared
+      - ./frontend/buildTools:/frontend/buildTools
+      - ./frontend/tsconfig.base.json:/frontend/tsconfig.base.json
+      - ./frontend/.prettierignore:/frontend/.prettierignore:ro
+      # Needed to check that component names are unique across both applications.
+      - ./frontend/fan:/frontend/fan:ro
+      # Hides packages installed for the editor, so only those in the image are used.
+      - type: tmpfs
+        target: /frontend/admin/node_modules
+        tmpfs:
+          # Everyone may write here, because Vite keeps its cache in this folder.
+          mode: 0o1777
 
   api:
     image: bicycle-race-platform/api:dev
@@ -96,13 +98,12 @@ services:
       start_interval: 1s
       interval: 30s
       timeout: 3s
-    develop:
-      watch:
-        - action: sync
-          path: backend/app
-          target: /srv/app
-        - action: rebuild
-          path: backend/uv.lock
+    user: ${DEV_UID:-1000}
+    volumes:
+      - ./backend/app:/srv/app
+      - ./backend/tests:/srv/tests
+      - ./backend/check.py:/srv/check.py
+      - ./backend/pyproject.toml:/srv/pyproject.toml:ro
 
   # Separate from the database of the normal app, so unfinished changes cannot break it.
   database:

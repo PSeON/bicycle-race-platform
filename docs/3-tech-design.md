@@ -191,7 +191,7 @@ frontend/
 - **Readable addresses** from the start, such as `/races/tour-of-example-2026/stages/4`, each with its own page title (SEO-1, SEO-2).
 - **Local times.** The browser shows start times in the viewer's time zone, with the zone named (UI-4).
 - **Live updates.** While a race is in progress and the page is visible, the fan app asks for the race version every 5 seconds. If the number changed, only the page's data is reloaded, which keeps filters and scroll position (UI-6). If requests fail, the last data stays, with its age shown (UI-7).
-- **Development.** Each part has a development server in Docker that reloads when its code changes, and can be started alone. The gateway, the API and a separate development database start with either application, so addresses are the same as in production. Each Dockerfile builds both versions from the same base, so they use the same packages. The commands are in the [README](../README.md#develop).
+- **Development.** Each part has a development server in Docker that reloads when its code changes, and can be started alone. The gateway, the API and a separate development database start with either application, so addresses are the same as in production. Each Dockerfile builds both versions from the same lock file. The development version also contains the tools for checks. The commands are in the [README](../README.md#develop).
 
 ## Later step: pre-rendered fan pages
 

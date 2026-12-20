@@ -8,7 +8,13 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "tsc --project tsconfig.build.json && vite build"
+    "build": "tsc && vite build",
+    "check": "npm run format:check && npm run lint && tsc && npm run test && vite build --outDir /tmp/dist --emptyOutDir",
+    "fix": "npm run lint -- --fix && npm run format",
+    "format": "cd .. && prettier --write fan shared buildTools tsconfig.base.json",
+    "format:check": "cd .. && prettier --check fan shared buildTools tsconfig.base.json",
+    "lint": "cd .. && eslint --config fan/eslint.config.js --max-warnings=0 fan shared buildTools",
+    "test": "vitest run"
   },
   "dependencies": {
     "react": "^19.3.1",
@@ -16,11 +22,17 @@
     "react-router": "^8.5.5"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "prettier": "^3.10.3",
     "sass": "^1.109.0",
     "typescript": "^6.0.3",
-    "vite": "^8.4.4"
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

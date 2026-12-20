@@ -22,15 +22,10 @@ These are the rules for both frontend applications. Their structure and live upd
 
 ## Packages
 
-| Folder                           | Contains                                                            |
-| -------------------------------- | ------------------------------------------------------------------- |
-| `frontend/fan`, `frontend/admin` | Everything needed to build and run that application                 |
-| `frontend`                       | Tools that check all the code: ESLint, Prettier, Vitest, TypeScript |
-| `frontend/shared`                | Source code only, without packages of its own                       |
-
-- **An application lists every package it uses.** One installed only in `frontend` works on a developer's computer, but breaks the image build.
-- **`shared` is compiled with the packages of the application that uses it.** Each application can therefore upgrade alone, as long as `shared` works with both versions.
-- **Keep the versions equal unless there is a reason not to**, and update `frontend` together with the applications.
+- **`fan` and `admin` are complete on their own.** Each lists every package it uses, including the tools for checks. Update both together, unless there is a reason not to.
+- **`shared` and `buildTools` are source code without packages.** Each application compiles and tests them with its own versions.
+- **Settings used by both** are in `frontend/tsconfig.base.json` and `frontend/buildTools/eslintRules.js`.
+- **Checks run in the development containers**, so everyone uses the same versions. The commands are in the [README](../README.md#develop).
 
 ## Install scripts are disabled
 
@@ -41,7 +36,7 @@ ignore-scripts=true
 ```
 
 - **Set it in the project**, not only on one computer. npm 12 blocks these scripts of dependencies by default, but older versions, including npm 11, run them.
-- **Every folder with its own `package.json` and lock file needs this file**, as `frontend`, `fan`, `admin` and `tools/apiTypes` do. npm does not read it from a parent folder.
+- **Every folder with its own `package.json` and lock file needs this file**, as `fan`, `admin` and `tools/apiTypes` do. npm does not read it from a parent folder.
 - **Docker images copy `.npmrc` before running `npm ci`.** Otherwise the setting has no effect there.
 - **Do not use `pre` and `post` scripts** in our own `package.json`, such as `prebuild`. This setting skips them without a warning. Call each step directly: `"build": "tsc --noEmit && vite build"`.
 - **If a package does not work without its install script**, look for another one. An exception needs the developer's approval.
@@ -123,7 +118,7 @@ type SaveState =
 - If two components need the same name, add what makes them different: `FanStageHeader` and `AdminStageHeader`, not two `StageHeader`.
 - Names that differ only in capital letters count as the same, because some file systems do not tell them apart.
 
-**The build enforces this.** A small Vite plugin of our own, with no extra dependency, runs at the start of each build and in the development server. `npm run build` on a developer's computer always reads all three folders, even when only one application is built. A Docker image, also for development, contains only its own application and `shared`, so a name used in both `fan` and `admin` is found by `tools/check.py`, not by the image build. The build stops if:
+**The build enforces this.** A small Vite plugin of our own, with no extra dependency, runs at the start of each build and in the development server. The development containers always see all three folders. A production image contains only its own application and `shared`, so a name used in both `fan` and `admin` is found during development and by the checks, not by the image build. The build stops if:
 
 - two components have the same name, with both file paths in the message;
 - a file defines a component with a different name than its own, or more than one.

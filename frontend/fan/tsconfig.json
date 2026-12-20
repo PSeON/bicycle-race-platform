@@ -1,12 +1,13 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    // Files in "shared" use this application's version of React, too.
+    // For editors: lets files in "shared" find the packages installed here.
     "paths": {
       "react": ["./node_modules/@types/react"],
-      "react/*": ["./node_modules/@types/react/*"]
+      "react/*": ["./node_modules/@types/react/*"],
+      "vitest": ["./node_modules/vitest"]
     }
   },
-  "include": ["."],
-  "exclude": ["dist", "node_modules", "vite.config.ts"]
+  "include": [".", "../shared", "../buildTools/componentNames*.ts"],
+  "exclude": ["dist", "node_modules", "*.config.ts", "*.config.js"]
 }

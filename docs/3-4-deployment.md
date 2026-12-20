@@ -46,7 +46,7 @@ flowchart LR
 
 | Workflow | Runs on                              | Does                                                                  |
 | -------- | ------------------------------------ | --------------------------------------------------------------------- |
-| Check    | Every pull request                   | Runs `tools/check.py`                                                 |
+| Check    | Every pull request                   | Runs the checks of each part, as three jobs at the same time          |
 | Preview  | Pull requests from this repository   | Builds images, starts or updates the copy, and posts its address      |
 | Clean up | Pull request closed, and every night | Deletes copies that are no longer needed, with their data             |
 | Release  | Merge to `main`                      | Builds images and updates staging. After approval, updates production |

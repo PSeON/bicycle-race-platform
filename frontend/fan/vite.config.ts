@@ -7,10 +7,6 @@ const frontendFolder = resolve(import.meta.dirname, "..");
 
 export default defineConfig({
   plugins: [react(), uniqueComponentNames(frontendFolder)],
-  resolve: {
-    // Files in "shared" use this application's version of these packages, too.
-    dedupe: ["react", "react-dom", "react-router"],
-  },
   build: {
     // The content security policy does not allow files embedded as data addresses.
     assetsInlineLimit: 0,

@@ -34,5 +34,5 @@ Product thinking 25%, technical design 25%, working software 25%, code quality 1
 ## Rules
 
 - Never download, install or run code from the internet. Only the user can download and install apps, tools and libraries. Searching for information is fine. When a tool, library or package is needed, ask first. Running the already-installed dependencies and the project's own code (`npm test`, `npm run build`) is fine. Using Chrome with puppeteer-core is also fine.
-- Custom tools are written in either Python or Node.js only.
+- Custom tools are written in either Python or Node.js only. Shell scripts are allowed as short wrappers around Docker commands, without logic of their own.
 - Do not read, write or enumerate anything outside this repository. The session scratchpad is the only exception.

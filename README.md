@@ -17,8 +17,6 @@ This starts the whole system, including seed data. No manual steps, external acc
 | http://localhost:8080       | Public pages                                    |
 | http://localhost:8080/admin | Administration, for organisers and commissaires |
 
-If port 8080 is already in use, change the first number of `"8080:80"` in `docker-compose.yml`.
-
 | To                                  | Run                                                                  |
 | ----------------------------------- | -------------------------------------------------------------------- |
 | Stop the app and keep its data      | `docker compose down`                                                |
@@ -33,13 +31,7 @@ Demo accounts for trying the app in different user roles.
 
 Read more: [Demo credentials](./docs/demo-credentials.md)
 
-### Short tour
-
-A walk through the main screens, using the seeded races.
-
-Read more: [Short tour](./docs/short-tour.md)
-
-### Develop
+## Develop
 
 In development, changes to the code appear at once, without rebuilding. Start only the part you work on, with the script or the command:
 
@@ -51,7 +43,6 @@ In development, changes to the code appear at once, without rebuilding. Start on
 | Everything     | `scripts/dev-all.sh`   | `docker compose -f docker-compose.dev.yml up --build`       | All of the above            |
 
 - **Everything a part needs starts with it**: the gateway, the API and its database.
-- **An application that is not running** gives an error (502) from the gateway.
 - **Stop** the part with Ctrl+C. The gateway, API and database keep running, so the next start is faster. To stop them too: `docker compose -f docker-compose.dev.yml down`, or `scripts/dev-stop.sh`.
 - **Development has its own data**, separate from the normal app on port 8080. Both can run at the same time, but signing in to one signs you out of the other, because browsers share cookies between ports.
 - **The content security policy is looser in development.** Check finished work in the normal app: `docker compose up --build`.
@@ -61,34 +52,15 @@ In development, changes to the code appear at once, without rebuilding. Start on
 | Part           | Does       | Shortcut script         | Run                                                                                      |
 | -------------- | ---------- | ----------------------- | ---------------------------------------------------------------------------------------- |
 | Public pages   | Lint       | `scripts/lint-fan.sh`   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build fan npm run lint`   |
+|                | Unit tests | `scripts/test-fan.sh`   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build fan npm run test`   |
 | Administration | Lint       | `scripts/lint-admin.sh` | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build admin npm run lint` |
+|                | Unit tests | `scripts/test-admin.sh` | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build admin npm run test` |
 | API            | Lint       | `scripts/lint-api.sh`   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api python lint.py` |
-| Public pages   | Unit tests | `scripts/test-fan.sh`   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build fan npm run test`   |
-| Administration | Unit tests | `scripts/test-admin.sh` | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build admin npm run test` |
-| API            | Unit tests | `scripts/test-api.sh`   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api pytest`         |
+|                | Unit tests | `scripts/test-api.sh`   | `docker compose -f docker-compose.dev.yml run --rm --no-deps --build api pytest`         |
 
-- **Lint changes your files.** It fixes what it can, formats the code, and then checks types and, for the applications, the build. It fails if a problem remains.
-- **To run only some tests**, add a part of the file name: `scripts/test-fan.sh classNames`, or `scripts/test-api.sh -k health`.
+**To run only some tests**, add a part of the file name: `scripts/test-fan.sh classNames`, or `scripts/test-api.sh -k health`.
 
-After changing `frontend/shared`, lint and test both applications, because each compiles it with its own packages.
-
-The containers run as user 1000, so files they format still belong to you. If `id -u` shows another number, put `DEV_UID=$(id -u)` in front of the commands. The scripts do this by themselves.
-
-#### Editor
-
-This is optional. To see types and errors while typing, also install the packages on your computer. This requires [uv](https://docs.astral.sh/uv/) and Node.js 26 or later:
-
-```sh
-(cd backend && uv sync --no-build)
-(cd frontend/fan && npm ci)
-(cd frontend/admin && npm ci)
-```
-
-If npm reports missing permissions, Docker created an empty `node_modules` folder. Delete it with `rmdir` and try again.
-
-The rules for the code are in the [Python](./docs/4-1-python-conventions.md), [TypeScript](./docs/4-1-typescript-conventions.md) and [CSS](./docs/4-1-css-conventions.md) conventions.
-
-### Build for deployment
+## Build for deployment
 
 Build the images of all parts, or only one of them (`fan`, `admin`, `api` or `gateway`):
 
@@ -107,61 +79,26 @@ Initial project goals are described in: [Goals](./docs/1-goals.md)
 
 Who the platform is for, what it does, how it models bicycle racing and how people use it.
 
-Read more: [Core design requirement](./docs/2-core-requirements.md)
-
-### 2.1. Target audiences
-
-The people involved in a race, such as organisers, commissaires, team staff, fans and media, and the key needs of each group.
-
-Read more: [Target audiences](./docs/2-1-target-audiences.md), [Competitors](./docs/2-1-competitors.md)
-
-### 2.2. Features
-
-The features for managing, viewing and tracking races, the scope of the MVP, and what was left out and why.
-
-Read more: [Features](./docs/2-2-features.md)
-
-### 2.3. Domain modeling
-
-The main concepts and how they relate: races, race series, stages, teams, riders, results, classifications, time gaps, abandons and penalties.
-
-Read more: [Domain modeling](./docs/2-3-domain-modelling.md)
-
-### 2.4. Main user flows
-
-The steps users take to complete their main tasks, from managing a race to following its results.
-
-Read more: [User flows](./docs/2-4-user-flows.md)
+| Document                                                  | Description                                                                                                 |
+| --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| [Core design requirements](./docs/2-core-requirements.md) | A list of design requirements we must follow.                                                               |
+| [Target audiences](./docs/2-target-audiences.md)          | Organisers, commissaires, team staff, fans and media, and the key needs of each group.                      |
+| [Competitors](./docs/2-competitors.md)                    | Competitors analysis.                                                                                       |
+| [Features](./docs/2-features.md)                          | The features for managing, viewing and tracking races, the scope of the MVP, and what was left out and why. |
+| [Domain modeling](./docs/2-domain-modelling.md)           | The main concepts and how they relate.                                                                      |
+| [User flows](./docs/2-user-flows.md)                      | The steps users take to complete their main tasks.                                                          |
 
 ## 3. Technical design
 
 How the system is built, why it is built that way and how it can grow.
 
-Read more: [Design document](./docs/3-tech-design.md)
-
-### 3.1. Architecture
-
-The system's components, data model and API, and how data moves between them.
-
-Read more: [Architecture](./docs/3-1-architecture.md)
-
-### 3.2. Key decisions and trade-offs
-
-The reasoning behind the main technical choices, including the database, the framework, live or polled updates, and authentication.
-
-Read more: [Key decisions and trade-offs](./docs/3-2-decisions.md)
-
-### 3.3. Scaling and evolution
-
-How the design could support live tracking during a stage and many concurrent viewers. This part is design only and is not implemented.
-
-Read more: [Scaling and evolution](./docs/3-3-scaling.md)
-
-### 3.4. Deployment
-
-How the platform could run on Amazon Web Services, with staging, production and temporary copies for pull requests. This is a design and has not been run on AWS.
-
-Read more: [Deployment](./docs/3-4-deployment.md)
+| Document                                              | Description                                                                                                         |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [Design document](./docs/3-tech-design.md)            | Technical design overview.                                                                                          |
+| [Architecture](./docs/3-architecture.md)              | The system's components, data model and API, and how data moves between them.                                       |
+| [Key decisions and trade-offs](./docs/3-decisions.md) | The reasoning behind the main technical choices.                                                                    |
+| [Scaling and evolution](./docs/3-scaling.md)          | How the design could support live tracking during a stage and many concurrent viewers.                              |
+| [Deployment](./docs/3-deployment.md)                  | How the platform could run on Amazon Web Services, with staging, production and temporary copies for pull requests. |
 
 ## 4. Implementation
 
@@ -169,21 +106,13 @@ Read more: [Deployment](./docs/3-4-deployment.md)
 
 How do we must write our code.
 
-- [Python conventions](./docs/4-1-python-conventions.md)
-- [TypeScript/React conventions](./docs/4-1-typescript-conventions.md)
-- [CSS conventions](./docs/4-1-css-conventions.md)
-
-### 4.2. Seed data and race simulation
-
-Realistic races, stages, teams and riders that make the app useful as soon as it opens, and a way to simulate a race in progress.
-
-Read more: [Seed data and race simulation](./docs/4-2-seed-data.md)
-
-### 4.3. Tests
-
-Automated tests for the logic where correctness matters most, such as classification and time-gap calculations.
-
-Read more: [Tests](./docs/4-3-tests.md)
+| Document                                                           | Description                                                                             |
+| ------------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| [Python conventions](./docs/4-python-conventions.md)               |                                                                                         |
+| [TypeScript/React conventions](./docs/4-typescript-conventions.md) |                                                                                         |
+| [CSS conventions](./docs/4-css-conventions.md)                     |                                                                                         |
+| [Seed data and race simulation](./docs/4-seed-data.md)             | Realistic races, stages, teams and riders that make the app useful as soon as it opens. |
+| [Tests](./docs/4-tests.md)                                         | Automated tests for the logic where correctness matters most.                           |
 
 ## 5. AI usage
 

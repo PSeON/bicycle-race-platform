@@ -31,6 +31,20 @@ docker-compose.dev.yml   development servers
 
 Dependencies point one way: routes → services → domain and data. A test checks that `domain` imports nothing from the other packages.
 
+## Container permissions
+
+No application runs as root (SEC-13):
+
+| Container             | User in production | User in development                                           |
+| --------------------- | ------------------ | ------------------------------------------------------------- |
+| `gateway`             | `app`              | `app`                                                         |
+| `fan`, `admin`, `api` | `app`              | The developer's, so files changed by the tools belong to them |
+| `database`            | `postgres`         | `postgres`                                                    |
+
+- **Extra permissions are removed.** Both Compose files drop all Linux capabilities and block gaining new ones, for every container except the database.
+- **The database image starts as root** to prepare its data folder, then switches to `postgres` before it accepts connections.
+- **A new container follows the same rules**: a `USER` line in its Dockerfile, and `<<: *restricted` in both Compose files.
+
 ## Tables
 
 Each model in the domain document becomes one table, except `Place`, whose city and country are columns of `stage`. Lists of points and bonuses are array columns, because they are always read and saved whole.

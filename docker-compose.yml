@@ -1,6 +1,11 @@
 # Production. For development, see docker-compose.dev.yml.
 name: bicycle-race-platform
 
+# For every part except the database, whose image starts as root and then switches to a normal user.
+x-restricted: &restricted
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
 services:
   database:
     image: postgres:18
@@ -20,6 +25,7 @@ services:
       timeout: 3s
 
   api:
+    <<: *restricted
     image: bicycle-race-platform/api:${VERSION:-latest}
     pull_policy: never
     build: backend
@@ -39,6 +45,7 @@ services:
       timeout: 3s
 
   fan:
+    <<: *restricted
     image: bicycle-race-platform/fan:${VERSION:-latest}
     pull_policy: never
     build:
@@ -52,6 +59,7 @@ services:
       timeout: 3s
 
   admin:
+    <<: *restricted
     image: bicycle-race-platform/admin:${VERSION:-latest}
     pull_policy: never
     build:
@@ -65,6 +73,7 @@ services:
       timeout: 3s
 
   gateway:
+    <<: *restricted
     image: bicycle-race-platform/gateway:${VERSION:-latest}
     pull_policy: never
     build: gateway

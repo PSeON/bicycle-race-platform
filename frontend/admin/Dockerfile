@@ -21,5 +21,7 @@ RUN npm run build
 
 # Production. It comes last, so it is built unless another stage is requested.
 FROM caddy:2 AS production
+RUN adduser -S -D -H app
 COPY admin/Caddyfile /etc/caddy/Caddyfile
 COPY --from=build /frontend/admin/dist /srv/admin
+USER app

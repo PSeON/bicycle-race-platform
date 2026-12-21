@@ -5,6 +5,7 @@ import { FormHeader } from '~/components/FormHeader';
 import { riders, type Listed } from '~/entityKinds';
 import type { FormValues } from '~/editForm';
 import { NotFoundPage } from '~/pages/NotFoundPage';
+import { whyLocked } from '~/permissions';
 import { RecordForm, type RecordField } from '~/sections/RecordForm';
 
 const fields: readonly RecordField[] = [
@@ -73,6 +74,7 @@ export function RiderPage() {
         isNew={record === undefined}
         toBody={toBody}
         method="PUT"
+        readOnlyReason={whyLocked(riders, record)}
       />
     </FormArea>
   );

@@ -39,7 +39,7 @@ from app.services.results import (
     save_finish,
     save_passages,
 )
-from app.services.setup_changes import lock_setup
+from app.services.setup_changes import lock_setup, reload_race
 
 # From the start of a stage to its finish. Sprints and climbs are spread over it by distance.
 STAGE_DURATION = timedelta(minutes=2)
@@ -227,7 +227,8 @@ def _stop(
     reason: str,
 ) -> None:
     """Drop the remaining steps, and leave the results to the commissaire."""
-    race = get_race(session, slug, user=by)
+    # Not checked for access: the commissaire may have been taken off the race in the meantime.
+    race = reload_race(session, slug)
     session.execute(
         delete(SimulationStep).where(
             SimulationStep.stage_id == step.stage_id, ~SimulationStep.is_done

@@ -1,5 +1,6 @@
 import { redirect, type ActionFunction, type LoaderFunctionArgs, type Params } from 'react-router';
 import type {
+  AccountOutput,
   RaceOutput,
   RiderListItem,
   ScoringDefaults,
@@ -7,6 +8,7 @@ import type {
   TeamListItem,
 } from '~shared/apiTypes';
 import { callApi, loadFromApi, type ApiResult } from '~/adminApi';
+import { canManageRaces } from '~/permissions';
 import { isSignedIn, signedInRole } from '~/session';
 
 /** A request from a form that does one of several things, such as publishing a race. */
@@ -41,7 +43,8 @@ function readParam(params: Params, name: string): string {
 
 /** Choices that only organisers may load. A commissaire gets none, and never sees the form. */
 async function loadChoices<T>(path: string, signal: AbortSignal): Promise<T[]> {
-  if ((await signedInRole()) !== 'organiser') {
+  const role = await signedInRole();
+  if (role === null || !canManageRaces(role)) {
     return [];
   }
   const result = await callApi<T[]>('GET', path, { signal });
@@ -50,6 +53,19 @@ async function loadChoices<T>(path: string, signal: AbortSignal): Promise<T[]> {
 
 export function loadSeriesChoices({ request }: LoaderFunctionArgs): Promise<SeriesListItem[]> {
   return loadChoices('/series', request.signal);
+}
+
+export type RaceChoices = {
+  readonly series: readonly SeriesListItem[];
+  readonly accounts: readonly AccountOutput[];
+};
+
+export async function loadRaceChoices({ request }: LoaderFunctionArgs): Promise<RaceChoices> {
+  const [series, accounts] = await Promise.all([
+    loadChoices<SeriesListItem>('/series', request.signal),
+    loadChoices<AccountOutput>('/users', request.signal),
+  ]);
+  return { series, accounts };
 }
 
 export type Competitors = {
@@ -107,6 +123,10 @@ export const changeRace: ActionFunction = async ({
         body: command.body,
         signal,
       });
+    case 'setCommissaires':
+      return callApi('PUT', `${race}/commissaires`, { body: command.body, signal });
+    case 'setOwner':
+      return callApi('PUT', `${race}/owner`, { body: command.body, signal });
     case 'publish':
     case 'finish':
     case 'cancel':
@@ -147,7 +167,17 @@ export const changeStage: ActionFunction = async ({ request, params }) => {
   });
 };
 
-/** Creates or changes a team, rider or series. A new one opens at its own address. */
+/** Changes an account, or gives it a new first password. */
+export const changeUser: ActionFunction = async ({ request, params }) => {
+  const user = `/users/${readParam(params, 'account')}`;
+  const { intent, body } = readCommand(await request.json());
+  const { signal } = request;
+  return intent === 'resetPassword'
+    ? callApi<AccountOutput>('PUT', `${user}/password`, { body, signal })
+    : callApi<AccountOutput>('PATCH', user, { body, signal });
+};
+
+/** Creates or changes a team, rider, series or user. A new one opens at its own address. */
 function saveRecord(
   path: string,
   param: string,
@@ -171,4 +201,5 @@ function saveRecord(
 
 export const teamActions = saveRecord('teams', 'team', 'PUT');
 export const riderActions = saveRecord('riders', 'rider', 'PUT');
+export const { create: createUser } = saveRecord('users', 'account', 'PATCH');
 export const seriesActions = saveRecord('series', 'series', 'PATCH');

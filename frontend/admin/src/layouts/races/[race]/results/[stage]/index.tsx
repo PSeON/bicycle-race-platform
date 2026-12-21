@@ -20,6 +20,7 @@ import { Dialog } from '~/components/Dialog';
 import { SimulateButton } from '~/components/SimulateButton';
 import { TabLink } from '~/components/TabLink';
 import { Tabs } from '~/components/Tabs';
+import { canRecordResults } from '~/permissions';
 import { raceRoute, type StageResultsContext } from '~/resultRoutes';
 import { useUser } from '~/session';
 import { canSimulate, useSimulationUpdates } from '~/simulation';
@@ -50,8 +51,8 @@ export function StageResultsLayout() {
     throw new Error('This stage is not part of the race.');
   }
 
-  const isCommissaire = user.role === 'commissaire';
-  const readOnlyReason = !isCommissaire
+  const canRecord = canRecordResults(user.role);
+  const readOnlyReason = !canRecord
     ? 'Only commissaires record results. These are the results as they were last saved.'
     : results.isSimulationRunning
       ? 'Results can be changed once the simulation has finished.'
@@ -106,7 +107,7 @@ export function StageResultsLayout() {
         {canSimulate(user, race, stage, results) && (
           <SimulateButton stageNumber={stage.number} action={base} />
         )}
-        {isCommissaire && results.status === 'provisional' && (
+        {canRecord && results.status === 'provisional' && (
           <Button
             look="primary"
             disabled={confirmBlocker !== null}

@@ -20,7 +20,7 @@ def start_stage(
     session: Session, *, slug: str, stage_number: int, by: SignedInUser, now: datetime
 ) -> Race:
     """Start a stage. The first one also starts the race, and locks the start list."""
-    race = get_race_for_setup(session, slug)
+    race = get_race_for_setup(session, slug, by=by)
     stage = get_stage(race, stage_number)
     if stage.progress is Progress.IN_PROGRESS:
         return race
@@ -53,7 +53,7 @@ def finish_stage(
     session: Session, *, slug: str, stage_number: int, by: SignedInUser, now: datetime
 ) -> Race:
     """Mark a stage as finished, so its results can be confirmed."""
-    race = get_race_for_setup(session, slug)
+    race = get_race_for_setup(session, slug, by=by)
     stage = get_stage(race, stage_number)
     if stage.progress is Progress.FINISHED:
         return race
@@ -74,7 +74,7 @@ def cancel_stage(
     session: Session, *, slug: str, stage_number: int, by: SignedInUser, now: datetime
 ) -> Race:
     """Cancel a stage, so it counts for nothing. Its recorded results stay on record."""
-    race = get_race_for_setup(session, slug)
+    race = get_race_for_setup(session, slug, by=by)
     stage = get_stage(race, stage_number)
     if stage.progress is Progress.CANCELLED:
         return race
@@ -98,7 +98,7 @@ def finish_race(
     session: Session, *, slug: str, by: SignedInUser, now: datetime
 ) -> Race:
     """Mark a race as finished, once none of its stages are left."""
-    race = get_race_for_setup(session, slug)
+    race = get_race_for_setup(session, slug, by=by)
     if race.progress is Progress.FINISHED:
         return race
     if race.progress is not Progress.IN_PROGRESS:
@@ -117,7 +117,7 @@ def cancel_race(
     session: Session, *, slug: str, by: SignedInUser, now: datetime
 ) -> Race:
     """Cancel a race, with every stage that is not finished yet."""
-    race = get_race_for_setup(session, slug)
+    race = get_race_for_setup(session, slug, by=by)
     if race.progress is Progress.CANCELLED:
         return race
     if not race.is_published:

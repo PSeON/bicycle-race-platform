@@ -8,19 +8,25 @@ from app.services.accounts import (
     SignedInUser,
     create_account,
     find_user,
+    has_admin,
     to_signed_in_user,
 )
 from app.services.passwords import hash_password
 
 # Public on purpose, and also listed in README.md.
 DEMO_ACCOUNTS = (
+    ("admin", "Agnes Lind", Role.ADMIN, "admin-demo"),
     ("organiser", "Olivia Marsh", Role.ORGANISER, "organiser-demo"),
+    # Runs a race of their own, which shows that organisers do not see each other's.
+    ("organiser2", "Oscar Brandt", Role.ORGANISER, "organiser2-demo"),
     ("commissaire", "Conrad Vale", Role.COMMISSAIRE, "commissaire-demo"),
 )
 
 
 def add_demo_accounts(session: Session) -> None:
     for username, name, role, password in DEMO_ACCOUNTS:
+        if role is Role.ADMIN and has_admin(session):
+            continue
         if find_user(session, username) is None:
             create_account(
                 session,
@@ -32,12 +38,10 @@ def add_demo_accounts(session: Session) -> None:
             )
 
 
-def get_demo_user(session: Session, role: Role) -> SignedInUser:
-    user = session.scalars(
-        select(User).where(User.is_demo, User.role == role).order_by(User.id)
-    ).first()
-    if user is None:
-        message = f"There is no demo {role}"
+def get_demo_user(session: Session, username: str) -> SignedInUser:
+    user = find_user(session, username)
+    if user is None or not user.is_demo:
+        message = f"There is no demo account {username}"
         raise LookupError(message)
     return to_signed_in_user(user)
 

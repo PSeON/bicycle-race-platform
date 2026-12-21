@@ -2,7 +2,12 @@ import { describe, expect, it } from 'vitest';
 import type { StageOutput, UserOutput } from '~shared/apiTypes';
 import { canSimulate } from '~/simulation';
 
-const demo: UserOutput = { name: 'Conrad Vale', role: 'commissaire', isDemo: true };
+const demo: UserOutput = {
+  name: 'Conrad Vale',
+  role: 'commissaire',
+  isDemo: true,
+  mustChangePassword: false,
+};
 const nothing = { version: 0, isSimulationRunning: false };
 
 function build(...progress: StageOutput['progress'][]) {

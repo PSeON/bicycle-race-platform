@@ -70,7 +70,7 @@ function readRequest(body: unknown): DeletionRequest {
  * several. Null when nothing is public, so the button alone is enough.
  */
 export function confirmationWord(items: readonly ListItem[]): string | null {
-  if (!items.some(item => item.deletion.isPublic)) {
+  if (!items.some(item => item.deletion?.isPublic === true)) {
     return null;
   }
   const [only] = items;

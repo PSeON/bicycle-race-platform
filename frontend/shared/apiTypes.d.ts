@@ -23,6 +23,26 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/admin/session/password": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        /**
+         * Put Password
+         * @description Change one's own password, and sign out everywhere else.
+         */
+        readonly put: operations["put_password_api_admin_session_password_put"];
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/admin/races": {
         readonly parameters: {
             readonly query?: never;
@@ -500,10 +520,105 @@ export interface paths {
         };
         /**
          * Get All Changes
-         * @description Return the log of everything. Commissaires see only that of published races (SEC-2).
+         * @description Return the log of every race the user works with, and of what else they changed.
          */
         readonly get: operations["get_all_changes_api_admin_changes_get"];
         readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/admin/users": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        /**
+         * List Users
+         * @description Return every account to the administrator, and the active commissaires to organisers.
+         */
+        readonly get: operations["list_users_api_admin_users_get"];
+        readonly put?: never;
+        /**
+         * Post User
+         * @description Add a commissaire, or as the administrator also an organiser.
+         */
+        readonly post: operations["post_user_api_admin_users_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/admin/users/{user_id}": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        /** Patch User */
+        readonly patch: operations["patch_user_api_admin_users__user_id__patch"];
+        readonly trace?: never;
+    };
+    readonly "/api/admin/users/{user_id}/password": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        /**
+         * Put User Password
+         * @description Give someone a new first password, and sign them out.
+         */
+        readonly put: operations["put_user_password_api_admin_users__user_id__password_put"];
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/admin/races/{slug}/commissaires": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        /** Put Commissaires */
+        readonly put: operations["put_commissaires_api_admin_races__slug__commissaires_put"];
+        readonly post?: never;
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
+    readonly "/api/admin/races/{slug}/owner": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        /** Put Owner */
+        readonly put: operations["put_owner_api_admin_races__slug__owner_put"];
         readonly post?: never;
         readonly delete?: never;
         readonly options?: never;
@@ -637,6 +752,40 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AccountChanges
+         * @description Only the details to change.
+         */
+        readonly AccountChanges: {
+            /** Name */
+            readonly name?: string | null;
+            /** Isactive */
+            readonly isActive?: boolean | null;
+        };
+        /** AccountInput */
+        readonly AccountInput: {
+            /** Username */
+            readonly username: string;
+            /** Name */
+            readonly name: string;
+            readonly role: components["schemas"]["Role"];
+            /** Password */
+            readonly password: string;
+        };
+        /** AccountOutput */
+        readonly AccountOutput: {
+            /** Id */
+            readonly id: number;
+            /** Username */
+            readonly username: string;
+            /** Name */
+            readonly name: string;
+            readonly role: components["schemas"]["Role"];
+            /** Isactive */
+            readonly isActive: boolean;
+            /** Mustchangepassword */
+            readonly mustChangePassword: boolean;
+        };
         /** ChangeOutput */
         readonly ChangeOutput: {
             /** Id */
@@ -677,6 +826,11 @@ export interface components {
          * @enum {string}
          */
         readonly ClimbCategory: "HC" | "1" | "2" | "3" | "4";
+        /** CommissairesInput */
+        readonly CommissairesInput: {
+            /** Userids */
+            readonly userIds: readonly number[];
+        };
         /** DeletionOutput */
         readonly DeletionOutput: {
             readonly effect: components["schemas"]["Effect"];
@@ -813,6 +967,11 @@ export interface components {
             /** Outcomes */
             readonly outcomes: readonly components["schemas"]["OutcomeMessage"][];
         };
+        /** OwnerInput */
+        readonly OwnerInput: {
+            /** Userid */
+            readonly userId: number;
+        };
         /**
          * PassagesInput
          * @description The riders at a sprint or climb, in order.
@@ -829,6 +988,18 @@ export interface components {
             readonly locationId: number;
             /** Startnumbers */
             readonly startNumbers: readonly number[];
+        };
+        /** PasswordInput */
+        readonly PasswordInput: {
+            /** Currentpassword */
+            readonly currentPassword: string;
+            /** Newpassword */
+            readonly newPassword: string;
+        };
+        /** PasswordResetInput */
+        readonly PasswordResetInput: {
+            /** Password */
+            readonly password: string;
         };
         /** PenaltiesInput */
         readonly PenaltiesInput: {
@@ -1035,11 +1206,14 @@ export interface components {
             /** Ispublished */
             readonly isPublished: boolean;
             readonly progress: components["schemas"]["Progress"];
+            readonly owner: components["schemas"]["UserReference"] | null;
             /** Youthbornonorafter */
             readonly youthBornOnOrAfter: string | null;
             /** Version */
             readonly version: number;
             readonly series: components["schemas"]["SeriesReference"] | null;
+            /** Commissaires */
+            readonly commissaires: readonly components["schemas"]["UserReference"][];
             /** Publishingproblems */
             readonly publishingProblems: readonly string[];
             /** Stages */
@@ -1067,6 +1241,7 @@ export interface components {
             /** Ispublished */
             readonly isPublished: boolean;
             readonly progress: components["schemas"]["Progress"];
+            readonly owner: components["schemas"]["UserReference"] | null;
         };
         /** ResultPreview */
         readonly ResultPreview: {
@@ -1177,6 +1352,8 @@ export interface components {
             readonly teamName: string | null;
             /** Isinpublishedrace */
             readonly isInPublishedRace: boolean;
+            /** Canchange */
+            readonly canChange: boolean;
         };
         /** RiderOutput */
         readonly RiderOutput: {
@@ -1231,7 +1408,7 @@ export interface components {
          * Role
          * @enum {string}
          */
-        readonly Role: "organiser" | "commissaire";
+        readonly Role: "organiser" | "commissaire" | "admin";
         /**
          * ScoringDefaults
          * @description Usual points and bonuses, for filling in new stages.
@@ -1279,6 +1456,8 @@ export interface components {
             readonly id: number;
             /** Racecount */
             readonly raceCount: number;
+            /** Canchange */
+            readonly canChange: boolean;
         };
         /** SeriesOutput */
         readonly SeriesOutput: {
@@ -1509,6 +1688,8 @@ export interface components {
             readonly riderCount: number;
             /** Isinpublishedrace */
             readonly isInPublishedRace: boolean;
+            /** Canchange */
+            readonly canChange: boolean;
         };
         /** TeamOutput */
         readonly TeamOutput: {
@@ -1570,6 +1751,15 @@ export interface components {
             readonly role: components["schemas"]["Role"];
             /** Isdemo */
             readonly isDemo: boolean;
+            /** Mustchangepassword */
+            readonly mustChangePassword: boolean;
+        };
+        /** UserReference */
+        readonly UserReference: {
+            /** Id */
+            readonly id: number;
+            /** Name */
+            readonly name: string;
         };
         /** VersionAnswer */
         readonly VersionAnswer: {
@@ -1596,10 +1786,14 @@ export interface components {
     headers: never;
     pathItems: never;
 }
+export type AccountChanges = components['schemas']['AccountChanges'];
+export type AccountInput = components['schemas']['AccountInput'];
+export type AccountOutput = components['schemas']['AccountOutput'];
 export type ChangeOutput = components['schemas']['ChangeOutput'];
 export type ChangesOutput = components['schemas']['ChangesOutput'];
 export type ClassificationKind = components['schemas']['ClassificationKind'];
 export type ClimbCategory = components['schemas']['ClimbCategory'];
+export type CommissairesInput = components['schemas']['CommissairesInput'];
 export type DeletionOutput = components['schemas']['DeletionOutput'];
 export type Departure = components['schemas']['Departure'];
 export type Effect = components['schemas']['Effect'];
@@ -1615,8 +1809,11 @@ export type LocationRow = components['schemas']['LocationRow'];
 export type Outcome = components['schemas']['Outcome'];
 export type OutcomeMessage = components['schemas']['OutcomeMessage'];
 export type OutcomesInput = components['schemas']['OutcomesInput'];
+export type OwnerInput = components['schemas']['OwnerInput'];
 export type PassagesInput = components['schemas']['PassagesInput'];
 export type PassagesOutput = components['schemas']['PassagesOutput'];
+export type PasswordInput = components['schemas']['PasswordInput'];
+export type PasswordResetInput = components['schemas']['PasswordResetInput'];
 export type PenaltiesInput = components['schemas']['PenaltiesInput'];
 export type PenaltyMessage = components['schemas']['PenaltyMessage'];
 export type PenaltyRow = components['schemas']['PenaltyRow'];
@@ -1674,6 +1871,7 @@ export type TeamRosterInput = components['schemas']['TeamRosterInput'];
 export type TeamRosterOutput = components['schemas']['TeamRosterOutput'];
 export type TeamSummary = components['schemas']['TeamSummary'];
 export type UserOutput = components['schemas']['UserOutput'];
+export type UserReference = components['schemas']['UserReference'];
 export type VersionAnswer = components['schemas']['VersionAnswer'];
 export type VersionInput = components['schemas']['VersionInput'];
 export type Withdrawal = components['schemas']['Withdrawal'];
@@ -1756,6 +1954,39 @@ export interface operations {
                     readonly [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description Client Error */
+            readonly "4XX": {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorAnswer"];
+                };
+            };
+        };
+    };
+    readonly put_password_api_admin_session_password_put: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PasswordInput"];
+            };
+        };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["UserOutput"];
+                };
             };
             /** @description Client Error */
             readonly "4XX": {
@@ -2961,6 +3192,208 @@ export interface operations {
                 };
                 content: {
                     readonly "application/json": components["schemas"]["ChangesOutput"];
+                };
+            };
+            /** @description Client Error */
+            readonly "4XX": {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorAnswer"];
+                };
+            };
+        };
+    };
+    readonly list_users_api_admin_users_get: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": readonly components["schemas"]["AccountOutput"][];
+                };
+            };
+            /** @description Client Error */
+            readonly "4XX": {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorAnswer"];
+                };
+            };
+        };
+    };
+    readonly post_user_api_admin_users_post: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["AccountInput"];
+            };
+        };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 201: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["AccountOutput"];
+                };
+            };
+            /** @description Client Error */
+            readonly "4XX": {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorAnswer"];
+                };
+            };
+        };
+    };
+    readonly patch_user_api_admin_users__user_id__patch: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly user_id: number;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["AccountChanges"];
+            };
+        };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["AccountOutput"];
+                };
+            };
+            /** @description Client Error */
+            readonly "4XX": {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorAnswer"];
+                };
+            };
+        };
+    };
+    readonly put_user_password_api_admin_users__user_id__password_put: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly user_id: number;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["PasswordResetInput"];
+            };
+        };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["AccountOutput"];
+                };
+            };
+            /** @description Client Error */
+            readonly "4XX": {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorAnswer"];
+                };
+            };
+        };
+    };
+    readonly put_commissaires_api_admin_races__slug__commissaires_put: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly slug: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["CommissairesInput"];
+            };
+        };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["RaceOutput"];
+                };
+            };
+            /** @description Client Error */
+            readonly "4XX": {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorAnswer"];
+                };
+            };
+        };
+    };
+    readonly put_owner_api_admin_races__slug__owner_put: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly slug: string;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody: {
+            readonly content: {
+                readonly "application/json": components["schemas"]["OwnerInput"];
+            };
+        };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["RaceOutput"];
                 };
             };
             /** @description Client Error */

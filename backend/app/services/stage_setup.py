@@ -17,6 +17,7 @@ from app.domain.setup import (
 )
 from app.services.accounts import SignedInUser
 from app.services.errors import InvalidInput, NotFound, WrongStatus
+from app.services.races import is_visible_to
 from app.services.setup_changes import (
     check_not_started,
     get_differences,
@@ -41,7 +42,7 @@ def create_stage(
     now: datetime,
 ) -> Race:
     """Add a stage. Its number follows from its start time."""
-    race = get_race_for_setup(session, slug)
+    race = get_race_for_setup(session, slug, by=by)
     check_not_started(race, "The list of stages")
     if race.format is RaceFormat.CLASSIC and race.stages:
         message = "A classic has only one stage."
@@ -75,7 +76,7 @@ def update_stage(
     now: datetime,
 ) -> Race:
     """Replace the details of a stage, with its sprints and climbs."""
-    race, stage = _get_stage_for_setup(session, stage_id)
+    race, stage = _get_stage_for_setup(session, stage_id, by=by)
     old = _get_details(stage)
     _check_details(session, race, details, stage=stage)
 
@@ -104,7 +105,7 @@ def delete_stage(
     session: Session, *, stage_id: int, by: SignedInUser, now: datetime
 ) -> Race:
     """Remove a stage before the race starts. Later ones get lower numbers."""
-    race, stage = _get_stage_for_setup(session, stage_id)
+    race, stage = _get_stage_for_setup(session, stage_id, by=by)
     check_not_started(race, "The list of stages")
     details, number = _get_details(stage), stage.number
     session.execute(delete(Stage).where(Stage.id == stage_id))
@@ -125,13 +126,17 @@ def delete_stage(
     return reload_race(session, race.slug)
 
 
-def _get_stage_for_setup(session: Session, stage_id: int) -> tuple[Race, Stage]:
+def _get_stage_for_setup(
+    session: Session, stage_id: int, *, by: SignedInUser
+) -> tuple[Race, Stage]:
     slug = session.scalar(
-        select(Race.slug).join(Race.stages).where(Stage.id == stage_id)
+        select(Race.slug)
+        .join(Race.stages)
+        .where(Stage.id == stage_id, is_visible_to(by))
     )
     if slug is None:
         raise _missing_stage()
-    race = get_race_for_setup(session, slug)
+    race = get_race_for_setup(session, slug, by=by)
     return race, _find_stage(race, stage_id)
 
 

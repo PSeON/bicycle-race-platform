@@ -16,6 +16,7 @@ from app.data.models import Race, Rider, StartListEntry, Team, TeamEntry
 from app.services.accounts import SignedInUser
 from app.services.change_log import add_log_entry, detach_race, remove_personal_data
 from app.services.errors import NotFound
+from app.services.races import check_not_shared
 from app.services.setup_changes import (
     get_race_for_setup,
     lock_races,
@@ -48,7 +49,7 @@ def delete_race(
     With competitors, also delete its teams and riders that are in no other race. Return the
     names of those deleted.
     """
-    race = get_race_for_setup(session, slug)
+    race = get_race_for_setup(session, slug, by=by)
     team_ids = _only_in(session, TeamEntry.team_id, TeamEntry.race_id, race.id)
     rider_ids = _only_in(
         session, StartListEntry.rider_id, StartListEntry.race_id, race.id
@@ -111,6 +112,7 @@ def _delete_team(
     name = team.name
     entries = select(TeamEntry.race_id).where(TeamEntry.team_id == team_id)
     race_ids = lock_races(session, Race.id.in_(entries))
+    check_not_shared(session, race_ids, by=by, what="team")
     published = _published(session, race_ids)
     drafts = [race_id for race_id in race_ids if race_id not in published]
 
@@ -157,6 +159,7 @@ def _delete_rider(
     name = rider.name
     entries = select(StartListEntry.race_id).where(StartListEntry.rider_id == rider_id)
     race_ids = lock_races(session, Race.id.in_(entries))
+    check_not_shared(session, race_ids, by=by, what="rider")
     published = _published(session, race_ids)
     drafts = [race_id for race_id in race_ids if race_id not in published]
 

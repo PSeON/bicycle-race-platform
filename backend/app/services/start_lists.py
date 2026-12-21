@@ -41,7 +41,7 @@ def save_start_list(
     now: datetime,
 ) -> Race:
     """Replace the whole start list, until the first stage starts."""
-    race = get_race_for_setup(session, slug)
+    race = get_race_for_setup(session, slug, by=by)
     check_not_started(race, "The start list")
     _check_start_list(session, teams)
 

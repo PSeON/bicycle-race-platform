@@ -28,14 +28,14 @@ def test_preparing_twice_changes_nothing(
 
     assert prepare.main() == 0
     prepared = count_rows()
-    assert prepared["race"] == 4
+    assert prepared["race"] == 5
 
     assert prepare.main() == 0
     assert count_rows() == prepared
 
     with sessions() as session:
         usernames = session.scalars(select(User.username).order_by(User.username)).all()
-    assert usernames == ["commissaire", "organiser"]
+    assert usernames == ["admin", "commissaire", "organiser", "organiser2"]
 
 
 def test_demo_accounts_are_refused_outside_demo_mode(

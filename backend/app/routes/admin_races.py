@@ -142,6 +142,11 @@ class StartListInput(Message):
     teams: Annotated[list[TeamRosterInput], Field(max_length=100)]
 
 
+class UserReference(Message):
+    id: int
+    name: str
+
+
 class RaceSummary(Message):
     slug: str
     name: str
@@ -150,6 +155,8 @@ class RaceSummary(Message):
     end_date: date
     is_published: bool
     progress: Progress
+    # Missing for a race that only the administrator sees.
+    owner: UserReference | None
 
 
 class SeriesReference(Message):
@@ -232,6 +239,8 @@ class RaceOutput(RaceSummary):
     youth_born_on_or_after: date | None
     version: int
     series: SeriesReference | None
+    # Those who may record its results.
+    commissaires: list[UserReference]
     # What is missing before the race can be published.
     publishing_problems: list[str]
     stages: list[StageOutput]
@@ -245,6 +254,9 @@ class RaceOutput(RaceSummary):
             youth_born_on_or_after=race.youth_born_on_or_after,
             version=race.version,
             series=SeriesReference.model_validate(race.series) if race.series else None,
+            commissaires=[
+                UserReference.model_validate(user) for user in race.commissaires
+            ],
             publishing_problems=(
                 [] if race.is_published else get_publishing_problems(race)
             ),

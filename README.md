@@ -12,10 +12,10 @@ docker compose up
 
 This starts the whole system, including seed data. No manual steps, external accounts or API keys are needed. The first start takes a few minutes, because it downloads and builds everything. Then open:
 
-| Address                     | What it shows                                   |
-| --------------------------- | ----------------------------------------------- |
-| http://localhost:8080       | Public pages                                    |
-| http://localhost:8080/admin | Administration, for organisers and commissaires |
+| Address                     | What it shows                                                      |
+| --------------------------- | ------------------------------------------------------------------ |
+| http://localhost:8080       | Public pages                                                       |
+| http://localhost:8080/admin | Administration, for organisers, commissaires and the administrator |
 
 | To                                  | Run                                                                  |
 | ----------------------------------- | -------------------------------------------------------------------- |
@@ -29,10 +29,12 @@ This starts the whole system, including seed data. No manual steps, external acc
 
 Sign in at http://localhost:8080/admin with one of these accounts:
 
-| Role        | Username      | Password           | Can                                                   |
-| ----------- | ------------- | ------------------ | ----------------------------------------------------- |
-| Organiser   | `organiser`   | `organiser-demo`   | Set up and publish races, start and finish stages     |
-| Commissaire | `commissaire` | `commissaire-demo` | Record, confirm and correct results, simulate a stage |
+| Role          | Username      | Password           | Can                                                            |
+| ------------- | ------------- | ------------------ | -------------------------------------------------------------- |
+| Administrator | `admin`       | `admin-demo`       | Everything in every race, and manage users                     |
+| Organiser     | `organiser`   | `organiser-demo`   | Set up and run their own races, add commissaires               |
+| Organiser     | `organiser2`  | `organiser2-demo`  | The same, with a different race                                |
+| Commissaire   | `commissaire` | `commissaire-demo` | Record and confirm results of assigned races, simulate a stage |
 
 **They exist only in demo mode**, which is on by default when the app runs locally. Outside demo mode, the app refuses to start with a database that contains them. Never use demo mode on a server that others can reach.
 
@@ -64,12 +66,20 @@ The seed data is described in [Seed data](./docs/4-seed-data.md). It is made so 
 
 **Administration as the organiser**
 
-1. Sign in as `organiser`. The tree also has Series, Teams and Riders, each a list with a filter, a sort order, New, and checkboxes for deleting.
+1. Sign in as `organiser`. The tree also has Series, Teams, Riders and Users, each a list with a filter, a sort order, New, and checkboxes for deleting. Users are deactivated instead.
 2. Open the Tour of the Three Lakes next year, a draft. Its Details tab lists what is missing before it can be published, with links to the place to fix it.
 3. Create a test race with New. Add a stage on the Stages tab, then teams and riders on the Start list tab. Publish it, and open it on the fan site with View on fan site.
 4. On the Stages tab of the tour in progress, start, finish or cancel the next stage.
 5. Tick the test race in the list and delete it. The confirmation says what deleting does to each item, and can also delete its teams and riders that are in no other race.
 6. Open the Change log to see who changed what and when, with the values before and after.
+
+**Users, as the administrator**
+
+1. Sign in as `admin`. The list of races shows those of both organisers, with their owner.
+2. Open Users and add a commissaire with a first password.
+3. On the Details tab of a race, choose them under People, next to the owner.
+4. In a private window, sign in as the new commissaire. The app asks for a password of their own, then shows only the chosen races.
+5. Sign in as `organiser2` to see only the Forest Hills Classic. Teams that also ride in the other organiser's races are read-only there.
 
 ## Design document
 
@@ -128,10 +138,16 @@ Anywhere except on your own computer, set these before `docker compose up`, for 
 | `DATABASE_HOST`, `DATABASE_PORT`, `DATABASE_NAME`, `DATABASE_USER` | The included database | The address of another database, if you use one                        |
 | `PUBLIC_PORT`                                                      | `8080`                | The port of the site                                                   |
 
-Without demo accounts, add the first one yourself. The command asks for the password:
+Without demo accounts, add the administrator yourself. There can be only one, who then adds everyone else in the app. The command asks for the password:
 
 ```sh
-docker compose exec api python -m app.add_account --username anna --name "Anna Berg" --role organiser
+docker compose exec api python -m app.add_account --username anna --name "Anna Berg" --role admin
+```
+
+The administrator can reset every password except their own. If they forget it:
+
+```sh
+docker compose exec api python -m app.reset_password --username anna
 ```
 
 ## 1. Goals

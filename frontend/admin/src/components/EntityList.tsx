@@ -71,8 +71,9 @@ export function EntityList({
     };
   }, []);
 
+  const deletable = shown.filter(item => item.deletion !== null);
   const tickedShown =
-    ticks === undefined ? 0 : shown.filter(item => ticks.keys.has(item.key)).length;
+    ticks === undefined ? 0 : deletable.filter(item => ticks.keys.has(item.key)).length;
   const lowerTitle = kind.title.toLowerCase();
 
   return (
@@ -127,14 +128,14 @@ export function EntityList({
         <div className={classNames('EntityList-bar', ticks.keys.size > 0 && 'm-selecting')}>
           <label className="EntityList-selectAll">
             <Checkbox
-              checked={shown.length > 0 && tickedShown === shown.length}
-              isMixed={tickedShown > 0 && tickedShown < shown.length}
-              disabled={shown.length === 0}
+              checked={deletable.length > 0 && tickedShown === deletable.length}
+              isMixed={tickedShown > 0 && tickedShown < deletable.length}
+              disabled={deletable.length === 0}
               onChange={() => {
                 const next = new Set(ticks.keys);
-                const tickAll = tickedShown < shown.length;
+                const tickAll = tickedShown < deletable.length;
                 // Only the rows that match the filter, never hidden ones.
-                for (const item of shown) {
+                for (const item of deletable) {
                   if (tickAll) {
                     next.add(item.key);
                   } else {
@@ -147,7 +148,7 @@ export function EntityList({
             <span aria-live="polite">
               {ticks.keys.size === 0 && ticks.status !== null
                 ? ticks.status
-                : selectionText(ticks.keys.size, total, shown.length, query)}
+                : selectionText(ticks.keys.size, total, shown.length, deletable.length, query)}
             </span>
           </label>
           {ticks.keys.size > 0 && (
@@ -184,7 +185,11 @@ export function EntityList({
           {total === 0 ? (
             <>
               <p className="EntityList-emptyTitle">No {lowerTitle} yet.</p>
-              {newTo !== undefined && <p>Create the first {kind.one} with New.</p>}
+              {newTo !== undefined ? (
+                <p>Create the first {kind.one} with New.</p>
+              ) : (
+                <p>A race appears here once its organiser has published it and chosen you.</p>
+              )}
             </>
           ) : (
             <>
@@ -209,16 +214,25 @@ export function EntityList({
   );
 }
 
-function selectionText(ticked: number, total: number, shown: number, query: string): string {
+function selectionText(
+  ticked: number,
+  total: number,
+  shown: number,
+  deletable: number,
+  query: string,
+): string {
   if (ticked > 0) {
     return `${format.format(ticked)} of ${format.format(total)} selected`;
   }
   if (shown === 0) {
     return 'No matches';
   }
+  if (deletable === 0) {
+    return 'None that you can delete';
+  }
   return query === ''
-    ? `Select all ${format.format(shown)}`
-    : `Select all ${format.format(shown)} shown`;
+    ? `Select all ${format.format(deletable)}`
+    : `Select all ${format.format(deletable)} shown`;
 }
 
 const format = new Intl.NumberFormat('en-GB');

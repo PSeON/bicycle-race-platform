@@ -1,5 +1,5 @@
 import './AppBar.scss';
-import { Link, useFetcher } from 'react-router';
+import { Link, useFetcher, useLocation } from 'react-router';
 import type { UserOutput } from '~shared/apiTypes';
 import { Icon } from '~/atoms/Icon';
 import { roleNames } from '~/labels';
@@ -9,6 +9,8 @@ type AppBarProps = { readonly user: UserOutput };
 /** The dark bar at the top: the app's name, a link to the fan site and who is signed in. */
 export function AppBar({ user }: AppBarProps) {
   const fetcher = useFetcher();
+  const { pathname, search } = useLocation();
+  const next = new URLSearchParams({ next: pathname + search }).toString();
   return (
     <header className="AppBar">
       <Link className="AppBar-brand" to="/">
@@ -29,6 +31,9 @@ export function AppBar({ user }: AppBarProps) {
       <div className="AppBar-user">
         <span className="AppBar-name">{user.name}</span>
         <span className="AppBar-role">{roleNames[user.role]}</span>
+        <Link className="AppBar-link" to={`/password?${next}`}>
+          Change password
+        </Link>
         <fetcher.Form method="post" action="/sign-out">
           <button className="AppBar-signOut" type="submit" disabled={fetcher.state !== 'idle'}>
             <Icon name="signOut" />

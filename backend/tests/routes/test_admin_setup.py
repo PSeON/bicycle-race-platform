@@ -660,15 +660,13 @@ def test_commissaires_see_published_races_but_cannot_change_them(
     assert len(client.get(f"{ADMIN}/races").json()) == 2
 
 
-def test_every_change_belongs_to_exactly_one_role(
-    client: TestClient, accounts: None
-) -> None:
+def test_every_change_checks_the_role(client: TestClient, accounts: None) -> None:
     paths = client.get("/openapi.json").json()["paths"]
     changes = [
         (method, path)
         for path, methods in paths.items()
         for method in methods
-        if path.startswith(ADMIN) and method != "get" and not path.endswith("/session")
+        if path.startswith(ADMIN) and method != "get" and "/session" not in path
     ]
     assert len(changes) > 20
 
@@ -676,11 +674,16 @@ def test_every_change_belongs_to_exactly_one_role(
         sign_in(client, role)
         for method, path in changes:
             is_result = "/results/" in path or path.endswith("/simulation")
-            is_allowed = is_result == (role is Role.COMMISSAIRE)
+            is_for_admin = path.endswith("/owner") or "/users/" in path
+            is_allowed = role is Role.ADMIN or (
+                not is_for_admin and is_result == (role is Role.COMMISSAIRE)
+            )
             status = client.request(method, path).status_code
             assert (status != 403) == is_allowed, (role, method, path)
 
 
-@pytest.mark.parametrize("path", ["/teams", "/riders", "/series", "/scoring-defaults"])
+@pytest.mark.parametrize(
+    "path", ["/teams", "/riders", "/series", "/scoring-defaults", "/users"]
+)
 def test_only_organisers_read_setup_data(commissaire: TestClient, path: str) -> None:
     send(commissaire, "GET", path, status=403)

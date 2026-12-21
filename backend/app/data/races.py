@@ -30,6 +30,8 @@ def find_race(session: Session, slug: str, *, lock: bool = False) -> models.Race
         .where(models.Race.slug == slug)
         .options(
             selectinload(models.Race.series),
+            selectinload(models.Race.owner),
+            selectinload(models.Race.commissaires),
             stages.selectinload(models.Stage.locations),
             results.selectinload(models.ResultSet.outcomes),
             results.selectinload(models.ResultSet.passages),

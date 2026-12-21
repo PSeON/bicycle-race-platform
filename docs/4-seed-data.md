@@ -10,8 +10,9 @@ In demo mode, the first start fills the database with invented races, so the app
 | Harbour Classic, this season       | Finished                         | A one-day race without classifications                                                           |
 | Harbour Classic, next year         | Upcoming, with six of ten teams  | A race without results, linked to the previous one by a race series                              |
 | Tour of the Three Lakes, next year | Draft                            | What organisers see before publishing, including what is still missing. The public cannot see it |
+| Forest Hills Classic               | Upcoming                         | A race of the second organiser. The first organiser and the commissaire do not see it            |
 
-Twelve teams of seven riders take part in the tour.
+Twelve teams of seven riders take part in the tour. Three of them also ride the Forest Hills Classic, so neither organiser can change them, only the administrator.
 
 ### Stages of the tour
 
@@ -25,6 +26,17 @@ Twelve teams of seven riders take part in the tour.
 | 6 to 8 | Hilly, mountain, flat | Upcoming            | Route, sprints and climbs                                                                   |
 
 Stage 6 is the one to try the [simulation](./2-features.md#demo) with. The stages after it can follow, one at a time.
+
+## Who works with what
+
+| Demo account  | Works with                                             |
+| ------------- | ------------------------------------------------------ |
+| `admin`       | Everything                                             |
+| `organiser`   | All races except the Forest Hills Classic              |
+| `organiser2`  | The Forest Hills Classic, which has no commissaire yet |
+| `commissaire` | The published races of `organiser`                     |
+
+The passwords are in the [README](../README.md#demo-credentials).
 
 ## How it works
 

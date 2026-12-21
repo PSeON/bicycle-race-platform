@@ -5,7 +5,7 @@ from datetime import datetime
 from fastapi import APIRouter
 from pydantic import JsonValue
 
-from app.data.models import ChangeLogEntry, Role
+from app.data.models import ChangeLogEntry
 from app.routes.dependencies import CurrentUser, Sessions
 from app.routes.messages import Message
 from app.services.change_log import PAGE_SIZE, get_log_entries
@@ -40,19 +40,18 @@ def get_changes(
 ) -> ChangesOutput:
     with sessions() as session:
         race = get_race(session, slug, user=user)
-        return _to_output(get_log_entries(session, race_id=race.id, before=before))
+        return _to_output(
+            get_log_entries(session, user=user, race_id=race.id, before=before)
+        )
 
 
 @router.get("/changes")
 def get_all_changes(
     user: CurrentUser, sessions: Sessions, before: int | None = None
 ) -> ChangesOutput:
-    """Return the log of everything. Commissaires see only that of published races (SEC-2)."""
+    """Return the log of every race the user works with, and of what else they changed."""
     with sessions() as session:
-        entries = get_log_entries(
-            session, with_drafts=user.role is Role.ORGANISER, before=before
-        )
-        return _to_output(entries)
+        return _to_output(get_log_entries(session, user=user, before=before))
 
 
 def _to_output(entries: list[ChangeLogEntry]) -> ChangesOutput:

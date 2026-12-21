@@ -110,15 +110,16 @@ Journalists, commentators and editors who report on races.
 
 ## Access levels
 
-The audiences map to three levels of access:
+The audiences map to three levels of access. A fourth is for the one person who manages the platform:
 
-| Access level       | Audiences               | Can do                                                                                                                      |
-| ------------------ | ----------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| Public, no account | Fans, team staff, media | View all published race information                                                                                         |
-| Organiser          | Organisers              | Set up, publish and manage races, stages, teams and start lists; update race and stage status; view the change log          |
-| Commissaire        | Commissaires            | Record, confirm and correct results, including intermediate sprints and climbs, abandons and penalties; view the change log |
+| Access level       | Audiences                        | Can do                                                                                                                                                                                 |
+| ------------------ | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Public, no account | Fans, team staff, media          | View all published race information                                                                                                                                                    |
+| Organiser          | Organisers                       | In their own races: set up, publish and manage races, stages, teams and start lists; update race and stage status; choose the commissaires; view the change log. Also add commissaires |
+| Commissaire        | Commissaires                     | In the races they are chosen for: record, confirm and correct results, including intermediate sprints and climbs, abandons and penalties; view the change log                          |
+| Administrator      | One person who runs the platform | Everything in every race, including results; add and deactivate users, reset passwords, hand races over to another organiser                                                           |
 
-Organisers and commissaires have separate roles because the people who run a race should not decide its results.
+Organisers and commissaires have separate roles because the people who run a race should not decide its results. The administrator is the exception, so that a race is never stuck when somebody is unavailable. The change log shows everything they do.
 
 ## When needs conflict
 

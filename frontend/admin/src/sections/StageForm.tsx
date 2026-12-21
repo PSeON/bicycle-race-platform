@@ -17,6 +17,7 @@ import { FormGrid } from '~/components/FormGrid';
 import { FormSection } from '~/components/FormSection';
 import { stageTypeNames } from '~/labels';
 import { EditForm } from '~/components/EditForm';
+import { canManageRaces } from '~/permissions';
 import { useUser } from '~/session';
 import {
   draftFromStage,
@@ -182,7 +183,7 @@ export function StageForm({ race, stage, defaults }: StageFormProps) {
       hasChanges={hasChanges}
       isSaving={isSaving || remover.state !== 'idle'}
       isNew={isNew}
-      readOnlyReason={user.role === 'organiser' ? null : 'Only organisers change stages.'}
+      readOnlyReason={canManageRaces(user.role) ? null : 'Only organisers change stages.'}
       onSave={save}
       onDiscard={() => {
         setDraft(saved);
@@ -195,7 +196,7 @@ export function StageForm({ race, stage, defaults }: StageFormProps) {
           All stages
         </Button>
         <span className="StageForm-spacer" />
-        {!isNew && user.role === 'organiser' && race.progress === 'upcoming' && (
+        {!isNew && canManageRaces(user.role) && race.progress === 'upcoming' && (
           <Button
             isSmall
             look="danger"

@@ -4,17 +4,18 @@ This document describes the steps users take to complete their main tasks. It bu
 
 ## Summary
 
-| Flow                                                           | Who                    | Outcome                                                       | Priority |
-| -------------------------------------------------------------- | ---------------------- | ------------------------------------------------------------- | -------- |
-| [1. Set up and publish a race](#1-set-up-and-publish-a-race)   | Organiser              | The race is visible to the public                             | Must     |
-| [2. Run a race day](#2-run-a-race-day)                         | Organiser              | Race and stage status match reality                           | Must     |
-| [3. Record and confirm results](#3-record-and-confirm-results) | Commissaire            | Official results and updated standings                        | Must     |
-| [4. Correct a result](#4-correct-a-result)                     | Commissaire            | Corrected results, clearly marked                             | Must     |
-| [5. Follow a race](#5-follow-a-race)                           | Fan                    | Knows who leads, by how much and what changed                 | Must     |
-| [6. Check a team or a fact](#6-check-a-team-or-a-fact)         | Team staff, media      | Finds riders' standings or a citable result                   | Must     |
-| [7. Review changes](#7-review-changes)                         | Organiser, commissaire | Knows who changed what, and when                              | Must     |
-| [8. Watch a simulated stage](#8-watch-a-simulated-stage)       | Anyone trying the demo | Sees a race unfold without entering data                      | Should   |
-| [9. Delete data](#9-delete-data)                               | Organiser              | Data is gone from public pages, personal data from everywhere | Must     |
+| Flow                                                           | Who                      | Outcome                                                       | Priority |
+| -------------------------------------------------------------- | ------------------------ | ------------------------------------------------------------- | -------- |
+| [1. Set up and publish a race](#1-set-up-and-publish-a-race)   | Organiser                | The race is visible to the public                             | Must     |
+| [2. Run a race day](#2-run-a-race-day)                         | Organiser                | Race and stage status match reality                           | Must     |
+| [3. Record and confirm results](#3-record-and-confirm-results) | Commissaire              | Official results and updated standings                        | Must     |
+| [4. Correct a result](#4-correct-a-result)                     | Commissaire              | Corrected results, clearly marked                             | Must     |
+| [5. Follow a race](#5-follow-a-race)                           | Fan                      | Knows who leads, by how much and what changed                 | Must     |
+| [6. Check a team or a fact](#6-check-a-team-or-a-fact)         | Team staff, media        | Finds riders' standings or a citable result                   | Must     |
+| [7. Review changes](#7-review-changes)                         | Everyone who signs in    | Knows who changed what, and when                              | Must     |
+| [8. Watch a simulated stage](#8-watch-a-simulated-stage)       | Anyone trying the demo   | Sees a race unfold without entering data                      | Should   |
+| [9. Delete data](#9-delete-data)                               | Organiser                | Data is gone from public pages, personal data from everywhere | Must     |
+| [10. Manage users](#10-manage-users)                           | Administrator, organiser | The right people can work with each race                      | Must     |
 
 Flows 1, 2, 3 and 5 form the main chain:
 
@@ -39,9 +40,11 @@ sequenceDiagram
 
 ## Signing in
 
-Public pages need no account. Organisers and commissaires sign in from a link on any page and see the list of all races. Organisers also see drafts there, and the lists of series, teams and riders.
+Public pages need no account. Organisers and commissaires sign in from a link on any page. Organisers see the races they own, including drafts, and the lists of series, teams, riders and commissaires. Commissaires see the published races they are chosen for. The administrator sees everything.
 
-Each role sees only the actions it can take, and the server checks the role on every change (SEC-1). If a session expires, the user signs in again and returns to the same page.
+Someone who signs in with a password that another person gave them must first choose their own (SEC-15). Later they can change it with Change password at the top.
+
+Each role sees only the actions it can take, and the server checks every request (SEC-1). If a session expires, the user signs in again and returns to the same page.
 
 ## 1. Set up and publish a race
 
@@ -243,7 +246,7 @@ Team staff and media use the same public pages as fans.
 
 ## 7. Review changes
 
-**Starts when:** an organiser or commissaire wants to know why something changed.
+**Starts when:** someone who works on a race wants to know why something changed.
 
 1. Open the change log of a race, or of everything, which shows the newest entries first.
 2. Find the entry, and see who made the change, when, and the old and new values.
@@ -255,7 +258,7 @@ The log cannot be edited and is not visible to the public. Viewers see only the 
 _Should._ This lets someone trying the demo see the product working without entering a full stage by hand.
 
 1. Sign in as the demo commissaire and open the seeded race in progress.
-2. Open the results of the next stage and choose **Simulate stage…**. Only the demo commissaire can do this, because it records invented results.
+2. Open the results of the next stage and choose **Simulate stage…**. Only the demo commissaire and the demo administrator can do this, because it records invented results.
 3. Open the public race page in another window.
 4. Watch sprints and climbs appear, then the finish and the new standings. The stage takes about two minutes.
 5. Return to the stage, check the provisional results and confirm them, as in [flow 3](#3-record-and-confirm-results).
@@ -279,7 +282,32 @@ Deleted pages show "not found" to the public. The change log records who deleted
 
 **When something goes wrong**
 
-| Situation                                     | What the user sees                                                 |
-| --------------------------------------------- | ------------------------------------------------------------------ |
-| Someone else changed or deleted an item first | The confirmation lists it, and the other items are still deleted   |
-| A commissaire opens the list                  | No checkboxes or Delete button, because only organisers can delete |
+| Situation                                                      | What the user sees                                                                    |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Someone else changed or deleted an item first                  | The confirmation lists it, and the other items are still deleted                      |
+| A commissaire opens the list                                   | No checkboxes or Delete button, because commissaires cannot delete                    |
+| A team, rider or series is also in a race of another organiser | Its checkbox is disabled, and its form says that only the administrator can change it |
+
+## 10. Manage users
+
+**Starts when:** a new organiser or commissaire joins, or somebody leaves.
+
+1. Open Users and choose New. Enter the name, a username and a first password. The administrator also chooses the role. Organisers can add only commissaires.
+2. Give the person their username and first password. The app sends no messages.
+3. They sign in, and must choose their own password.
+4. On the Details tab of a race, its owner or the administrator chooses the commissaires. The race then appears in their list, once it is published.
+
+The administrator can also:
+
+- reset a password, which signs the user out and makes them choose a new one again;
+- deactivate an account when somebody leaves, and reactivate it later;
+- hand a race over to another organiser, on its Details tab.
+
+**When something goes wrong**
+
+| Situation                                                | What the user sees                                                                |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| The username is taken                                    | A message next to the field                                                       |
+| Somebody opens a race they have no access to             | The same "not found" page as for a missing race (SEC-14)                          |
+| A commissaire is removed from a race during a simulation | The simulation stops, and the results stay as they are                            |
+| The administrator forgets their password                 | It is reset on the server with a command, described in the [README](../README.md) |

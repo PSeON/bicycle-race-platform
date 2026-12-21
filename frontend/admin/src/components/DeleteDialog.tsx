@@ -128,7 +128,7 @@ export function DeleteDialog({
         {items.map(item => (
           <li key={item.key} className="DeleteDialog-item">
             <span className="DeleteDialog-title">{item.title}</span>
-            <span className="DeleteDialog-effect">{item.deletion.effect}</span>
+            <span className="DeleteDialog-effect">{item.deletion?.effect}</span>
           </li>
         ))}
       </ul>

@@ -21,6 +21,10 @@ class Forbidden(ServiceError):
     pass
 
 
+class PasswordChangeNeeded(ServiceError):
+    pass
+
+
 class NotFound(ServiceError):
     pass
 

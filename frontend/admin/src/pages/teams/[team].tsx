@@ -5,6 +5,7 @@ import { FormHeader } from '~/components/FormHeader';
 import { teams, type Listed } from '~/entityKinds';
 import type { FormValues } from '~/editForm';
 import { NotFoundPage } from '~/pages/NotFoundPage';
+import { whyLocked } from '~/permissions';
 import { RecordForm, type RecordField } from '~/sections/RecordForm';
 
 const fields: readonly RecordField[] = [
@@ -78,6 +79,7 @@ export function TeamPage() {
         isNew={record === undefined}
         toBody={toBody}
         method="PUT"
+        readOnlyReason={whyLocked(teams, record)}
       />
     </FormArea>
   );

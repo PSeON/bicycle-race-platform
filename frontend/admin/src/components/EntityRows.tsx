@@ -100,6 +100,7 @@ export function EntityRows({ items, label, openKey, linkTo, ticks }: EntityRowsP
       event.key === ' ' &&
       ticks !== undefined &&
       active !== undefined &&
+      active.deletion !== null &&
       // A checkbox that was clicked has the focus, and ticks itself.
       !(event.target instanceof HTMLInputElement)
     ) {

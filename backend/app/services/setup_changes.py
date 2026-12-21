@@ -14,6 +14,7 @@ from app.domain.setup import find_publishing_problems
 from app.services.accounts import SignedInUser
 from app.services.change_log import add_log_entry
 from app.services.errors import NotFound, WrongStatus
+from app.services.races import check_access
 
 # Any fixed number. It only has to differ from other advisory locks, and there are none.
 _SETUP_LOCK = 1
@@ -29,9 +30,13 @@ def lock_setup(session: Session) -> None:
 
 
 def get_race_for_setup(
-    session: Session, slug: str, *, other_series_id: int | None = None
+    session: Session,
+    slug: str,
+    *,
+    by: SignedInUser,
+    other_series_id: int | None = None,
 ) -> Race:
-    """Lock a race, together with every race whose version may have to rise with it."""
+    """Lock a race the user works with, and every race whose version may have to rise with it."""
     lock_setup(session)
     own_series = select(Race.series_id).where(Race.slug == slug).scalar_subquery()
     lock_races(
@@ -42,7 +47,9 @@ def get_race_for_setup(
             Race.series_id == other_series_id,
         ),
     )
-    return reload_race(session, slug)
+    race = reload_race(session, slug)
+    check_access(session, race, by)
+    return race
 
 
 def lock_races(session: Session, condition: ColumnElement[bool]) -> list[int]:

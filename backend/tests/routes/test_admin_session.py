@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.data.models import User, UserSession
+from app.data.models import Role, User, UserSession
 from app.routes.dependencies import CurrentCommissaire, CurrentOrganiser
 from app.services.accounts import MAX_FAILED_SIGN_INS
 from tests.conftest import PASSWORD
@@ -26,6 +26,7 @@ def test_user_signs_in_and_out(client: TestClient) -> None:
         "name": "Test commissaire",
         "role": "commissaire",
         "isDemo": False,
+        "mustChangePassword": False,
     }
     assert client.get(ADDRESS).json() == signed_in.json()
 
@@ -71,7 +72,7 @@ def test_secrets_are_stored_only_as_hashes(
             *session.scalars(select(User.password_hash)),
             *session.scalars(select(UserSession.token_hash)),
         ]
-    assert len(hashes) == 3
+    assert len(hashes) == len(Role) + 1
     for secret in (PASSWORD, client.cookies["session"]):
         assert not any(secret in stored for stored in hashes)
 

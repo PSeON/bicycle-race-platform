@@ -42,6 +42,8 @@ export function ListRow({ item, index, count, to, isOpen, isActive, tick, onFocu
           <Checkbox
             checked={tick.isTicked}
             onChange={tick.onToggle}
+            // The form of the item says why.
+            disabled={item.deletion === null}
             // The row's Space key ticks it, so the boxes need no stops of their own for Tab.
             tabIndex={-1}
             aria-label={`Select ${item.title}`}
@@ -63,10 +65,10 @@ export function ListRow({ item, index, count, to, isOpen, isActive, tick, onFocu
         </span>
         {item.badge !== null && (
           <span className="ListRow-end">
-            {item.badge.kind === 'draft' ? (
-              <PublicationLabel state="draft" />
-            ) : (
+            {item.badge.kind === 'progress' ? (
               <ProgressLabel progress={item.badge.progress} />
+            ) : (
+              <PublicationLabel state={item.badge.kind} />
             )}
           </span>
         )}

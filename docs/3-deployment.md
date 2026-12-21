@@ -166,7 +166,7 @@ Only **Check** is planned, once the code is on GitHub. It needs no access to AWS
 | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------- |
 | Database address, passwords and public port come from settings, with defaults that work locally                                             | Step 2        |
 | Demo mode: on locally, off elsewhere. Without it there are no demo accounts or seed data, and the system refuses default passwords (SEC-10) | Step 2        |
-| A command that creates the first account, because there is no registration                                                                  | Step 2        |
+| A command that creates the administrator, who adds everyone else, because there is no registration                                          | Step 2        |
 | A separate `migrate` container, and migrations that follow the rules                                                                        | Step 2        |
 | Several copies of the API can run at once                                                                                                   | Step 2        |
 | Open pages survive a switch of releases                                                                                                     | Steps 4 and 5 |

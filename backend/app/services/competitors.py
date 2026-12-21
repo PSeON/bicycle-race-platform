@@ -11,6 +11,7 @@ from app.data.models import Race, Rider, StartListEntry, Team, TeamEntry
 from app.data.races import to_race_data
 from app.services.accounts import SignedInUser
 from app.services.errors import InvalidInput, NotFound, WrongStatus
+from app.services.races import check_not_shared, is_known_to, is_run_by_others
 from app.services.setup_changes import (
     get_differences,
     lock_races,
@@ -43,6 +44,8 @@ class TeamSummary:
     rider_count: int
     # Deleting it would then make it anonymous instead.
     is_in_published_race: bool
+    # False if it is also in a race of another organiser.
+    can_change: bool
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -51,13 +54,18 @@ class RiderSummary:
     # Their team in their latest race, by first day.
     team_name: str | None
     is_in_published_race: bool
+    can_change: bool
 
 
-def get_teams(session: Session) -> list[TeamSummary]:
-    """Return all teams that are not anonymous, with what a list shows about them."""
+def get_teams(session: Session, *, user: SignedInUser) -> list[TeamSummary]:
+    """Return all teams that are not anonymous, with what a list shows about them.
+
+    Drafts of other organisers do not show in it.
+    """
     latest = (
         select(TeamEntry.team_id, TeamEntry.id)
         .join(Race)
+        .where(is_known_to(user))
         .ext(distinct_on(TeamEntry.team_id))
         .order_by(TeamEntry.team_id, Race.start_date.desc(), Race.id.desc())
         .subquery()
@@ -72,6 +80,11 @@ def get_teams(session: Session) -> list[TeamSummary]:
     published = set(
         session.scalars(select(TeamEntry.team_id).join(Race).where(Race.is_published))
     )
+    locked = set(
+        session.scalars(
+            select(TeamEntry.team_id).join(Race).where(is_run_by_others(user))
+        )
+    )
     teams = session.scalars(
         select(Team).where(Team.is_anonymous.is_(False)).order_by(Team.name, Team.id)
     )
@@ -80,19 +93,24 @@ def get_teams(session: Session) -> list[TeamSummary]:
             team=team,
             rider_count=rider_counts.get(team.id, 0),
             is_in_published_race=team.id in published,
+            can_change=team.id not in locked,
         )
         for team in teams
     ]
 
 
-def get_riders(session: Session) -> list[RiderSummary]:
-    """Return all riders who are not anonymous, with what a list shows about them."""
+def get_riders(session: Session, *, user: SignedInUser) -> list[RiderSummary]:
+    """Return all riders who are not anonymous, with what a list shows about them.
+
+    Drafts of other organisers do not show in it.
+    """
     team_names = dict(
         session.execute(
             select(StartListEntry.rider_id, Team.name)
             .join(TeamEntry, TeamEntry.id == StartListEntry.team_entry_id)
             .join(Team, Team.id == TeamEntry.team_id)
             .join(Race, Race.id == StartListEntry.race_id)
+            .where(is_known_to(user))
             .ext(distinct_on(StartListEntry.rider_id))
             .order_by(StartListEntry.rider_id, Race.start_date.desc(), Race.id.desc())
         ).all()
@@ -102,6 +120,13 @@ def get_riders(session: Session) -> list[RiderSummary]:
             select(StartListEntry.rider_id)
             .join(Race, Race.id == StartListEntry.race_id)
             .where(Race.is_published)
+        )
+    )
+    locked = set(
+        session.scalars(
+            select(StartListEntry.rider_id)
+            .join(Race, Race.id == StartListEntry.race_id)
+            .where(is_run_by_others(user))
         )
     )
     riders = session.scalars(
@@ -114,6 +139,7 @@ def get_riders(session: Session) -> list[RiderSummary]:
             rider=rider,
             team_name=team_names.get(rider.id),
             is_in_published_race=rider.id in published,
+            can_change=rider.id not in locked,
         )
         for rider in riders
     ]
@@ -162,6 +188,7 @@ def update_team(
     if new:
         races = select(TeamEntry.race_id).where(TeamEntry.team_id == team_id)
         race_ids = lock_races(session, Race.id.in_(races))
+        check_not_shared(session, race_ids, by=by, what="team")
         record_shared_change(
             session,
             race_ids,
@@ -225,6 +252,7 @@ def update_rider(
             StartListEntry.rider_id == rider_id
         )
         race_ids = lock_races(session, Race.id.in_(races))
+        check_not_shared(session, race_ids, by=by, what="rider")
         record_shared_change(
             session,
             race_ids,

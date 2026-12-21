@@ -8,6 +8,7 @@ from typing import Any, ClassVar
 from sqlalchemy import (
     ARRAY,
     CheckConstraint,
+    Column,
     DateTime,
     Enum,
     ForeignKey,
@@ -16,9 +17,11 @@ from sqlalchemy import (
     Integer,
     MetaData,
     Numeric,
+    Table,
     Text,
     UniqueConstraint,
     false,
+    true,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
@@ -44,6 +47,7 @@ class SimulatedAction(StrEnum):
 class Role(StrEnum):
     ORGANISER = "organiser"
     COMMISSAIRE = "commissaire"
+    ADMIN = "admin"
 
 
 class Base(DeclarativeBase):
@@ -78,6 +82,16 @@ def _choice(values: type[StrEnum], name: str) -> Enum:
 
 # Setup
 
+# The commissaires who may record the results of a race.
+race_commissaire = Table(
+    "race_commissaire",
+    Base.metadata,
+    Column("id", Integer, primary_key=True),
+    Column("race_id", ForeignKey("race.id", ondelete="CASCADE"), nullable=False),
+    Column("user_id", ForeignKey("user.id"), nullable=False, index=True),
+    UniqueConstraint("race_id", "user_id"),
+)
+
 
 class RaceSeries(Base):
     __tablename__ = "race_series"
@@ -99,6 +113,8 @@ class Race(Base):
     series_id: Mapped[int | None] = mapped_column(
         ForeignKey("race_series.id", ondelete="SET NULL"), index=True
     )
+    # The organiser who runs it. Without one, only the administrator sees it.
+    owner_id: Mapped[int | None] = mapped_column(ForeignKey("user.id"), index=True)
     name: Mapped[str]
     format: Mapped[RaceFormat] = mapped_column(_choice(RaceFormat, "format"))
     start_date: Mapped[date]
@@ -112,6 +128,10 @@ class Race(Base):
 
     series: Mapped[RaceSeries | None] = relationship(
         back_populates="races", lazy="raise"
+    )
+    owner: Mapped[User | None] = relationship(lazy="raise")
+    commissaires: Mapped[list[User]] = relationship(
+        secondary=race_commissaire, lazy="raise", order_by="User.name, User.id"
     )
     stages: Mapped[list[Stage]] = relationship(
         back_populates="race",
@@ -418,7 +438,17 @@ class User(Base):
     name: Mapped[str]
     role: Mapped[Role] = mapped_column(_choice(Role, "role"))
     password_hash: Mapped[str]
+    # Someone else chose the password, so it works only for choosing a new one.
+    must_change_password: Mapped[bool] = mapped_column(
+        default=False, server_default=false()
+    )
+    # Accounts are never deleted, because the change log names them.
+    is_active: Mapped[bool] = mapped_column(default=True, server_default=true())
     is_demo: Mapped[bool] = mapped_column(default=False)
+
+    __table_args__ = (
+        Index("uq_user_admin", "role", unique=True, postgresql_where="role = 'admin'"),
+    )
 
 
 class UserSession(Base):

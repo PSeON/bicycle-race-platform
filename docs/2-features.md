@@ -13,6 +13,7 @@ The MVP covers one complete flow: an organiser sets up and publishes a race, a c
 | Classifications | General, points, mountains                                                | Youth                      |
 | Change log      | Record and view all changes                                               | -                          |
 | Public pages    | Races, stages, classifications, riders, teams                             | -                          |
+| Users           | Accounts for three roles, race owners, assigned commissaires, passwords   | -                          |
 | Demo            | Seed data, demo accounts                                                  | Simulated race in progress |
 
 **Must** features make the flow complete, and the MVP is not finished without them. **Should** features came next: the youth classification and the simulated race. All of them are built.
@@ -66,7 +67,7 @@ A corrected result stays official, because the commissaire who changes it also h
 
 ## Change log
 
-For organisers and commissaires.
+For everyone who signs in. The administrator sees all entries. Organisers see those of their own races, and their own changes that belong to no race. Commissaires see those of the races they are chosen for.
 
 - Record every change to race setup, race and stage status, results and penalties, including publishing and confirming.
 - Show each entry with who made the change, when, what changed, and the old and new values.
@@ -76,6 +77,25 @@ For organisers and commissaires.
 
 - Entries are added automatically and cannot be edited or deleted in the app. Deleting a rider or team also removes their details from earlier entries.
 - The public cannot see the log. Viewers see only the corrected marker and the time of the last change.
+
+## Users
+
+For the administrator and organisers.
+
+- One administrator adds organisers and commissaires. Organisers can add commissaires.
+- Each race has one owner, the organiser who created it. The administrator can hand it over to another organiser.
+- The owner chooses the commissaires of a race from all active ones.
+- The administrator can rename users, reset passwords, and deactivate and reactivate accounts.
+- Everyone can change their own password.
+
+**Rules**
+
+- Organisers see and change only races they own. Commissaires see only published races they are chosen for. A race someone may not see looks like a missing one.
+- The administrator can do everything in every race, including recording, confirming and correcting results. The change log names them.
+- Teams, riders and series are shared, so every organiser sees and can use all of them. An organiser can change or delete one only while it is in no race of another organiser. Otherwise only the administrator can.
+- A new user gets a first password from whoever adds them, and must choose their own before doing anything else.
+- Accounts are deactivated, not deleted, so the change log keeps naming who made each change. Deactivating signs the user out at once.
+- A user's role and username do not change.
 
 ## Classifications
 
@@ -118,23 +138,25 @@ For fans, team staff and media. No account is needed, and every page has its own
 ## Demo
 
 - **Seed data:** a stage race in progress with several completed stages, a finished one-day classic and its upcoming race for the next year, linked as one race series, with realistic but invented teams and riders. A draft of next year's stage race shows organisers what is missing before publishing.
-- **Demo accounts:** one organiser and one commissaire. Each works with all races, because users are not assigned to particular races.
-- **Simulated race (should):** plays out the next stage step by step, from intermediate sprints and climbs to the finish. It takes about two minutes and records results the same way a commissaire does, so it shows the real product rather than a separate demo mode. The demo commissaire starts it. Other accounts cannot, so invented results never reach a real race. It updates the stage status itself, and leaves the results provisional for the commissaire to confirm.
+- **Demo accounts:** the administrator, two organisers with races of their own, and a commissaire who is chosen for the races of the first organiser.
+- **Simulated race (should):** plays out the next stage step by step, from intermediate sprints and climbs to the finish. It takes about two minutes and records results the same way a commissaire does, so it shows the real product rather than a separate demo mode. The demo commissaire or the demo administrator starts it. Other accounts cannot, so invented results never reach a real race. It updates the stage status itself, and leaves the results provisional for the commissaire to confirm.
 
 ## Left out of the MVP
 
-| Feature                                   | Reason                                                                                                            |
-| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-| Live GPS tracking                         | Needs hardware and live data. Covered as design only                                                              |
-| Timing hardware and photo finish          | Existing tools do this well. Results are entered by hand                                                          |
-| Team classification and team time trials  | Each needs its own rules, and the main flow works without them                                                    |
-| Features for team staff and media         | The public pages cover their main needs                                                                           |
-| Suggested same-time groups                | Typing `=` already gives a rider the time of the one ahead, and the choice of gap rule stays with the commissaire |
-| Data import and export                    | Seed data and manual entry are enough to show the flow                                                            |
-| Registration and account management       | Demo accounts cover both roles                                                                                    |
-| Content management (CMS) for fan pages    | No time. Fan pages show only tables, lists and numbers, without race reports, photos, or rider and team profiles  |
-| Notifications                             | Viewers can see the latest state on the pages                                                                     |
-| Historical statistics                     | Established products are far ahead                                                                                |
-| Fantasy games, betting and amateur events | Outside the product's purpose                                                                                     |
+| Feature                                    | Reason                                                                                                            |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Live GPS tracking                          | Needs hardware and live data. Covered as design only                                                              |
+| Timing hardware and photo finish           | Existing tools do this well. Results are entered by hand                                                          |
+| Team classification and team time trials   | Each needs its own rules, and the main flow works without them                                                    |
+| Features for team staff and media          | The public pages cover their main needs                                                                           |
+| Suggested same-time groups                 | Typing `=` already gives a rider the time of the one ahead, and the choice of gap rule stays with the commissaire |
+| Data import and export                     | Seed data and manual entry are enough to show the flow                                                            |
+| Self-registration and invitations by email | Accounts are added by someone who knows the person. Email needs an external service                               |
+| Recovering a forgotten password            | Needs email. The administrator resets it instead                                                                  |
+| Several owners of one race                 | One owner keeps the rules simple. The administrator can also run every race                                       |
+| Content management (CMS) for fan pages     | No time. Fan pages show only tables, lists and numbers, without race reports, photos, or rider and team profiles  |
+| Notifications                              | Viewers can see the latest state on the pages                                                                     |
+| Historical statistics                      | Established products are far ahead                                                                                |
+| Fantasy games, betting and amateur events  | Outside the product's purpose                                                                                     |
 
 If the product continues, the first additions should be the team classification and start list import for organisers.

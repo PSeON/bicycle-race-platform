@@ -6,9 +6,9 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import delete, select
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session, selectinload, sessionmaker
 
-from app.data.models import ChangeLogEntry, Role, SimulationStep, User
+from app.data.models import ChangeLogEntry, Race, Role, SimulationStep, User
 from app.domain.race import Progress
 from app.services.accounts import create_account, to_signed_in_user
 from app.services.errors import WrongStatus
@@ -48,6 +48,12 @@ def start(
             password_hash="",
             is_demo=True,
         )
+        race = session.scalars(
+            select(Race)
+            .where(Race.slug == SLUG)
+            .options(selectinload(Race.commissaires))
+        ).one()
+        race.commissaires.append(user)
         session.flush()
         start_simulation(
             session,

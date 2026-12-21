@@ -48,6 +48,8 @@ class TeamListItem(TeamOutput):
     rider_count: int
     # Deleting it then makes it anonymous instead.
     is_in_published_race: bool
+    # False if it is also in a race of another organiser.
+    can_change: bool
 
 
 class RiderInput(Message):
@@ -66,6 +68,7 @@ class RiderListItem(RiderOutput):
     team_name: str | None
     # Deleting them then makes them anonymous instead.
     is_in_published_race: bool
+    can_change: bool
 
 
 class DeletionOutput(Message):
@@ -95,6 +98,7 @@ class SeriesOutput(SeriesInput):
 
 class SeriesListItem(SeriesOutput):
     race_count: int
+    can_change: bool
 
 
 class ScoringDefaults(Message):
@@ -108,7 +112,7 @@ class ScoringDefaults(Message):
 
 
 @router.get("/teams", tags=["teams and riders"])
-def list_teams(_user: CurrentOrganiser, sessions: Sessions) -> list[TeamListItem]:
+def list_teams(user: CurrentOrganiser, sessions: Sessions) -> list[TeamListItem]:
     """Return all teams, except anonymous ones."""
     with sessions() as session:
         return [
@@ -116,8 +120,9 @@ def list_teams(_user: CurrentOrganiser, sessions: Sessions) -> list[TeamListItem
                 **TeamOutput.model_validate(item.team).model_dump(),
                 rider_count=item.rider_count,
                 is_in_published_race=item.is_in_published_race,
+                can_change=item.can_change,
             )
-            for item in get_teams(session)
+            for item in get_teams(session, user=user)
         ]
 
 
@@ -158,7 +163,7 @@ def remove_team(
 
 
 @router.get("/riders", tags=["teams and riders"])
-def list_riders(_user: CurrentOrganiser, sessions: Sessions) -> list[RiderListItem]:
+def list_riders(user: CurrentOrganiser, sessions: Sessions) -> list[RiderListItem]:
     """Return all riders, except anonymous ones."""
     with sessions() as session:
         return [
@@ -166,8 +171,9 @@ def list_riders(_user: CurrentOrganiser, sessions: Sessions) -> list[RiderListIt
                 **RiderOutput.model_validate(item.rider).model_dump(),
                 team_name=item.team_name,
                 is_in_published_race=item.is_in_published_race,
+                can_change=item.can_change,
             )
-            for item in get_riders(session)
+            for item in get_riders(session, user=user)
         ]
 
 
@@ -210,14 +216,15 @@ def remove_rider(
 
 
 @router.get("/series", tags=["series"])
-def list_series(_user: CurrentOrganiser, sessions: Sessions) -> list[SeriesListItem]:
+def list_series(user: CurrentOrganiser, sessions: Sessions) -> list[SeriesListItem]:
     with sessions() as session:
         return [
             SeriesListItem(
-                **SeriesOutput.model_validate(series).model_dump(),
-                race_count=race_count,
+                **SeriesOutput.model_validate(item.series).model_dump(),
+                race_count=item.race_count,
+                can_change=item.can_change,
             )
-            for series, race_count in get_all_series(session)
+            for item in get_all_series(session, user=user)
         ]
 
 

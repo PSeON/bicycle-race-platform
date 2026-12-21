@@ -13,6 +13,7 @@ from app.routes import (
     admin_session,
     admin_shared,
     admin_simulation,
+    admin_users,
     public,
 )
 from app.routes.dependencies import check_origin, forbid_caching
@@ -49,6 +50,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         admin_results,
         admin_simulation,
         admin_changes,
+        admin_users,
     ):
         admin.include_router(module.router)
     app.include_router(admin)

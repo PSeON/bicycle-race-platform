@@ -1,6 +1,7 @@
 import { useFetcher, type SubmitTarget } from 'react-router';
 import type { ApiResult } from '~/adminApi';
 import { Field } from '~/atoms/Field';
+import { Select } from '~/atoms/Select';
 import { TextField } from '~/atoms/TextField';
 import { FormGrid } from '~/components/FormGrid';
 import { FormGridWide } from '~/components/FormGridWide';
@@ -12,7 +13,11 @@ export type RecordField = {
   readonly name: string;
   readonly label: string;
   readonly hint?: string;
-  readonly type?: 'text' | 'date';
+  readonly type?: 'text' | 'date' | 'password';
+  /** A choice from a list instead of a box to type in. */
+  readonly options?: readonly { readonly value: string; readonly label: string }[];
+  /** Shown, but fixed once the item exists. */
+  readonly isFixed?: boolean;
   readonly isOptional?: boolean;
   readonly isWide?: boolean;
   readonly maxLength?: number;
@@ -33,9 +38,11 @@ type RecordFormProps = {
   readonly toBody: (values: FormValues) => SubmitTarget;
   /** PUT replaces a whole team or rider. PATCH changes the given details of a series. */
   readonly method: 'PUT' | 'PATCH';
+  /** Why nothing can be changed here, or null if it can. */
+  readonly readOnlyReason?: string | null;
 };
 
-/** A form of a few plain fields, for a team, a rider or a series. */
+/** A form of a few plain fields, for a team, a rider, a series or a user. */
 export function RecordForm({
   title,
   description,
@@ -44,6 +51,7 @@ export function RecordForm({
   isNew,
   toBody,
   method,
+  readOnlyReason = null,
 }: RecordFormProps) {
   const fetcher = useFetcher<ApiResult<unknown>>();
   const isSaving = fetcher.state !== 'idle';
@@ -81,13 +89,14 @@ export function RecordForm({
       hasChanges={form.hasChanges}
       isSaving={isSaving}
       isNew={isNew}
-      readOnlyReason={null}
+      readOnlyReason={readOnlyReason}
       onSave={save}
       onDiscard={form.discard}
     >
       <FormSection title={title} description={description}>
         <FormGrid>
           {fields.map(spec => {
+            const isReadOnly = readOnlyReason !== null || spec.isFixed === true;
             const field = (
               <Field
                 key={spec.name}
@@ -96,19 +105,38 @@ export function RecordForm({
                 error={form.errorFor(spec.name)}
                 isOptional={spec.isOptional ?? false}
               >
-                {control => (
-                  <TextField
-                    {...control}
-                    type={spec.type ?? 'text'}
-                    autoComplete="off"
-                    maxLength={spec.maxLength}
-                    value={form.values[spec.name] ?? ''}
-                    onChange={event => {
-                      const { value } = event.target;
-                      form.change(spec.name, spec.isCode === true ? value.toUpperCase() : value);
-                    }}
-                  />
-                )}
+                {control =>
+                  spec.options !== undefined ? (
+                    <Select
+                      id={control.id}
+                      aria-describedby={control['aria-describedby']}
+                      disabled={isReadOnly}
+                      value={form.values[spec.name] ?? ''}
+                      onChange={event => {
+                        form.change(spec.name, event.target.value);
+                      }}
+                    >
+                      {spec.options.map(option => (
+                        <option key={option.value} value={option.value}>
+                          {option.label}
+                        </option>
+                      ))}
+                    </Select>
+                  ) : (
+                    <TextField
+                      {...control}
+                      type={spec.type ?? 'text'}
+                      readOnly={isReadOnly}
+                      autoComplete={spec.type === 'password' ? 'new-password' : 'off'}
+                      maxLength={spec.maxLength}
+                      value={form.values[spec.name] ?? ''}
+                      onChange={event => {
+                        const { value } = event.target;
+                        form.change(spec.name, spec.isCode === true ? value.toUpperCase() : value);
+                      }}
+                    />
+                  )
+                }
               </Field>
             );
             return spec.isWide === true ? (

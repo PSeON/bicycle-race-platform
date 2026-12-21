@@ -310,7 +310,7 @@ def test_only_one_of_two_simultaneous_saves_succeeds(
     sessions: sessionmaker[Session], accounts: None
 ) -> None:
     add_race(sessions)
-    user = SignedInUser(id=1, name="Test", role=Role.COMMISSAIRE)
+    user = SignedInUser(id=2, name="Test", role=Role.COMMISSAIRE)
 
     def save_order(order: tuple[int, ...]) -> bool:
         try:

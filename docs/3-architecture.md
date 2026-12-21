@@ -28,7 +28,7 @@ backend/
     seed/         invented races, teams and riders
     settings.py   read from environment variables
     prepare.py    run by the "migrate" container
-    add_account.py
+    add_account.py, reset_password.py   commands for the administrator's account
   migrations/
   tests/
   lint.py         fixes, formats and checks the code of the backend
@@ -73,15 +73,16 @@ Threads do not make the calculation itself faster, and other requests may slow d
 
 Tables follow the [domain model](./2-domain-modelling.md) closely. The differences are:
 
-| Table              | Addition                                                                                      |
-| ------------------ | --------------------------------------------------------------------------------------------- |
-| `race`             | `slug` for its address, and `version`, a number that increases with every change              |
-| `rider`, `team`    | `slug` for their addresses, and whether they are anonymous                                    |
-| `result_set`       | `version`, used to detect conflicting edits (INT-4), and whether the finish is recorded       |
-| `standings`        | One row per race, stage and classification, with the ranking as JSON                          |
-| `change_log_entry` | Old and new values as JSON, the race name as text, and whether the simulation made the change |
-| `user`, `session`  | Password hash, role and session expiry                                                        |
-| `simulation_step`  | Planned steps, when each is due and whether it is done                                        |
+| Table              | Addition                                                                                                                                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `race`             | `slug` for its address, and `version`, a number that increases with every change. Its owner is empty only if the change log did not name one when owners were introduced |
+| `rider`, `team`    | `slug` for their addresses, and whether they are anonymous                                                                                                               |
+| `result_set`       | `version`, used to detect conflicting edits (INT-4), and whether the finish is recorded                                                                                  |
+| `standings`        | One row per race, stage and classification, with the ranking as JSON                                                                                                     |
+| `change_log_entry` | Old and new values as JSON, the race name as text, and whether the simulation made the change                                                                            |
+| `user`, `session`  | Password hash, role, whether the account is active and must choose a new password, and session expiry                                                                    |
+| `race_commissaire` | The commissaires chosen for each race                                                                                                                                    |
+| `simulation_step`  | Planned steps, when each is due and whether it is done                                                                                                                   |
 
 ### Keys and rules
 
@@ -101,6 +102,8 @@ This table lists only keys and rules that the fields do not make obvious.
 | `penalty`          | -                                         | A rider can have several. Amount is above zero, reason is not empty                                                                                   |
 | `standings`        | stage + classification                    |                                                                                                                                                       |
 | `change_log_entry` | -                                         | Indexed by race and time. Only anonymising updates rows, to remove personal data from old and new values. No code deletes rows                        |
+| `user`             | username                                  | At most one administrator, by a unique index on that role alone                                                                                       |
+| `race_commissaire` | race + user                               | Deleted with its race                                                                                                                                 |
 | `session`          | token hash                                | Deleted with its user                                                                                                                                 |
 | `failed_sign_in`   | -                                         | Indexed by source and time. The source is a hash of the username and network address                                                                  |
 | `simulation_step`  | stage + order                             | Indexed by due time, for steps not yet done                                                                                                           |
@@ -217,10 +220,10 @@ Results arrive a few times per stage, not every second, so a short delay is hard
 
 JSON over HTTP, in two separate parts:
 
-| Part           | Address       | Rules                                                                                      |
-| -------------- | ------------- | ------------------------------------------------------------------------------------------ |
-| Public         | `/api/public` | Read-only. Ignores sessions and never returns drafts, so every viewer gets the same answer |
-| Administration | `/api/admin`  | Requires a session for everything except signing in, and checks the role                   |
+| Part           | Address       | Rules                                                                                               |
+| -------------- | ------------- | --------------------------------------------------------------------------------------------------- |
+| Public         | `/api/public` | Read-only. Ignores sessions and never returns drafts, so every viewer gets the same answer          |
+| Administration | `/api/admin`  | Requires a session for everything except signing in, and checks the role and the access to the race |
 
 This makes drafts hard to leak (SEC-2) and public answers easy to cache (PRF-6).
 
@@ -240,23 +243,31 @@ This makes drafts hard to leak (SEC-2) and public answers easy to cache (PRF-6).
 
 ### Administration addresses
 
-| Method and address                                                                         | Who                | Purpose                                                                                            |
-| ------------------------------------------------------------------------------------------ | ------------------ | -------------------------------------------------------------------------------------------------- |
-| `POST /session`, `GET /session`, `DELETE /session`                                         | Anyone, both roles | Sign in, see who is signed in, sign out                                                            |
-| `GET` on races, stages and results                                                         | Both roles         | Data for editing. Only organisers see drafts                                                       |
-| `POST /races`, `PATCH /races/{race}`                                                       | Organiser          | Create a draft, change its details                                                                 |
-| `POST /races/{race}/stages`, `PUT` and `DELETE /stages/{id}`                               | Organiser          | Stages, each with its sprints and climbs                                                           |
-| `PUT /races/{race}/start-list`                                                             | Organiser          | Replace the teams, riders and start numbers                                                        |
-| `GET` and `POST /teams` and `/riders`, `PUT` and `DELETE /teams/{id}`, `/riders/{id}`      | Organiser          | Teams and riders, shared by all races. Deleting one with results in a published race anonymises it |
-| `DELETE /races/{race}`                                                                     | Organiser          | Delete a race, optionally with its teams and riders that are in no other race                      |
-| `GET /scoring-defaults`                                                                    | Organiser          | Usual points and bonuses, for filling in new stages                                                |
-| `POST /races/{race}/publish`, `finish`, `cancel`, `…/stages/{n}/start`, `finish`, `cancel` | Organiser          | Publication and progress                                                                           |
-| `PUT …/stages/{n}/results/{section}`                                                       | Commissaire        | Replace one section: finish, withdrawals, a sprint or climb, or penalties                          |
-| `POST …/stages/{n}/results/confirm`                                                        | Commissaire        | Make results official                                                                              |
-| `POST …/stages/{n}/simulation`                                                             | Commissaire        | Start the simulation. Only for demo accounts, and repeating it while it runs changes nothing       |
-| `GET` and `POST /series`, `PATCH` and `DELETE /series/{id}`                                | Organiser          | Race series. A race is linked or unlinked with `PATCH /races/{race}`                               |
-| `GET /races/{race}/changes`, `GET /changes`                                                | Both roles         | Change log of a race, or of everything, including entries of deleted races                         |
+| Method and address                                                                         | Who           | Purpose                                                                                            |
+| ------------------------------------------------------------------------------------------ | ------------- | -------------------------------------------------------------------------------------------------- |
+| `POST /session`, `GET /session`, `DELETE /session`                                         | Anyone        | Sign in, see who is signed in, sign out                                                            |
+| `PUT /session/password`                                                                    | All roles     | Change one's own password                                                                          |
+| `GET` on races, stages and results                                                         | All roles     | Data for editing. Commissaires do not see drafts                                                   |
+| `POST /races`, `PATCH /races/{race}`                                                       | Organiser     | Create a draft, change its details                                                                 |
+| `POST /races/{race}/stages`, `PUT` and `DELETE /stages/{id}`                               | Organiser     | Stages, each with its sprints and climbs                                                           |
+| `PUT /races/{race}/start-list`                                                             | Organiser     | Replace the teams, riders and start numbers                                                        |
+| `GET` and `POST /teams` and `/riders`, `PUT` and `DELETE /teams/{id}`, `/riders/{id}`      | Organiser     | Teams and riders, shared by all races. Deleting one with results in a published race anonymises it |
+| `DELETE /races/{race}`                                                                     | Organiser     | Delete a race, optionally with its teams and riders that are in no other race                      |
+| `GET /scoring-defaults`                                                                    | Organiser     | Usual points and bonuses, for filling in new stages                                                |
+| `POST /races/{race}/publish`, `finish`, `cancel`, `…/stages/{n}/start`, `finish`, `cancel` | Organiser     | Publication and progress                                                                           |
+| `PUT …/stages/{n}/results/{section}`                                                       | Commissaire   | Replace one section: finish, withdrawals, a sprint or climb, or penalties                          |
+| `POST …/stages/{n}/results/confirm`                                                        | Commissaire   | Make results official                                                                              |
+| `POST …/stages/{n}/simulation`                                                             | Commissaire   | Start the simulation. Only for demo accounts, and repeating it while it runs changes nothing       |
+| `GET` and `POST /series`, `PATCH` and `DELETE /series/{id}`                                | Organiser     | Race series. A race is linked or unlinked with `PATCH /races/{race}`                               |
+| `GET` and `POST /users`                                                                    | Organiser     | Accounts. Organisers see and add only commissaires                                                 |
+| `PATCH /users/{id}`, `PUT /users/{id}/password`                                            | Administrator | Rename, deactivate or reactivate, and reset the password                                           |
+| `PUT /races/{race}/commissaires`                                                           | Organiser     | Choose the commissaires of a race                                                                  |
+| `PUT /races/{race}/owner`                                                                  | Administrator | Hand a race over to another organiser                                                              |
+| `GET /races/{race}/changes`, `GET /changes`                                                | All roles     | Change log of a race, or of everything the user may see                                            |
 
+- **The administrator can use every address.** The table names the least powerful role that can.
+- **Access to a race is checked in one place**, when a service loads it by its slug (SEC-14). A race that belongs to others returns 404, like a missing one.
+- **Teams, riders and series say whether the user may change them** (`canChange`). It is false when a race of another organiser uses them.
 - **Setup changes answer with the whole race**, so the app always shows the saved state, including what is still missing before publishing.
 - **Lists say what deleting would do.** Each team and rider in a list says whether it is on the start list of a published race, so the delete confirmation can state the effect before anything changes.
 - **Deleting several items sends one request for each.** Each is its own transaction and log entry, and the app reports any that failed.
@@ -340,26 +351,27 @@ All errors have one format, so forms can show them in place (UI-11):
 }
 ```
 
-| Code                | HTTP | Meaning                                                                              | What the app does                                                                                                                    |
-| ------------------- | ---- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `invalid_input`     | 422  | One or more fields are wrong                                                         | Shows each message next to its field                                                                                                 |
-| `version_conflict`  | 409  | Someone else changed the results                                                     | Keeps the entered data and offers to load the saved results                                                                          |
-| `wrong_status`      | 409  | Not possible now, such as confirming a stage in progress                             | Explains why and reloads the status                                                                                                  |
-| `not_signed_in`     | 401  | No session, or it has expired                                                        | Opens the sign-in page, then returns. During work, a sign-in dialog, after which the request is sent again, so nothing typed is lost |
-| `wrong_credentials` | 401  | The username or password is wrong                                                    | Shows the message                                                                                                                    |
-| `too_many_attempts` | 429  | Five failed sign-ins within five minutes, with the same username and network address | Shows the message                                                                                                                    |
-| `forbidden`         | 403  | The role does not allow this action, or the request came from another site           | Shows the message                                                                                                                    |
-| `not_found`         | 404  | Missing, or hidden as a draft                                                        | Shows the "not found" page                                                                                                           |
-| `unexpected_error`  | 500  | A fault in the API                                                                   | Says that nothing was saved, and offers to try again                                                                                 |
+| Code                     | HTTP | Meaning                                                                              | What the app does                                                                                                                    |
+| ------------------------ | ---- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `invalid_input`          | 422  | One or more fields are wrong                                                         | Shows each message next to its field                                                                                                 |
+| `version_conflict`       | 409  | Someone else changed the results                                                     | Keeps the entered data and offers to load the saved results                                                                          |
+| `wrong_status`           | 409  | Not possible now, such as confirming a stage in progress                             | Explains why and reloads the status                                                                                                  |
+| `not_signed_in`          | 401  | No session, or it has expired                                                        | Opens the sign-in page, then returns. During work, a sign-in dialog, after which the request is sent again, so nothing typed is lost |
+| `wrong_credentials`      | 401  | The username or password is wrong                                                    | Shows the message                                                                                                                    |
+| `too_many_attempts`      | 429  | Five failed sign-ins within five minutes, with the same username and network address | Shows the message                                                                                                                    |
+| `forbidden`              | 403  | The role does not allow this action, or the request came from another site           | Shows the message                                                                                                                    |
+| `password_change_needed` | 403  | The user has not chosen their own password yet                                       | Shows the message. The app opens the page for choosing one before it gets this far                                                   |
+| `not_found`              | 404  | Missing, or hidden as a draft                                                        | Shows the "not found" page                                                                                                           |
+| `unexpected_error`       | 500  | A fault in the API                                                                   | Says that nothing was saved, and offers to try again                                                                                 |
 
 ## Security
 
 | Topic             | Approach                                                                                                                                                                                                                                             |
 | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Sign-in           | A random session token in an `HttpOnly`, `SameSite=Lax` cookie, sent only to `/api/admin`. Only its hash is stored, and signing out deletes the session                                                                                              |
-| Passwords         | Hashed with scrypt, which is part of Python's standard library                                                                                                                                                                                       |
+| Passwords         | Hashed with scrypt, which is part of Python's standard library. At least 12 characters. One that someone else set works only for choosing a new one, and changing a password ends all other sessions (SEC-15)                                        |
 | Repeated sign-ins | After five failures in five minutes, the same username and network address must wait. The count is in the database, so it applies to all copies of the API together (SEC-8). Counting the address too prevents others from locking a commissaire out |
-| Permissions       | Checked in the API on every administration request, never only in the app                                                                                                                                                                            |
+| Permissions       | The role, and the access to the race (SEC-14), are checked in the API on every administration request, never only in the app                                                                                                                         |
 | Forged requests   | The API rejects changes whose `Origin` header is not our own address                                                                                                                                                                                 |
 | Injected content  | React escapes text, queries use parameters, and a content security policy limits scripts                                                                                                                                                             |
 | Private data      | Public responses have their own types, which contain age but not date of birth (PRV-1)                                                                                                                                                               |
@@ -409,22 +421,22 @@ frontend/
 
 Inside each application, components are sorted into [atoms, components, sections, layouts and pages](./4-typescript-conventions.md#groups-of-components). Pages and layouts are named after their addresses, like the `pages` folder of Next.js.
 
-|                | Fan app                  | Administration app                  |
-| -------------- | ------------------------ | ----------------------------------- |
-| Users          | Anyone, often on a phone | Organisers and commissaires         |
-| Address        | `/`                      | `/admin`                            |
-| Search engines | Can index it             | Excluded (SEO-5)                    |
-| Data           | Read-only                | Forms, validation and confirmations |
-| Priority       | Small and fast           | Quick and reliable data entry       |
+|                | Fan app                  | Administration app                      |
+| -------------- | ------------------------ | --------------------------------------- |
+| Users          | Anyone, often on a phone | Organisers, commissaires, administrator |
+| Address        | `/`                      | `/admin`                                |
+| Search engines | Can index it             | Excluded (SEO-5)                        |
+| Data           | Read-only                | Forms, validation and confirmations     |
+| Priority       | Small and fast           | Quick and reliable data entry           |
 
-- **One administration app serves both roles** and shows only the actions each can take. Two would duplicate the race and stage screens.
+- **One administration app serves all roles** and shows only the actions each can take. Separate ones would duplicate the race and stage screens.
 - **Fans never download administration code** (PRF-5).
 - **`shared` stays small.** It holds only logic, so that a time or gap never reads differently in the two applications. Each application has its own components, styles and texts. They serve different people and look different, and a change for fans must not break result entry. The price is a little repeated code.
 - **Readable addresses** from the start, such as `/races/tour-of-example-2026/stages/4`, each with its own page title (SEO-1, SEO-2).
 - **Each fan page has its own description** for search results. Like the title, React adds it in the browser, so it is not in the first response until pages are [pre-rendered](#later-step-pre-rendered-fan-pages) (SEO-6). It contains facts that rarely change, not results, because search engines keep it for days.
 - **`robots.txt` blocks nothing.** Fan pages load their content from `/api`, so search engines need it too. `/admin` is excluded by its `noindex` header (SEO-5), which search engines see only if they may request the page.
 - **The administration workspace** has a tree of entity types, a list of the chosen type, and the form of the chosen item, described in the [design system](./3-design-system.md). Lists are loaded whole and sorted and filtered in the browser. The filter and sort order are in the address, and changing them does not load the list again. They show only the visible rows, each of a fixed height, so a list of tens of thousands of riders stays fast. **Reconsider when** a list no longer loads quickly: the API would then page, sort and filter it.
-- **Forms of the administration app** open from the record their list already loaded, so the API has no endpoint for one team, rider or series. Each form saves as a whole through its route's action, and a new item then opens at its own address. Fields are checked in the browser first, so most messages appear before anything is sent; the API checks everything again. Organisers and commissaires load only what their role may change: the lists of teams, riders and series are not requested for a commissaire.
+- **Forms of the administration app** open from the record their list already loaded, so the API has no endpoint for one team, rider, series or user. Each form saves as a whole through its route's action, and a new item then opens at its own address. Fields are checked in the browser first, so most messages appear before anything is sent; the API checks everything again. Organisers and commissaires load only what their role may change: the lists of teams, riders, series and users are not requested for a commissaire.
 - **Local times.** The browser shows start times in the viewer's time zone, with the zone named (UI-4).
 - **Development.** Each part has a development server in Docker that reloads when its code changes, and can be started alone. The gateway, the API and a separate development database start with either application, so addresses are the same as in production. Each Dockerfile builds both versions from the same lock file. The development version also contains the tools for checks. The commands are in the [README](../README.md#develop).
 
@@ -476,7 +488,7 @@ This setup has not been tried, so it starts with a prototype of one page. An aut
 
 **Seed data** is created through the services, so its standings and change log are real. Dates are relative to the day of the first start, so the tour is always in progress when a reviewer opens it. [Seed data](./4-seed-data.md) describes the races.
 
-**The simulation** plans all its steps in the database when the demo commissaire starts it. The results come from the same generator as the seed data, and sprints and climbs are spread over two minutes by their distance. The finish is validated before the start, so a stage that could not be recorded is refused at once.
+**The simulation** plans all its steps in the database when the demo commissaire or administrator starts it. The results come from the same generator as the seed data, and sprints and climbs are spread over two minutes by their distance. The finish is validated before the start, so a stage that could not be recorded is refused at once.
 
 A small loop in the API, which runs only in demo mode, looks every second for a step that is due and carries it out through the same services a commissaire uses. A restart therefore continues where it stopped. Each step expects the version of the results that the previous step left. If someone edited the stage, or the step is no longer allowed, the remaining steps are dropped, the results stay as they are, and the change log says why.
 
@@ -494,7 +506,7 @@ Several copies of the API can run at once (OPS-10). Each one therefore claims th
 | --------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Classifications, gaps, ties, movement, status | Unit tests without a database, including the [worked example](./2-domain-modelling.md#worked-example) and every [edge case](./2-domain-modelling.md#edge-cases) |
 | Saving, correcting, conflicts, change log     | API tests against a real PostgreSQL                                                                                                                             |
-| Permissions and drafts                        | API tests that try every change without an account and with the wrong role                                                                                      |
+| Permissions and drafts                        | API tests that try every change without an account and with the wrong role, and that users of other races get "not found"                                       |
 | Speed of recalculation                        | A timed test with 21 stages and 180 riders                                                                                                                      |
 | Time and gap formatting, result entry form    | Vitest                                                                                                                                                          |
 | Main flow from setup to fan page              | Checked in Chrome, at 360 px and with only the keyboard                                                                                                         |

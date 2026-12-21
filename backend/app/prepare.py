@@ -9,7 +9,6 @@ from alembic import command
 from alembic.config import Config
 
 from app.data.database import open_sessions
-from app.data.models import Role
 from app.seed.races import add_seed_races, has_races
 from app.services.demo import add_demo_accounts, get_demo_user, has_demo_accounts
 from app.settings import SettingsError, read_settings
@@ -38,8 +37,9 @@ def main() -> int:
                 add_seed_races(
                     session,
                     today=datetime.now(UTC).date(),
-                    organiser=get_demo_user(session, Role.ORGANISER),
-                    commissaire=get_demo_user(session, Role.COMMISSAIRE),
+                    organiser=get_demo_user(session, "organiser"),
+                    other_organiser=get_demo_user(session, "organiser2"),
+                    commissaire=get_demo_user(session, "commissaire"),
                 )
         elif has_demo_accounts(session):
             logger.error(

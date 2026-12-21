@@ -16,6 +16,7 @@ const team = (id: number, name: string): TeamListItem => ({
   slug: name.toLowerCase(),
   riderCount: 0,
   isInPublishedRace: false,
+  canChange: true,
 });
 const rider = (id: number, name: string): RiderListItem => ({
   id,
@@ -25,6 +26,7 @@ const rider = (id: number, name: string): RiderListItem => ({
   slug: name.toLowerCase(),
   teamName: null,
   isInPublishedRace: false,
+  canChange: true,
 });
 const teams = new Map([
   [1, team(1, 'Alpenglow')],

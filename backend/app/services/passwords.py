@@ -4,6 +4,8 @@ import hashlib
 import secrets
 from base64 import b64decode, b64encode
 
+MIN_PASSWORD_LENGTH = 12
+
 # One of the settings recommended by OWASP. They are part of each hash, so they can change later.
 _COST = 2**14
 _BLOCK_SIZE = 8

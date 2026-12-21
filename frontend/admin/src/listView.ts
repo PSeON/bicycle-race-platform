@@ -2,7 +2,9 @@ import type { Progress } from '~shared/apiTypes';
 
 /** What a row shows at its end: whether fans see the item yet, or how far its race is. */
 export type ListBadge =
-  { readonly kind: 'draft' } | { readonly kind: 'progress'; readonly progress: Progress };
+  | { readonly kind: 'draft' }
+  | { readonly kind: 'deactivated' }
+  | { readonly kind: 'progress'; readonly progress: Progress };
 
 /** One row of the list of an entity type, made by the route's loader. */
 export type ListItem = {
@@ -18,8 +20,8 @@ export type ListItem = {
   /** The place in alphabetical order. Comparing numbers keeps sorting fast in long lists. */
   readonly nameRank: number;
   readonly badge: ListBadge | null;
-  /** What deleting the item does, for the confirmation (UI-12). */
-  readonly deletion: DeletionEffect;
+  /** What deleting the item does, for the confirmation (UI-12). Null if the user may not. */
+  readonly deletion: DeletionEffect | null;
 };
 
 export type DeletionEffect = {

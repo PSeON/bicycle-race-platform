@@ -42,7 +42,7 @@ flowchart LR
 | ------------------ | -------------------------------------------------------------------- | -------------------------------------------------- |
 | Gateway            | The only public port (SEC-7), routing, compression, security headers | Any application logic                              |
 | Fan app            | Public pages, formatting times and gaps, live updates                | Anything that needs an account                     |
-| Administration app | Sign-in, race setup, result entry, change log                        | Permissions, validation that matters, calculations |
+| Administration app | Sign-in, race setup, result entry, change log, users                 | Permissions, validation that matters, calculations |
 | API                | Rules, permissions, calculations, change log, simulation             | HTML, or how anything looks                        |
 | Database           | Storage, unique values, transactions                                 | Calculations                                       |
 

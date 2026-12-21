@@ -24,7 +24,7 @@ The brief expects AI tools and asks how well they are directed. This note says w
 
 ## How the output was checked
 
-- **Tests where correctness matters:** the classification and time-gap calculation, the API against a real PostgreSQL, and in the administration app the logic of entry, start lists, stage forms, deletion and the change log. The administration app's test run has 145 unit tests, including those of the code it shares with the fan app.
+- **Tests where correctness matters:** the classification and time-gap calculation, the API against a real PostgreSQL, and in the administration app the logic of entry, start lists, stage forms, deletion and the change log. The administration app's test run has 151 unit tests, including those of the code it shares with the fan app.
 - **Strict checks on every step:** TypeScript in strict mode with extra checks, ESLint, Prettier and a build plugin that allows one component per file. Ruff and ty check the Python code.
 - **Every screen used in a real browser.** After each step, scripts signed in as the organiser and as the commissaire. They walked through the new flows: creating, publishing and deleting a test race, entering results, conflicts between two windows, and every confirmation. They took screenshots at 1280 and 800 px. Test data was created through the app and deleted afterwards.
 - **Disagreements reported, not hidden.** When code and documents disagreed, the assistant listed the difference for the developer to decide instead of quietly changing either.

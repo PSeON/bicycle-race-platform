@@ -23,7 +23,7 @@ The platform connects the two: **an organiser sets up a race, a commissaire reco
 | Team staff   | Know where their riders stand               | All of a team's riders and gaps in one place                                                   | Secondary    |
 | Media        | Report accurate facts quickly               | Whether a result is official or corrected, permanent links                                     | Secondary    |
 
-The three primary audiences form one chain, and the product works only with all of them. Team staff and media use the same public pages as fans. Organisers and commissaires have **separate roles**, because the people who run a race should not decide its results.
+The three primary audiences form one chain, and the product works only with all of them. Team staff and media use the same public pages as fans. Organisers and commissaires have **separate roles**, because the people who run a race should not decide its results. Organisers work only with their own races, and commissaires only with those they are chosen for. A single **administrator** adds users and can step in anywhere, including in results, and the change log shows it.
 
 ## MVP scope
 
@@ -36,6 +36,7 @@ The MVP covers one complete flow, and everything in this table is built:
 | Classifications | General, points, mountains                                                | Youth                      |
 | Change log      | Record and view all changes                                               | -                          |
 | Public pages    | Races, stages, classifications, riders, teams                             | -                          |
+| Users           | Three roles, race owners, chosen commissaires, passwords                  | -                          |
 | Demo            | Seed data, demo accounts                                                  | Simulated race in progress |
 
 **Anything can be deleted**, because data protection rules can require it. A team or rider with results in a published race becomes anonymous instead, so standings stay the same.
@@ -50,7 +51,7 @@ The MVP covers one complete flow, and everything in this table is built:
 | Features for team staff and media                                                                              | The public pages cover their main needs                        |
 | Suggested same-time groups                                                                                     | Typing `=` already gives a rider the time of the one ahead     |
 | Data import and export                                                                                         | Seed data and manual entry are enough to show the flow         |
-| Registration and account management                                                                            | Demo accounts cover both roles                                 |
+| Self-registration, email invitations and password recovery                                                     | Need an email service. The administrator resets passwords      |
 | Notifications                                                                                                  | Viewers see the latest state on the pages                      |
 | Historical statistics, fantasy, betting                                                                        | Established products lead, or outside the product's purpose    |
 | Content management (CMS) for fan pages to let organisers add race reports, photos, and rider and team profiles | Time constraints                                               |
@@ -134,14 +135,15 @@ A `migrate` container updates the schema and adds seed data once, then stops, so
 
 Tables follow the domain model closely. The additions:
 
-| Table              | Addition                                                                              |
-| ------------------ | ------------------------------------------------------------------------------------- |
-| `race`             | `slug` for its address, and `version`, raised by every change                         |
-| `result_set`       | `version`, to detect conflicting edits                                                |
-| `standings`        | One row per stage and classification, with the ranking as JSON                        |
-| `change_log_entry` | Old and new values as JSON. Only anonymising updates rows, and no code deletes them   |
-| `start_list_entry` | Repeats `race_id`, so the database itself enforces unique riders and numbers per race |
-| `user`, `session`  | scrypt password hash, role, and the hash of the session token                         |
+| Table              | Addition                                                                                     |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| `race`             | `slug` for its address, and `version`, raised by every change                                |
+| `result_set`       | `version`, to detect conflicting edits                                                       |
+| `standings`        | One row per stage and classification, with the ranking as JSON                               |
+| `change_log_entry` | Old and new values as JSON. Only anonymising updates rows, and no code deletes them          |
+| `start_list_entry` | Repeats `race_id`, so the database itself enforces unique riders and numbers per race        |
+| `user`, `session`  | scrypt password hash, role, whether the account is active, and the hash of the session token |
+| `race_commissaire` | The commissaires chosen for each race. The owner is a column of `race`                       |
 
 ## How a change moves through the system
 
@@ -153,7 +155,7 @@ If any step fails, nothing is saved, and viewers never see results and standings
 
 ## API
 
-JSON over HTTP, in two separate parts. **`/api/public`** is read-only, ignores sessions and never returns drafts, so every viewer gets the same, cacheable answer. A draft returns the same 404 as a missing race. **`/api/admin`** needs a session and checks the role on every request.
+JSON over HTTP, in two separate parts. **`/api/public`** is read-only, ignores sessions and never returns drafts, so every viewer gets the same, cacheable answer. A draft returns the same 404 as a missing race. **`/api/admin`** needs a session and checks the role and the access to the race on every request. Someone else's race also returns 404.
 
 - **Saves replace a whole section**, so repeating a save is harmless and the form matches the request.
 - **Actions with consequences have their own address**, such as `POST …/publish` or `…/results/confirm`, which keeps permissions and log entries clear. Confirming sends the version, so a commissaire confirms only what they saw.
@@ -173,7 +175,7 @@ JSON over HTTP, in two separate parts. **`/api/public`** is read-only, ignores s
 | **Sessions in the database**, not JWT                                               | Signing out ends a session at once                                                                       | One query per administration request                                          | -                                                     |
 | **Simulation inside the API**, not a worker container                               | A demo feature does not justify another service                                                          | Each step locks its race with `SKIP LOCKED`, so only one API copy runs it     | Other background work is added                        |
 
-**Security in short:** scrypt password hashes; `HttpOnly`, `SameSite` session cookies stored only as a hash, with an `Origin` check against CSRF; sign-ins blocked for a while after five failures; roles checked in the API; a content security policy; demo accounts only in demo mode. Public answers contain age, not date of birth.
+**Security in short:** scrypt password hashes; `HttpOnly`, `SameSite` session cookies stored only as a hash, with an `Origin` check against CSRF; sign-ins blocked for a while after five failures; roles and access to races checked in the API; first passwords that must be replaced; a content security policy; demo accounts only in demo mode. Public answers contain age, not date of birth.
 
 ## Scaling and evolution
 

@@ -5,12 +5,13 @@ from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import and_, delete, func, select
 from sqlalchemy.orm import Session
 
 from app.data.models import Race, RaceSeries
 from app.services.accounts import SignedInUser
 from app.services.errors import InvalidInput, NotFound
+from app.services.races import check_not_shared, is_known_to, is_run_by_others
 from app.services.setup_changes import (
     get_differences,
     lock_races,
@@ -25,16 +26,28 @@ class SeriesDetails:
     description: str | None = None
 
 
-def get_all_series(session: Session) -> list[tuple[RaceSeries, int]]:
-    """Return every series with the number of its races."""
-    race_count = func.count(Race.id)
+@dataclass(frozen=True, slots=True, kw_only=True)
+class SeriesSummary:
+    series: RaceSeries
+    # Without the drafts of other organisers.
+    race_count: int
+    can_change: bool
+
+
+def get_all_series(session: Session, *, user: SignedInUser) -> list[SeriesSummary]:
     query = (
-        select(RaceSeries, race_count)
-        .outerjoin(Race, Race.series_id == RaceSeries.id)
+        select(RaceSeries, func.count(Race.id))
+        .outerjoin(Race, and_(Race.series_id == RaceSeries.id, is_known_to(user)))
         .group_by(RaceSeries.id)
         .order_by(RaceSeries.name)
     )
-    return list(session.execute(query))
+    locked = set(session.scalars(select(Race.series_id).where(is_run_by_others(user))))
+    return [
+        SeriesSummary(
+            series=series, race_count=race_count, can_change=series.id not in locked
+        )
+        for series, race_count in session.execute(query)
+    ]
 
 
 def create_series(
@@ -68,6 +81,7 @@ def update_series(
     old, new = get_differences(asdict(current), asdict(details))
     if new:
         race_ids = lock_races(session, Race.series_id == series_id)
+        check_not_shared(session, race_ids, by=by, what="series")
         action = f"changed the series {series.name}"
         record_shared_change(
             session, race_ids, by=by, now=now, action=action, old=old, new=new
@@ -83,6 +97,7 @@ def delete_series(
     """Delete a series, and keep its races."""
     series = _get_series(session, series_id)
     race_ids = lock_races(session, Race.series_id == series_id)
+    check_not_shared(session, race_ids, by=by, what="series")
     old = {"name": series.name, "description": series.description}
     record_shared_change(
         session,

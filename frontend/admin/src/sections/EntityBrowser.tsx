@@ -29,10 +29,17 @@ type EntityBrowserProps = {
   readonly items: readonly ListItem[];
   /** Organisers can create and delete. Commissaires only open races. */
   readonly canChange: boolean;
+  /** Accounts are deactivated in their form instead. */
+  readonly canDelete?: boolean;
 };
 
 /** The list of one type of item beside the form of the open one. */
-export function EntityBrowser({ kind, items, canChange }: EntityBrowserProps) {
+export function EntityBrowser({
+  kind,
+  items,
+  canChange,
+  canDelete = canChange,
+}: EntityBrowserProps) {
   const [params, setParams] = useSearchParams();
   const openKey = useParams()[kind.param];
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
@@ -137,7 +144,7 @@ export function EntityBrowser({ kind, items, canChange }: EntityBrowserProps) {
           openKey={openKey}
           linkTo={key => `/${kind.path}/${encodeURIComponent(key)}${search}`}
           {...(newTo !== undefined && { newTo })}
-          {...(canChange && {
+          {...(canDelete && {
             ticks: {
               keys: tickedKeys,
               onChange: keys => {

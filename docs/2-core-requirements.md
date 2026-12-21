@@ -24,37 +24,39 @@ Wrong or lost results do more damage than any other failure.
 | INT-2 | The same results always produce the same classifications, including the order of tied riders                                                                                                                                                                                                               | Must     |
 | INT-3 | Impossible input is rejected with a clear message: a rider listed twice, a rider not on the start list, a finish time for a rider who already abandoned, a time faster than the winner's                                                                                                                   | Must     |
 | INT-4 | If two commissaires edit the same results, the second is warned instead of silently overwriting the first                                                                                                                                                                                                  | Should   |
-| INT-5 | Every change by an organiser or commissaire is logged: who, when, what, and the old and new values. Entries cannot be edited or deleted in the app, except that deleting a rider or team also removes their personal data from earlier entries. Only signed-in organisers and commissaires can see the log | Must     |
+| INT-5 | Every change by a signed-in user is logged: who, when, what, and the old and new values. Entries cannot be edited or deleted in the app, except that deleting a rider or team also removes their personal data from earlier entries. Only signed-in users can see the log, each for the races they may see | Must     |
 | INT-6 | Automatic backups, with a tested restore                                                                                                                                                                                                                                                                   | Later    |
 
 ## Security
 
-| ID     | Requirement                                                                                                                               | Priority |
-| ------ | ----------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| SEC-1  | The server checks the role on every change. Hiding a button is not access control                                                         | Must     |
-| SEC-2  | Draft races are hidden everywhere, including in the API. A public request for one gets the same answer as for a missing race              | Must     |
-| SEC-3  | Passwords are stored only as salted hashes, using an algorithm designed for passwords                                                     | Must     |
-| SEC-4  | Sign-in sessions expire, can be ended by signing out, and cannot be read by page scripts                                                  | Must     |
-| SEC-5  | Changes are protected against requests forged by other sites (CSRF)                                                                       | Must     |
-| SEC-6  | All input is validated on the server. Text entered by users, such as penalty reasons, is never run as code or markup                      | Must     |
-| SEC-7  | Only the web entry point is reachable from outside the containers, not the database                                                       | Must     |
-| SEC-8  | Repeated failed sign-ins are slowed down                                                                                                  | Should   |
-| SEC-9  | Security headers are set, including a content security policy                                                                             | Should   |
-| SEC-10 | Demo accounts and default secrets exist only in demo mode. Outside it, the system refuses to start with them                              | Should   |
-| SEC-11 | Two-step sign-in for both roles, and automatic checks for vulnerable dependencies                                                         | Later    |
-| SEC-12 | HTTPS is used wherever the site has a domain name. The local demo uses plain HTTP                                                         | Should   |
-| SEC-13 | No process that handles requests runs as root, in production or development. Application containers also have no extra system permissions | Must     |
+| ID     | Requirement                                                                                                                                           | Priority |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| SEC-1  | The server checks on every request what the user may do. Hiding a button is not access control                                                        | Must     |
+| SEC-2  | Draft races are hidden everywhere, including in the API. A public request for one gets the same answer as for a missing race                          | Must     |
+| SEC-3  | Passwords are stored only as salted hashes, using an algorithm designed for passwords                                                                 | Must     |
+| SEC-4  | Sign-in sessions expire, can be ended by signing out, and cannot be read by page scripts                                                              | Must     |
+| SEC-5  | Changes are protected against requests forged by other sites (CSRF)                                                                                   | Must     |
+| SEC-6  | All input is validated on the server. Text entered by users, such as penalty reasons, is never run as code or markup                                  | Must     |
+| SEC-7  | Only the web entry point is reachable from outside the containers, not the database                                                                   | Must     |
+| SEC-8  | Repeated failed sign-ins are slowed down                                                                                                              | Should   |
+| SEC-9  | Security headers are set, including a content security policy                                                                                         | Should   |
+| SEC-10 | Demo accounts and default secrets exist only in demo mode. Outside it, the system refuses to start with them                                          | Should   |
+| SEC-11 | Two-step sign-in for all roles, and automatic checks for vulnerable dependencies                                                                      | Later    |
+| SEC-12 | HTTPS is used wherever the site has a domain name. The local demo uses plain HTTP                                                                     | Should   |
+| SEC-13 | No process that handles requests runs as root, in production or development. Application containers also have no extra system permissions             | Must     |
+| SEC-14 | Organisers reach only races they own, and commissaires only published races they are chosen for. Any other race gets the same answer as a missing one | Must     |
+| SEC-15 | A password that someone else set works only for choosing a new one. Deactivating an account ends its sessions at once                                 | Must     |
 
 ## Privacy and legal
 
-| ID    | Requirement                                                                                                                                      | Priority |
-| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- |
-| PRV-1 | Only rider data needed for a race is stored. Public pages and the public API show age, not the full date of birth                                | Must     |
-| PRV-2 | Abandons are published without medical details                                                                                                   | Must     |
-| PRV-3 | No advertising or third-party tracking. Only cookies needed for signing in are used                                                              | Must     |
-| PRV-4 | Seed data uses invented riders, teams and logos, so no real person is shown with made-up results or penalties                                    | Must     |
-| PRV-5 | A privacy notice, and a process for riders to request correction or removal of their data                                                        | Later    |
-| PRV-6 | Organisers can delete any data, also after publishing. Deleting a rider or team removes their personal data everywhere, including the change log | Must     |
+| ID    | Requirement                                                                                                                                                                                                 | Priority |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| PRV-1 | Only rider data needed for a race is stored. Public pages and the public API show age, not the full date of birth                                                                                           | Must     |
+| PRV-2 | Abandons are published without medical details                                                                                                                                                              | Must     |
+| PRV-3 | No advertising or third-party tracking. Only cookies needed for signing in are used                                                                                                                         | Must     |
+| PRV-4 | Seed data uses invented riders, teams and logos, so no real person is shown with made-up results or penalties                                                                                               | Must     |
+| PRV-5 | A privacy notice, and a process for riders to request correction or removal of their data                                                                                                                   | Later    |
+| PRV-6 | Data can be deleted also after publishing: by organisers what only they use, and by the administrator everything. Deleting a rider or team removes their personal data everywhere, including the change log | Must     |
 
 ## User interface
 

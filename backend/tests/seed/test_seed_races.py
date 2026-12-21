@@ -14,7 +14,7 @@ from app.seed.races import (
     has_races,
 )
 from app.seed.teams import SEED_TEAMS
-from app.services.accounts import SignedInUser
+from app.services.accounts import SignedInUser, create_account, to_signed_in_user
 from app.services.public_races import (
     get_race_page,
     get_stage_page,
@@ -25,6 +25,20 @@ ORGANISER = SignedInUser(id=1, name="Test", role=Role.ORGANISER)
 COMMISSAIRE = SignedInUser(id=2, name="Test", role=Role.COMMISSAIRE)
 
 
+def seed(session: Session, today: date) -> None:
+    other = create_account(
+        session, username="other", name="Other", role=Role.ORGANISER, password_hash=""
+    )
+    session.flush()
+    add_seed_races(
+        session,
+        today=today,
+        organiser=ORGANISER,
+        other_organiser=to_signed_in_user(other),
+        commissaire=COMMISSAIRE,
+    )
+
+
 # On the second date, the tour starts on 29 February, which next year does not have.
 @pytest.mark.parametrize("today", [date(2026, 12, 20), date(2028, 3, 5)])
 def test_seed_data_shows_every_state_of_a_race(
@@ -32,21 +46,25 @@ def test_seed_data_shows_every_state_of_a_race(
 ) -> None:
     with sessions.begin() as session:
         assert not has_races(session)
-        add_seed_races(
-            session, today=today, organiser=ORGANISER, commissaire=COMMISSAIRE
-        )
+        seed(session, today)
         assert has_races(session)
 
     with sessions() as session:
         listed = list_races(session)
-        assert [one.leader is not None for one in listed] == [True, False, True]
-        tour, next_classic, last_classic = (one.race for one in listed)
+        assert [one.leader is not None for one in listed] == [
+            True,
+            False,
+            False,
+            True,
+        ]
+        tour, other_classic, next_classic, last_classic = (one.race for one in listed)
         assert [race.progress for race in (tour, next_classic, last_classic)] == [
             Progress.IN_PROGRESS,
             Progress.UPCOMING,
             Progress.FINISHED,
         ]
         assert next_classic.series_id == last_classic.series_id is not None
+        assert other_classic.owner_id not in (None, tour.owner_id)
         assert next_classic.start_date > today > last_classic.start_date
         drafts = session.scalar(
             select(func.count()).select_from(Race).where(~Race.is_published)
@@ -85,9 +103,7 @@ def test_everything_happens_in_order(
 ) -> None:
     today = date(2026, 12, 20)
     with sessions.begin() as session:
-        add_seed_races(
-            session, today=today, organiser=ORGANISER, commissaire=COMMISSAIRE
-        )
+        seed(session, today)
 
     with sessions() as session:
         for race_id in session.scalars(select(Race.id)):

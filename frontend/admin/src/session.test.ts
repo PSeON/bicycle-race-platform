@@ -56,3 +56,13 @@ test("the pages' loaders go ahead once the user is known", async () => {
   expect(await isSignedIn()).toBe(true);
   expect(await user).toEqual({ name: 'Olivia Marsh', role: 'organiser' });
 });
+
+test('someone with a password from the administrator must choose their own first', async () => {
+  const user = loadAt('/races', 200, { name: 'Anna Berg', mustChangePassword: true });
+  expect(await isSignedIn()).toBe(false);
+  const answer = await user;
+  if (!(answer instanceof Response)) {
+    throw new Error('Expected a redirect.');
+  }
+  expect(answer.headers.get('Location')).toBe('/password?next=%2Fraces');
+});

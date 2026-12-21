@@ -24,6 +24,8 @@ from app.seed.courses import (
     CLASSIC_NAME,
     CLASSIC_STAGE,
     FINISHED_TOUR_STAGES,
+    OTHER_CLASSIC_NAME,
+    OTHER_CLASSIC_STAGE,
     TOUR_NAME,
     TOUR_STAGES,
     SeedPoint,
@@ -51,6 +53,7 @@ from app.services.race_setup import create_race, publish_race
 from app.services.series import SeriesDetails, create_series
 from app.services.stage_setup import create_stage
 from app.services.start_lists import RiderEntry, TeamRoster, save_start_list
+from app.services.users import set_commissaires
 
 _SUNDAY = 6
 _YOUTH_AGE = 25
@@ -63,14 +66,30 @@ def has_races(session: Session) -> bool:
 
 
 def add_seed_races(
-    session: Session, *, today: date, organiser: SignedInUser, commissaire: SignedInUser
+    session: Session,
+    *,
+    today: date,
+    organiser: SignedInUser,
+    other_organiser: SignedInUser,
+    commissaire: SignedInUser,
 ) -> None:
-    """Add a tour in progress, a classic with its next edition, and a draft."""
-    if organiser.role is not Role.ORGANISER or commissaire.role is not Role.COMMISSAIRE:
-        message = "Seed data needs one user of each role"
+    """Add a tour in progress, a classic with its next edition, and a draft.
+
+    The other organiser gets an upcoming classic without a commissaire.
+    """
+    organisers = (organiser, other_organiser)
+    if (
+        any(user.role is not Role.ORGANISER for user in organisers)
+        or commissaire.role is not Role.COMMISSAIRE
+    ):
+        message = "Seed data needs two organisers and a commissaire"
         raise ValueError(message)
     _SeedRaces(
-        session, today=today, organiser=organiser, commissaire=commissaire
+        session,
+        today=today,
+        organiser=organiser,
+        other_organiser=other_organiser,
+        commissaire=commissaire,
     ).add_all()
 
 
@@ -81,10 +100,12 @@ class _SeedRaces:
         *,
         today: date,
         organiser: SignedInUser,
+        other_organiser: SignedInUser,
         commissaire: SignedInUser,
     ) -> None:
         self._session = session
         self._organiser = organiser
+        self._other_organiser = other_organiser
         self._commissaire = commissaire
         # Today is the rest day, so the next stage is always still ahead.
         self._tour_start = today - timedelta(days=FINISHED_TOUR_STAGES)
@@ -98,6 +119,7 @@ class _SeedRaces:
         self._add_classics(rosters)
         self._add_tour(rosters)
         self._add_draft()
+        self._add_race_of_other_organiser(rosters)
 
     def _add_teams(self) -> list[TeamRoster]:
         """Create all teams. The first rider of team 3 gets number 31."""
@@ -211,6 +233,18 @@ class _SeedRaces:
                 now=now,
             )
 
+    def _add_race_of_other_organiser(self, rosters: Sequence[TeamRoster]) -> None:
+        """Only the last teams take part, so the first organiser can still change the others."""
+        self._add_race(
+            OTHER_CLASSIC_NAME,
+            RaceFormat.CLASSIC,
+            start=find_last_sunday(self._tour_start + timedelta(days=90)),
+            stages=(OTHER_CLASSIC_STAGE,),
+            rosters=rosters[-3:],
+            created=self._tour_start - timedelta(days=20),
+            by=self._other_organiser,
+        )
+
     def _add_race(
         self,
         name: str,
@@ -221,10 +255,11 @@ class _SeedRaces:
         rosters: Sequence[TeamRoster],
         created: date,
         series_id: int | None = None,
+        by: SignedInUser | None = None,
     ) -> str:
         """Create and publish a race, and return its slug."""
         now = _at(created, 11)
-        session, by = self._session, self._organiser
+        session, by = self._session, by or self._organiser
         is_tour = race_format is RaceFormat.STAGE_RACE
         slug = create_race(
             session,
@@ -245,6 +280,10 @@ class _SeedRaces:
             details = _describe_stage(stage, start)
             create_stage(session, slug=slug, details=details, by=by, now=now)
         save_start_list(session, slug=slug, teams=rosters, by=by, now=now)
+        if by is self._organiser:
+            set_commissaires(
+                session, slug=slug, user_ids=[self._commissaire.id], by=by, now=now
+            )
         publish_race(session, slug=slug, by=by, now=_at(created, 16))
         return slug
 

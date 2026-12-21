@@ -4,16 +4,19 @@ from collections.abc import Mapping
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.data.models import (
     Race,
     Rider,
+    Role,
     ScoringLocation,
     Stage,
     StartListEntry,
     Team,
     TeamEntry,
+    User,
 )
 from app.domain.race import (
     ClimbCategory,
@@ -37,7 +40,8 @@ def add_race(
 ) -> None:
     """Add a race of three stages. They are all finished, unless stated otherwise.
 
-    Each stage has a sprint, a climb and a finish, in this order.
+    Each stage has a sprint, a climb and a finish, in this order. The race belongs to the first
+    organiser, and every commissaire can record its results.
     """
     stage_progress = {number: Progress.FINISHED for number in (1, 2, 3)}
     stage_progress.update(progress or {})
@@ -54,6 +58,9 @@ def add_race(
         ],
     )
     with sessions.begin() as session:
+        users = session.scalars(select(User).order_by(User.id)).all()
+        race.owner = next((u for u in users if u.role is Role.ORGANISER), None)
+        race.commissaires = [u for u in users if u.role is Role.COMMISSAIRE]
         session.add(race)
         session.flush()
         team = Team(slug=f"{slug}-team", name="Team", code="TEA", country="FRA")

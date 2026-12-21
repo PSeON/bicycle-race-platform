@@ -11,6 +11,7 @@ import type {
 export const roleNames: Record<Role, string> = {
   organiser: 'Organiser',
   commissaire: 'Commissaire',
+  admin: 'Administrator',
 };
 
 export const formatNames: Record<RaceFormat, string> = {

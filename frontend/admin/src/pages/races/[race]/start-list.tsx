@@ -1,6 +1,7 @@
 import { useLoaderData, useRouteLoaderData } from 'react-router';
 import type { RaceOutput } from '~shared/apiTypes';
 import { StartListView } from '~/components/StartListView';
+import { canManageRaces } from '~/permissions';
 import { raceRoute } from '~/resultRoutes';
 import { StartListForm } from '~/sections/StartListForm';
 import { useUser } from '~/session';
@@ -14,7 +15,7 @@ export function StartListPage() {
   if (race === undefined) {
     return null;
   }
-  if (user.role !== 'organiser') {
+  if (!canManageRaces(user.role)) {
     return <StartListView race={race} />;
   }
   // Starts again from the saved start list after each save.

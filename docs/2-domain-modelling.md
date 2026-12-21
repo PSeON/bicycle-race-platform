@@ -60,7 +60,7 @@ type Progress = 'upcoming' | 'in progress' | 'finished' | 'cancelled';
 
 ## Setup
 
-Entered by organisers.
+Entered by organisers, each for their own races, or by the administrator.
 
 ```ts
 // One race, held once: "Tour of Example 2026"
@@ -172,7 +172,7 @@ type StartListEntry = {
 
 **Deletion**
 
-Organisers can delete anything, also after publishing, because laws such as data protection rules can require it (PRV-6). The effect depends on what is deleted:
+Anything can be deleted, also after publishing, because laws such as data protection rules can require it (PRV-6). Organisers delete their own races, and teams, riders and series that are in no race of another organiser. The administrator can delete everything. The effect depends on what is deleted:
 
 | Deleted                                             | Effect                                                                                                                                   |
 | --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -189,7 +189,7 @@ Organisers can delete anything, also after publishing, because laws such as data
 
 ## Results
 
-Entered by commissaires.
+Entered by the commissaires chosen for the race, or by the administrator.
 
 ```ts
 // Everything recorded for one stage, confirmed as a whole
@@ -274,6 +274,8 @@ Three separate statuses are easy to confuse:
 | Progress    | Race and stage | Upcoming, in progress, finished, cancelled    | Organiser   |
 | Result      | Result set     | Provisional, official, official and corrected | Commissaire |
 
+The administrator can set all three.
+
 Starting the first stage also marks the race as in progress.
 
 - Stages start in order: every earlier stage must be finished or cancelled.
@@ -282,7 +284,7 @@ Starting the first stage also marks the race as in progress.
 - A draft has no progress. Its stages cannot be started or cancelled, only removed.
 - Progress never goes back.
 
-The race simulation is the one exception to who sets progress: the demo commissaire starts it, and it marks the stage as in progress and then finished. The change log records these changes under that commissaire, as made by the simulation. It never confirms results.
+The race simulation is the one exception to who sets progress: the demo commissaire or administrator starts it, and it marks the stage as in progress and then finished. The change log records these changes under whoever started it, as made by the simulation. It never confirms results.
 
 ## Classifications
 
@@ -335,6 +337,27 @@ Criteria are applied in order until the riders are separated.
 | Points            | Most stage wins                                      | Most intermediate sprint wins            | General classification     |
 | Mountains         | Most first places on climbs of the highest category  | The same for each lower category in turn | General classification     |
 
+## Users
+
+```ts
+type User = {
+  username: string; // unique, for signing in
+  name: string;
+  role: 'organiser' | 'commissaire' | 'admin'; // never changes
+  isActive: boolean; // accounts are deactivated, not deleted
+};
+
+type RaceAccess = {
+  race: Race;
+  owner?: User; // an organiser or the administrator
+  commissaires: User[]; // any number, also none
+};
+```
+
+- There is at most one administrator.
+- Only active users can become the owner or a commissaire of a race. Those deactivated later stay on it until they are replaced.
+- Teams, riders and series have no owner. An organiser can change one only while no race of another organiser uses it.
+
 ## Change log
 
 Never used in a calculation.
@@ -344,15 +367,10 @@ type ChangeLogEntry = {
   race?: Race; // missing if the change belongs to no race, such as a new series, or the race was deleted
   raceName?: string; // kept when the race is deleted
   at: DateTime;
-  by: User; // an organiser or commissaire
+  by: User;
   action: string; // "confirmed stage 4 results"
   oldValue?: unknown;
   newValue?: unknown;
-};
-
-type User = {
-  name: string;
-  role: 'organiser' | 'commissaire';
 };
 ```
 

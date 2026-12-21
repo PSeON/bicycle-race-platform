@@ -14,6 +14,7 @@ import { FormSection } from '~/components/FormSection';
 import { stageTypeNames } from '~/labels';
 import { useRaceCommands } from '~/raceCommands';
 import { raceRoute } from '~/resultRoutes';
+import { canManageRaces } from '~/permissions';
 import { useUser } from '~/session';
 import type { Command } from '~/setupRoutes';
 
@@ -66,7 +67,7 @@ export function StagesPage() {
   if (race === undefined) {
     return null;
   }
-  const isOrganiser = user.role === 'organiser';
+  const isOrganiser = canManageRaces(user.role);
   const canAdd =
     isOrganiser &&
     race.progress === 'upcoming' &&

@@ -8,11 +8,12 @@ import re
 from collections.abc import Mapping
 from datetime import datetime
 
-from sqlalchemy import Text, or_, select, update
+from sqlalchemy import Text, and_, or_, select, update
 from sqlalchemy.orm import Session, joinedload
 
-from app.data.models import ChangeLogEntry, Race
+from app.data.models import ChangeLogEntry, Race, Role
 from app.services.accounts import SignedInUser
+from app.services.races import is_visible_to
 
 PAGE_SIZE = 50
 
@@ -45,14 +46,15 @@ def add_log_entry(
 def get_log_entries(
     session: Session,
     *,
+    user: SignedInUser,
     race_id: int | None = None,
-    with_drafts: bool = True,
     before: int | None = None,
 ) -> list[ChangeLogEntry]:
     """Return one page of entries, newest first, optionally older than a given entry.
 
-    Without a race, return the entries of every race, of deleted races and of no race. Without
-    drafts, return only those of published races.
+    Without a race, return the entries of every race the user works with. Entries without a race
+    can name races of other organisers, such as a deleted draft. The administrator sees them all,
+    and organisers only those of their own changes.
     """
     query = (
         select(ChangeLogEntry)
@@ -62,10 +64,14 @@ def get_log_entries(
     )
     if race_id is not None:
         query = query.where(ChangeLogEntry.race_id == race_id)
-    if not with_drafts:
-        # Entries without a race may name drafts, such as a deleted one.
-        published = select(Race.id).where(Race.is_published)
-        query = query.where(ChangeLogEntry.race_id.in_(published))
+    if user.role is not Role.ADMIN:
+        visible = ChangeLogEntry.race_id.in_(select(Race.id).where(is_visible_to(user)))
+        if user.role is Role.ORGANISER:
+            own = and_(
+                ChangeLogEntry.race_id.is_(None), ChangeLogEntry.user_id == user.id
+            )
+            visible = or_(visible, own)
+        query = query.where(visible)
     if before is not None:
         query = query.where(ChangeLogEntry.id < before)
     return list(session.scalars(query))

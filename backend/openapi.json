@@ -97,6 +97,48 @@
         }
       }
     },
+    "/api/admin/session/password": {
+      "put": {
+        "tags": [
+          "session"
+        ],
+        "summary": "Put Password",
+        "description": "Change one's own password, and sign out everywhere else.",
+        "operationId": "put_password_api_admin_session_password_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/admin/races": {
       "get": {
         "tags": [
@@ -1795,7 +1837,7 @@
           "changes"
         ],
         "summary": "Get All Changes",
-        "description": "Return the log of everything. Commissaires see only that of published races (SEC-2).",
+        "description": "Return the log of every race the user works with, and of what else they changed.",
         "operationId": "get_all_changes_api_admin_changes_get",
         "parameters": [
           {
@@ -1822,6 +1864,291 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ChangesOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/users": {
+      "get": {
+        "tags": [
+          "users"
+        ],
+        "summary": "List Users",
+        "description": "Return every account to the administrator, and the active commissaires to organisers.",
+        "operationId": "list_users_api_admin_users_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AccountOutput"
+                  },
+                  "type": "array",
+                  "title": "Response List Users Api Admin Users Get"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Post User",
+        "description": "Add a commissaire, or as the administrator also an organiser.",
+        "operationId": "post_user_api_admin_users_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "description": "Client Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/users/{user_id}": {
+      "patch": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Patch User",
+        "operationId": "patch_user_api_admin_users__user_id__patch",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AccountChanges"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/users/{user_id}/password": {
+      "put": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Put User Password",
+        "description": "Give someone a new first password, and sign them out.",
+        "operationId": "put_user_password_api_admin_users__user_id__password_put",
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "User Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordResetInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/commissaires": {
+      "put": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Put Commissaires",
+        "operationId": "put_commissaires_api_admin_races__slug__commissaires_put",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CommissairesInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
+    "/api/admin/races/{slug}/owner": {
+      "put": {
+        "tags": [
+          "users"
+        ],
+        "summary": "Put Owner",
+        "operationId": "put_owner_api_admin_races__slug__owner_put",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnerInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaceOutput"
                 }
               }
             }
@@ -2174,6 +2501,113 @@
   },
   "components": {
     "schemas": {
+      "AccountChanges": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100,
+                "minLength": 1,
+                "pattern": "^[^\\x00]*$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "isActive": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isactive"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "AccountChanges",
+        "description": "Only the details to change."
+      },
+      "AccountInput": {
+        "properties": {
+          "username": {
+            "type": "string",
+            "maxLength": 50,
+            "minLength": 3,
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "title": "Username"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "pattern": "^[^\\x00]*$",
+            "title": "Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 12,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "username",
+          "name",
+          "role",
+          "password"
+        ],
+        "title": "AccountInput"
+      },
+      "AccountOutput": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "username": {
+            "type": "string",
+            "title": "Username"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "isActive": {
+            "type": "boolean",
+            "title": "Isactive"
+          },
+          "mustChangePassword": {
+            "type": "boolean",
+            "title": "Mustchangepassword"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "username",
+          "name",
+          "role",
+          "isActive",
+          "mustChangePassword"
+        ],
+        "title": "AccountOutput"
+      },
       "ChangeOutput": {
         "properties": {
           "id": {
@@ -2289,6 +2723,26 @@
         ],
         "title": "ClimbCategory",
         "description": "Listed from the hardest to the easiest, which is also the order for breaking ties."
+      },
+      "CommissairesInput": {
+        "properties": {
+          "userIds": {
+            "items": {
+              "type": "integer",
+              "maximum": 2147483647.0,
+              "minimum": 1.0
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Userids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "userIds"
+        ],
+        "title": "CommissairesInput"
       },
       "DeletionOutput": {
         "properties": {
@@ -2753,6 +3207,22 @@
         ],
         "title": "OutcomesInput"
       },
+      "OwnerInput": {
+        "properties": {
+          "userId": {
+            "type": "integer",
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Userid"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "userId"
+        ],
+        "title": "OwnerInput"
+      },
       "PassagesInput": {
         "properties": {
           "version": {
@@ -2801,6 +3271,43 @@
           "startNumbers"
         ],
         "title": "PassagesOutput"
+      },
+      "PasswordInput": {
+        "properties": {
+          "currentPassword": {
+            "type": "string",
+            "title": "Currentpassword"
+          },
+          "newPassword": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 12,
+            "title": "Newpassword"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "currentPassword",
+          "newPassword"
+        ],
+        "title": "PasswordInput"
+      },
+      "PasswordResetInput": {
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 12,
+            "title": "Password"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "password"
+        ],
+        "title": "PasswordResetInput"
       },
       "PenaltiesInput": {
         "properties": {
@@ -3383,6 +3890,16 @@
           "progress": {
             "$ref": "#/components/schemas/Progress"
           },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "youthBornOnOrAfter": {
             "anyOf": [
               {
@@ -3408,6 +3925,13 @@
                 "type": "null"
               }
             ]
+          },
+          "commissaires": {
+            "items": {
+              "$ref": "#/components/schemas/UserReference"
+            },
+            "type": "array",
+            "title": "Commissaires"
           },
           "publishingProblems": {
             "items": {
@@ -3441,9 +3965,11 @@
           "endDate",
           "isPublished",
           "progress",
+          "owner",
           "youthBornOnOrAfter",
           "version",
           "series",
+          "commissaires",
           "publishingProblems",
           "stages",
           "teams"
@@ -3479,6 +4005,16 @@
           },
           "progress": {
             "$ref": "#/components/schemas/Progress"
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserReference"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -3490,7 +4026,8 @@
           "startDate",
           "endDate",
           "isPublished",
-          "progress"
+          "progress",
+          "owner"
         ],
         "title": "RaceSummary"
       },
@@ -3846,6 +4383,10 @@
           "isInPublishedRace": {
             "type": "boolean",
             "title": "Isinpublishedrace"
+          },
+          "canChange": {
+            "type": "boolean",
+            "title": "Canchange"
           }
         },
         "additionalProperties": false,
@@ -3857,7 +4398,8 @@
           "id",
           "slug",
           "teamName",
-          "isInPublishedRace"
+          "isInPublishedRace",
+          "canChange"
         ],
         "title": "RiderListItem"
       },
@@ -4025,7 +4567,8 @@
         "type": "string",
         "enum": [
           "organiser",
-          "commissaire"
+          "commissaire",
+          "admin"
         ],
         "title": "Role"
       },
@@ -4185,6 +4728,10 @@
           "raceCount": {
             "type": "integer",
             "title": "Racecount"
+          },
+          "canChange": {
+            "type": "boolean",
+            "title": "Canchange"
           }
         },
         "additionalProperties": false,
@@ -4192,7 +4739,8 @@
         "required": [
           "name",
           "id",
-          "raceCount"
+          "raceCount",
+          "canChange"
         ],
         "title": "SeriesListItem"
       },
@@ -4920,6 +5468,10 @@
           "isInPublishedRace": {
             "type": "boolean",
             "title": "Isinpublishedrace"
+          },
+          "canChange": {
+            "type": "boolean",
+            "title": "Canchange"
           }
         },
         "additionalProperties": false,
@@ -4931,7 +5483,8 @@
           "id",
           "slug",
           "riderCount",
-          "isInPublishedRace"
+          "isInPublishedRace",
+          "canChange"
         ],
         "title": "TeamListItem"
       },
@@ -5121,6 +5674,10 @@
           "isDemo": {
             "type": "boolean",
             "title": "Isdemo"
+          },
+          "mustChangePassword": {
+            "type": "boolean",
+            "title": "Mustchangepassword"
           }
         },
         "additionalProperties": false,
@@ -5128,9 +5685,29 @@
         "required": [
           "name",
           "role",
-          "isDemo"
+          "isDemo",
+          "mustChangePassword"
         ],
         "title": "UserOutput"
+      },
+      "UserReference": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "UserReference"
       },
       "VersionAnswer": {
         "properties": {

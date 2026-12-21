@@ -26,7 +26,7 @@ from tests.races import RIDERS, SLUG, add_race
 type Json = dict[str, Any]
 
 RACE = f"/api/public/races/{SLUG}"
-USER = SignedInUser(id=1, name="Test", role=Role.COMMISSAIRE)
+USER = SignedInUser(id=2, name="Test", role=Role.COMMISSAIRE)
 NOW = datetime(2026, 7, 1, 15, tzinfo=UTC)
 
 

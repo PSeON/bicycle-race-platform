@@ -29,10 +29,10 @@ from app.services.standings import replace_standings
 def create_race(
     session: Session, *, details: RaceDetails, by: SignedInUser, now: datetime
 ) -> Race:
-    """Create a draft, which only organisers can see."""
+    """Create a draft, which belongs to whoever creates it."""
     lock_setup(session)
     _check_details(session, details, race=None)
-    race = Race(slug=create_slug(details.name), **asdict(details))
+    race = Race(slug=create_slug(details.name), owner_id=by.id, **asdict(details))
     session.add(race)
     session.flush()
     record_change(
@@ -56,7 +56,9 @@ def update_race(
     now: datetime,
 ) -> Race:
     """Change some details of a race. The address follows the name until it is published."""
-    race = get_race_for_setup(session, slug, other_series_id=changes.get("series_id"))
+    race = get_race_for_setup(
+        session, slug, by=by, other_series_id=changes.get("series_id")
+    )
     old = _get_details(race)
     new = replace(old, **changes)
     if new == old:
@@ -90,7 +92,7 @@ def publish_race(
     session: Session, *, slug: str, by: SignedInUser, now: datetime
 ) -> Race:
     """Make a race visible to everyone."""
-    race = get_race_for_setup(session, slug)
+    race = get_race_for_setup(session, slug, by=by)
     if race.is_published:
         return race
     problems = get_publishing_problems(race)

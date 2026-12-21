@@ -1,6 +1,7 @@
 import { useLoaderData } from 'react-router';
 import { series } from '~/entityKinds';
 import type { Listed } from '~/entityKinds';
+import { canManageRaces } from '~/permissions';
 import { EntityBrowser } from '~/sections/EntityBrowser';
 import { useUser } from '~/session';
 
@@ -8,5 +9,5 @@ import { useUser } from '~/session';
 export function SeriesLayout() {
   const { items } = useLoaderData<Listed<unknown>>();
   const user = useUser();
-  return <EntityBrowser kind={series} items={items} canChange={user.role === 'organiser'} />;
+  return <EntityBrowser kind={series} items={items} canChange={canManageRaces(user.role)} />;
 }

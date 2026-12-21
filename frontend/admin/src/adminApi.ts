@@ -28,6 +28,7 @@ const problemKinds: Readonly<Record<string, ApiProblem['kind']>> = {
   wrong_status: 'wrongStatus',
   not_found: 'notFound',
   forbidden: 'forbidden',
+  password_change_needed: 'forbidden',
   not_signed_in: 'notSignedIn',
   wrong_credentials: 'wrongCredentials',
   too_many_attempts: 'tooManyAttempts',

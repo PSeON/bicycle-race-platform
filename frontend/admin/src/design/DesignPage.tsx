@@ -80,7 +80,9 @@ export function DesignPage() {
   return (
     <div className="DesignPage">
       <title>Design · Administration</title>
-      <AppBar user={{ name: 'Olivia Marsh', role: 'organiser', isDemo: true }} />
+      <AppBar
+        user={{ name: 'Olivia Marsh', role: 'organiser', isDemo: true, mustChangePassword: false }}
+      />
       <main className="DesignPage-content">
         <h1>Design of the administration app</h1>
         <p>

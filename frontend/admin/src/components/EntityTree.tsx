@@ -5,7 +5,8 @@ import type { Role } from '~shared/apiTypes';
 import { classNames } from '~shared/classNames';
 import { Icon, type IconName } from '~/atoms/Icon';
 import { IconButton } from '~/atoms/IconButton';
-import { races, riders, series, teams } from '~/entityKinds';
+import { races, riders, series, teams, users } from '~/entityKinds';
+import { canManageRaces } from '~/permissions';
 
 type TreeItem = {
   readonly path: string;
@@ -24,6 +25,7 @@ const changeLog: TreeItem = {
 const groups: readonly TreeGroup[] = [
   { name: 'Racing', items: [races, series] },
   { name: 'People', items: [teams, riders] },
+  { name: 'Access', items: [users] },
   { name: 'History', items: [changeLog] },
 ];
 
@@ -39,7 +41,7 @@ export function EntityTree({ role }: EntityTreeProps) {
   const shownGroups = groups
     .map(group => ({
       ...group,
-      items: group.items.filter(item => role === 'organiser' || commissaireItems.has(item.path)),
+      items: group.items.filter(item => canManageRaces(role) || commissaireItems.has(item.path)),
     }))
     .filter(group => group.items.length > 0);
 

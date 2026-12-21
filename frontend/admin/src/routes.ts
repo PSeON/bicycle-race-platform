@@ -6,10 +6,12 @@ import {
   loadRiders,
   loadSeries,
   loadTeams,
+  loadUsers,
   races,
   riders,
   series,
   teams,
+  users,
   type EntityKind,
 } from '~/entityKinds';
 import { loadCode } from '~/newRelease';
@@ -31,16 +33,19 @@ import { keepWhileSearching } from '~/revalidation';
 import {
   changeRace,
   changeStage,
+  changeUser,
   createRace,
   createStage,
+  createUser,
   loadCompetitors,
+  loadRaceChoices,
   loadScoringDefaults,
   loadSeriesChoices,
   riderActions,
   seriesActions,
   teamActions,
 } from '~/setupRoutes';
-import { loadUser, signIn, signOut, userRoute } from '~/session';
+import { changePassword, loadPasswordUser, loadUser, signIn, signOut, userRoute } from '~/session';
 
 /** One race, with its tabs. Results are typed in by stage and section. */
 const raceRoute: RouteObject = {
@@ -58,7 +63,7 @@ const raceRoute: RouteObject = {
       children: [
         {
           index: true,
-          loader: loadSeriesChoices,
+          loader: loadRaceChoices,
           lazy: {
             Component: () =>
               loadCode(async () => (await import('~/pages/races/[race]/index')).RaceDetailsPage),
@@ -247,6 +252,15 @@ export const routes: RouteObject[] = [
               Component: () => loadCode(async () => (await import('~/pages/sign-in')).SignInPage),
             },
           },
+          {
+            path: '/password',
+            loader: loadPasswordUser,
+            action: changePassword,
+            lazy: {
+              Component: () =>
+                loadCode(async () => (await import('~/pages/password')).PasswordPage),
+            },
+          },
         ],
       },
       { path: '/sign-out', action: signOut },
@@ -349,6 +363,30 @@ export const routes: RouteObject[] = [
                   lazy: {
                     Component: () =>
                       loadCode(async () => (await import('~/pages/riders/[rider]')).RiderPage),
+                  },
+                },
+              ),
+              listRoute(
+                users,
+                loadUsers,
+                {
+                  Component: () =>
+                    loadCode(async () => (await import('~/layouts/users/index')).UsersLayout),
+                },
+                {
+                  path: 'new',
+                  action: createUser,
+                  lazy: {
+                    Component: () =>
+                      loadCode(async () => (await import('~/pages/users/[account]')).AccountPage),
+                  },
+                },
+                {
+                  path: `:${users.param}`,
+                  action: changeUser,
+                  lazy: {
+                    Component: () =>
+                      loadCode(async () => (await import('~/pages/users/[account]')).AccountPage),
                   },
                 },
               ),

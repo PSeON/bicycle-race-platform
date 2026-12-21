@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.data.models import Role
 from app.services.accounts import SignedInUser, get_signed_in_user
-from app.services.errors import Forbidden
+from app.services.errors import Forbidden, PasswordChangeNeeded
 
 SESSION_COOKIE = "session"
 _SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
@@ -22,17 +22,30 @@ def get_sessions(request: Request) -> sessionmaker[Session]:
 Sessions = Annotated[sessionmaker[Session], Depends(get_sessions)]
 
 
-def require_user(request: Request, sessions: Sessions) -> SignedInUser:
+def require_session(request: Request, sessions: Sessions) -> SignedInUser:
     with sessions() as session:
         return get_signed_in_user(
             session, request.cookies.get(SESSION_COOKIE), datetime.now(UTC)
         )
 
 
+# Only for the user's own account. Everything else needs one of the users below.
+SessionUser = Annotated[SignedInUser, Depends(require_session)]
+
+
+def require_user(user: SessionUser) -> SignedInUser:
+    """Let nobody work with a password that someone else knows (SEC-15)."""
+    if user.must_change_password:
+        message = "Choose a new password first."
+        raise PasswordChangeNeeded(message)
+    return user
+
+
 CurrentUser = Annotated[SignedInUser, Depends(require_user)]
 
 
 def require_organiser(user: CurrentUser) -> SignedInUser:
+    """The administrator can do everything that organisers and commissaires can."""
     return _require_role(user, Role.ORGANISER)
 
 
@@ -40,12 +53,20 @@ def require_commissaire(user: CurrentUser) -> SignedInUser:
     return _require_role(user, Role.COMMISSAIRE)
 
 
+def require_admin(user: CurrentUser) -> SignedInUser:
+    if user.role is not Role.ADMIN:
+        message = "Only the administrator can do this."
+        raise Forbidden(message)
+    return user
+
+
 CurrentOrganiser = Annotated[SignedInUser, Depends(require_organiser)]
 CurrentCommissaire = Annotated[SignedInUser, Depends(require_commissaire)]
+CurrentAdmin = Annotated[SignedInUser, Depends(require_admin)]
 
 
 def _require_role(user: SignedInUser, role: Role) -> SignedInUser:
-    if user.role is not role:
+    if user.role not in (role, Role.ADMIN):
         message = f"Only {role}s can do this."
         raise Forbidden(message)
     return user

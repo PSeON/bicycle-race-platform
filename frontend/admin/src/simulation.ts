@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useRevalidator } from 'react-router';
 import type { RaceOutput, ResultsOutput, StageOutput, UserOutput } from '~shared/apiTypes';
+import { canRecordResults } from '~/permissions';
 
 /** How often the results are loaded again while a simulation records them. */
 const reloadInterval = 2000;
@@ -17,7 +18,7 @@ export function canSimulate(
     .every(other => other.progress === 'finished' || other.progress === 'cancelled');
   return (
     user.isDemo &&
-    user.role === 'commissaire' &&
+    canRecordResults(user.role) &&
     race.isPublished &&
     results.version === 0 &&
     !results.isSimulationRunning &&

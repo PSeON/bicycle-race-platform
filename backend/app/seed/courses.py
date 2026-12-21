@@ -163,6 +163,19 @@ TOUR_STAGES = (
 )
 FINISHED_TOUR_STAGES = 5
 
+OTHER_CLASSIC_NAME = "Forest Hills Classic"
+OTHER_CLASSIC_STAGE = SeedStage(
+    day=0,
+    type=StageType.HILLY,
+    start=("Freiburg", "GER"),
+    finish=("Colmar", "FRA"),
+    tenths=1874,
+    points=(
+        SeedPoint(name="Breisach", tenths=463),
+        SeedPoint(name="Col du Firstplan", tenths=1427, category=ClimbCategory.SECOND),
+    ),
+)
+
 CLASSIC_NAME = "Harbour Classic"
 CLASSIC_DESCRIPTION = (
     "A one-day race along the North Sea coast, held every year on a Sunday."

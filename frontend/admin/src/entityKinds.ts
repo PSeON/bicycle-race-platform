@@ -1,10 +1,16 @@
 import type { LoaderFunctionArgs } from 'react-router';
-import type { RaceSummary, RiderListItem, SeriesListItem, TeamListItem } from '~shared/apiTypes';
+import type {
+  AccountOutput,
+  RaceSummary,
+  RiderListItem,
+  SeriesListItem,
+  TeamListItem,
+} from '~shared/apiTypes';
 import { formatShortDays } from '~shared/formatting/dates';
 import { loadFromApi } from '~/adminApi';
 import type { IconName } from '~/atoms/Icon';
-import { formatNames } from '~/labels';
-import { isSignedIn } from '~/session';
+import { formatNames, roleNames } from '~/labels';
+import { isSignedIn, signedInRole } from '~/session';
 import {
   prepareItems,
   type DeletionEffect,
@@ -63,6 +69,15 @@ export const riders: EntityKind = {
   sortOrders: ['name', 'nameDescending', 'newest'],
 };
 
+export const users: EntityKind = {
+  path: 'users',
+  param: 'account',
+  title: 'Users',
+  one: 'user',
+  icon: 'users',
+  sortOrders: ['name', 'nameDescending', 'newest'],
+};
+
 /** A list as the workspace shows it, with the record behind each row for its form. */
 export type Listed<Item> = {
   readonly items: readonly ListItem[];
@@ -91,7 +106,9 @@ export async function loadRaces({ request }: LoaderFunctionArgs): Promise<Listed
     return nothingListed;
   }
   const list = await loadFromApi<RaceSummary[]>('/races', request.signal);
-  return toListed(list, toRaceItem);
+  // Organisers see only their own races. The row has no room for the format as well.
+  const showsOwner = (await signedInRole()) === 'admin';
+  return toListed(list, race => toRaceItem(race, showsOwner));
 }
 
 export async function loadSeries({ request }: LoaderFunctionArgs): Promise<Listed<SeriesListItem>> {
@@ -120,11 +137,22 @@ export async function loadRiders({ request }: LoaderFunctionArgs): Promise<Liste
   return toListed(list, rider => toRiderItem(rider, today));
 }
 
-export function toRaceItem(race: RaceSummary): UnrankedItem {
+export async function loadUsers({ request }: LoaderFunctionArgs): Promise<Listed<AccountOutput>> {
+  if (!(await isSignedIn())) {
+    return nothingListed;
+  }
+  const list = await loadFromApi<AccountOutput[]>('/users', request.signal);
+  return toListed(list, toUserItem);
+}
+
+export function toRaceItem(race: RaceSummary, showsOwner = false): UnrankedItem {
   return {
     key: race.slug,
     title: race.name,
-    meta: `${formatNames[race.format]} · ${formatShortDays(race.startDate, race.endDate)}`,
+    meta: [
+      showsOwner ? (race.owner?.name ?? 'No owner') : formatNames[race.format],
+      formatShortDays(race.startDate, race.endDate),
+    ].join(' · '),
     newness: Date.parse(race.startDate),
     badge: race.isPublished ? { kind: 'progress', progress: race.progress } : { kind: 'draft' },
     deletion: race.isPublished
@@ -144,15 +172,17 @@ export function toSeriesItem(item: SeriesListItem): UnrankedItem {
     meta: countOf(item.raceCount, 'race', 'races'),
     newness: item.id,
     badge: null,
-    deletion: {
-      effect:
-        item.raceCount === 0
-          ? 'Removed.'
-          : item.raceCount === 1
-            ? 'Removed. Its race is kept, without a series.'
-            : `Removed. Its ${String(item.raceCount)} races are kept, without a series.`,
-      isPublic: item.raceCount > 0,
-    },
+    deletion: item.canChange
+      ? {
+          effect:
+            item.raceCount === 0
+              ? 'Removed.'
+              : item.raceCount === 1
+                ? 'Removed. Its race is kept, without a series.'
+                : `Removed. Its ${String(item.raceCount)} races are kept, without a series.`,
+          isPublic: item.raceCount > 0,
+        }
+      : null,
   };
 }
 
@@ -165,7 +195,7 @@ export function toTeamItem(team: TeamListItem): UnrankedItem {
       .join(' · '),
     newness: team.id,
     badge: null,
-    deletion: competitorDeletion(team.isInPublishedRace, 'Removed team'),
+    deletion: team.canChange ? competitorDeletion(team.isInPublishedRace, 'Removed team') : null,
   };
 }
 
@@ -178,7 +208,22 @@ export function toRiderItem(rider: RiderListItem, today: string): UnrankedItem {
       .join(' · '),
     newness: rider.id,
     badge: null,
-    deletion: competitorDeletion(rider.isInPublishedRace, 'Removed rider'),
+    deletion: rider.canChange ? competitorDeletion(rider.isInPublishedRace, 'Removed rider') : null,
+  };
+}
+
+export function toUserItem(user: AccountOutput): UnrankedItem {
+  return {
+    key: String(user.id),
+    title: user.name,
+    meta: [
+      roleNames[user.role],
+      user.username,
+      ...(user.isActive && user.mustChangePassword ? ['has not signed in yet'] : []),
+    ].join(' · '),
+    newness: user.id,
+    badge: user.isActive ? null : { kind: 'deactivated' },
+    deletion: null,
   };
 }
 

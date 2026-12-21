@@ -80,10 +80,12 @@ A page is a stack of sections. On a large screen, a section can place panels sid
 The administration app is a close relative of the fan app. It uses the same colour scales, font, 4 px grid, status labels and start numbers, so a result looks the same on both sides. It differs where the work differs. Organisers and commissaires use a laptop, often under time pressure, and mostly the keyboard.
 
 - **A workspace, not a page.** A slim dark app bar sits over three panes:
-  - a tree of entity types: Races and Series, Teams and Riders, and the Change log;
+  - a tree of entity types: Races and Series, Teams and Riders, Users, and the Change log;
   - the list of items of the chosen type;
   - the form of the open item.
 - **Commissaires see only Races and the Change log**, because they cannot change the rest.
+- **What a user may not change is shown, not hidden.** A team, rider or series that another organiser also uses has a disabled checkbox. Its form is read-only and says why.
+- **Accounts have no checkboxes.** They are deactivated in their form instead, and then have the outlined label "Deactivated".
 - **The list** has a filter, a sort order and a New button. It has checkboxes to delete one or more items. Every row is exactly 56 px high, so the list can show only the rows on screen and stay fast with tens of thousands of riders.
 - **Opening and ticking never look alike.** The open item has a pale cobalt wash. A ticked item only has a ticked box.
 - **Denser than the fan app.** Body text is 14/20 px, controls are 32 px and table rows 40 px. Rows of entry tables are 44 px, as the team goes under the rider's name. Numbers typed during finish entry are 16/24 px and bold, so a wrong digit stands out.

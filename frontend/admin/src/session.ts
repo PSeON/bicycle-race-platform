@@ -5,7 +5,7 @@ import {
   type LoaderFunctionArgs,
 } from 'react-router';
 import type { UserOutput } from '~shared/apiTypes';
-import { callApi } from '~/adminApi';
+import { callApi, type ApiProblem } from '~/adminApi';
 import { reportSignedIn } from '~/signIn';
 
 /** The id of the route whose loader finds the signed-in user. */
@@ -44,8 +44,9 @@ export async function loadUser({ request }: LoaderFunctionArgs): Promise<UserOut
     signal: request.signal,
     whenSignedOut: 'report',
   });
+  // Without a password of their own, the user gets no further than the page for choosing one.
   sessionCheck = answer.then(
-    result => result.ok,
+    result => result.ok && !result.data.mustChangePassword,
     () => false,
   );
   sessionRole = answer.then(
@@ -53,12 +54,48 @@ export async function loadUser({ request }: LoaderFunctionArgs): Promise<UserOut
     () => null,
   );
   const result = await answer;
-  if (result.ok) {
+  if (result.ok && !result.data.mustChangePassword) {
     return result.data;
   }
   const { pathname, search } = new URL(request.url);
   const next = pathname.replace(/^\/admin/, '') + search;
-  return redirect(`/sign-in?${new URLSearchParams({ next }).toString()}`);
+  const page = result.ok ? '/password' : '/sign-in';
+  return redirect(`${page}?${new URLSearchParams({ next }).toString()}`);
+}
+
+/** Finds the user whose password is about to change, also one who can do nothing else yet. */
+export async function loadPasswordUser({
+  request,
+}: LoaderFunctionArgs): Promise<UserOutput | Response> {
+  const result = await callApi<UserOutput>('GET', '/session', {
+    signal: request.signal,
+    whenSignedOut: 'report',
+  });
+  return result.ok ? result.data : redirect('/sign-in');
+}
+
+/** Changes the user's own password, then opens the page in "next". */
+export async function changePassword({
+  request,
+}: ActionFunctionArgs): Promise<ApiProblem | Response> {
+  const form = await request.formData();
+  const newPassword = readText(form, 'newPassword');
+  if (newPassword !== readText(form, 'repeatedPassword')) {
+    return {
+      kind: 'invalid',
+      message: '',
+      fields: { repeatedPassword: 'This differs from the new password.' },
+    };
+  }
+  const result = await callApi<UserOutput>('PUT', '/session/password', {
+    body: { currentPassword: readText(form, 'currentPassword'), newPassword },
+    signal: request.signal,
+    whenSignedOut: 'report',
+  });
+  if (result.ok) {
+    return redirect(findSafeNext(readText(form, 'next')));
+  }
+  return result.problem.kind === 'notSignedIn' ? redirect('/sign-in') : result.problem;
 }
 
 export type SignInAnswer =

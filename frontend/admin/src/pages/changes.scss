@@ -1,0 +1,15 @@
+.ChangesPage-header {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.ChangesPage-title {
+  font-size: var(--text-title);
+  font-weight: var(--weight-heavy);
+  letter-spacing: var(--tracking-title);
+  line-height: var(--leading-title);
+}
+
+.ChangesPage-description {
+  color: var(--color-muted);
+}

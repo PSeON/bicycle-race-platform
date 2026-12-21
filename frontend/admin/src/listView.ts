@@ -19,6 +19,15 @@ export type ListItem = {
   /** The place in alphabetical order. Comparing numbers keeps sorting fast in long lists. */
   readonly nameRank: number;
   readonly badge: ListBadge | null;
+  /** What deleting the item does, for the confirmation (UI-12). */
+  readonly deletion: DeletionEffect;
+};
+
+export type DeletionEffect = {
+  /** One sentence, such as "Removed, and taken off draft start lists." */
+  readonly effect: string;
+  /** Fans can see it now, so deleting it asks to type a confirmation. */
+  readonly isPublic: boolean;
 };
 
 export type UnrankedItem = Omit<ListItem, "nameRank" | "searchText">;

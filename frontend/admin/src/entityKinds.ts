@@ -12,6 +12,7 @@ import { formatNames } from "~/labels";
 import { isSignedIn } from "~/session";
 import {
   prepareItems,
+  type DeletionEffect,
   type ListItem,
   type SortOrder,
   type UnrankedItem,
@@ -146,6 +147,13 @@ export function toRaceItem(race: RaceSummary): UnrankedItem {
     badge: race.isPublished
       ? { kind: "progress", progress: race.progress }
       : { kind: "draft" },
+    deletion: race.isPublished
+      ? {
+          effect:
+            "Removed with its stages, start list, results and standings. Its pages leave the fan site.",
+          isPublic: true,
+        }
+      : { effect: "Removed with its stages and start list.", isPublic: false },
   };
 }
 
@@ -156,6 +164,15 @@ export function toSeriesItem(item: SeriesListItem): UnrankedItem {
     meta: countOf(item.raceCount, "race", "races"),
     newness: item.id,
     badge: null,
+    deletion: {
+      effect:
+        item.raceCount === 0
+          ? "Removed."
+          : item.raceCount === 1
+            ? "Removed. Its race is kept, without a series."
+            : `Removed. Its ${String(item.raceCount)} races are kept, without a series.`,
+      isPublic: item.raceCount > 0,
+    },
   };
 }
 
@@ -168,6 +185,7 @@ export function toTeamItem(team: TeamListItem): UnrankedItem {
       .join(" · "),
     newness: team.id,
     badge: null,
+    deletion: competitorDeletion(team.isInPublishedRace, "Removed team"),
   };
 }
 
@@ -184,6 +202,7 @@ export function toRiderItem(rider: RiderListItem, today: string): UnrankedItem {
       .join(" · "),
     newness: rider.id,
     badge: null,
+    deletion: competitorDeletion(rider.isInPublishedRace, "Removed rider"),
   };
 }
 
@@ -191,6 +210,18 @@ export function toRiderItem(rider: RiderListItem, today: string): UnrankedItem {
 export function ageOn(dateOfBirth: string, today: string): number {
   const years = Number(today.slice(0, 4)) - Number(dateOfBirth.slice(0, 4));
   return today.slice(5) < dateOfBirth.slice(5) ? years - 1 : years;
+}
+
+function competitorDeletion(
+  isInPublishedRace: boolean,
+  anonymousName: string,
+): DeletionEffect {
+  return isInPublishedRace
+    ? {
+        effect: `Becomes “${anonymousName}”, with no other details. Results and standings stay the same.`,
+        isPublic: true,
+      }
+    : { effect: "Removed, and taken off draft start lists.", isPublic: false };
 }
 
 function countOf(count: number, one: string, many: string): string {

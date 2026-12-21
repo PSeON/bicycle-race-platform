@@ -30,6 +30,10 @@ type EntityListProps = {
   readonly ticks?: {
     readonly keys: ReadonlySet<string>;
     readonly onChange: (keys: ReadonlySet<string>) => void;
+    /** Asks before deleting the ticked items. */
+    readonly onDelete: () => void;
+    /** What the last deletion did, until something is ticked again. */
+    readonly status: string | null;
   };
 };
 
@@ -150,8 +154,18 @@ export function EntityList({
                 ticks.onChange(next);
               }}
             />
-            {selectionText(ticks.keys.size, total, shown.length, query)}
+            <span aria-live="polite">
+              {ticks.keys.size === 0 && ticks.status !== null
+                ? ticks.status
+                : selectionText(ticks.keys.size, total, shown.length, query)}
+            </span>
           </label>
+          {ticks.keys.size > 0 && (
+            <Button look="danger" isSmall onClick={ticks.onDelete}>
+              <Icon name="trash" />
+              Delete…
+            </Button>
+          )}
         </div>
       )}
       {shown.length > 0 ? (

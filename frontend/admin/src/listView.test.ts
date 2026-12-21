@@ -17,7 +17,14 @@ function item(
   meta: string,
   newness = 0,
 ): UnrankedItem {
-  return { key, title, meta, newness, badge: null };
+  return {
+    key,
+    title,
+    meta,
+    newness,
+    badge: null,
+    deletion: { effect: "Removed.", isPublic: false },
+  };
 }
 
 const riders = prepareItems([

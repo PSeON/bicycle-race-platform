@@ -1,4 +1,6 @@
 import { redirect, type LoaderFunction, type RouteObject } from "react-router";
+import { loadChanges, loadRaceChanges } from "~/changeRoutes";
+import { deleteItems } from "~/deletion";
 import {
   loadRaces,
   loadRiders,
@@ -39,14 +41,6 @@ import {
   teamActions,
 } from "~/setupRoutes";
 import { loadUser, signIn, signOut, userRoute } from "~/session";
-
-const tabPlaceholder = {
-  Component: () =>
-    loadCode(
-      async () =>
-        (await import("~/pages/RaceTabPlaceholderPage")).RaceTabPlaceholderPage,
-    ),
-};
 
 /** One race, with its tabs. Results are typed in by stage and section. */
 const raceRoute: RouteObject = {
@@ -129,7 +123,18 @@ const raceRoute: RouteObject = {
               ),
           },
         },
-        { path: "changes", lazy: tabPlaceholder },
+        {
+          path: "changes",
+          loader: loadRaceChanges,
+          lazy: {
+            Component: () =>
+              loadCode(
+                async () =>
+                  (await import("~/pages/races/[race]/changes"))
+                    .RaceChangesPage,
+              ),
+          },
+        },
         {
           path: "results",
           children: [
@@ -237,6 +242,7 @@ function listRoute(
     id: kind.path,
     path: `/${kind.path}`,
     loader,
+    action: deleteItems(kind),
     shouldRevalidate: keepWhileSearching,
     lazy: layout,
     children: [
@@ -414,6 +420,7 @@ export const routes: RouteObject[] = [
               ),
               {
                 path: "/changes",
+                loader: loadChanges,
                 lazy: {
                   Component: () =>
                     loadCode(

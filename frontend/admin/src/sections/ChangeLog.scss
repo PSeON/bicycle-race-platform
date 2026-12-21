@@ -1,0 +1,15 @@
+.ChangeLog {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.ChangeLog-list {
+  background-color: var(--color-surface);
+  border: var(--border-thin) solid var(--color-line);
+  border-radius: var(--radius-large);
+}
+
+.ChangeLog-more {
+  display: flex;
+  justify-content: center;
+}

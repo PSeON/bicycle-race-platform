@@ -1,7 +1,9 @@
 import "./EntityBrowser.scss";
 import { useState } from "react";
 import {
+  useFetcher,
   useLocation,
+  useNavigate,
   useOutlet,
   useParams,
   useSearchParams,
@@ -9,7 +11,9 @@ import {
 import { classNames } from "~shared/classNames";
 import { Button } from "~/atoms/Button";
 import { Icon } from "~/atoms/Icon";
+import { DeleteDialog } from "~/components/DeleteDialog";
 import { EmptyState } from "~/components/EmptyState";
+import { deletedText, isPlainSuccess, type DeletionReport } from "~/deletion";
 import { EntityList } from "~/components/EntityList";
 import type { EntityKind } from "~/entityKinds";
 import {
@@ -61,6 +65,55 @@ export function EntityBrowser({ kind, items, canChange }: EntityBrowserProps) {
     items.filter((item) => ticked.has(item.key)).map((item) => item.key),
   );
 
+  // Deleting: the dialog keeps the items it asked about, as the list loses them once deleted.
+  const navigate = useNavigate();
+  const deletion = useFetcher<DeletionReport>();
+  const [asked, setAsked] = useState<readonly ListItem[] | null>(null);
+  const [report, setReport] = useState<DeletionReport | null>(null);
+  const [status, setStatus] = useState<string | null>(null);
+  const [seenReport, setSeenReport] = useState(deletion.data);
+  if (deletion.data !== seenReport && deletion.state === "idle") {
+    setSeenReport(deletion.data);
+    if (deletion.data !== undefined && asked !== null) {
+      const done = deletion.data;
+      const [first] = done.deleted;
+      setTicked(new Set());
+      setStatus(
+        done.deleted.length === 0
+          ? null
+          : deletedText(
+              done.deleted.length,
+              kind,
+              asked.find((item) => item.key === first)?.title,
+            ),
+      );
+      if (isPlainSuccess(done)) {
+        setAsked(null);
+      } else {
+        setReport(done);
+      }
+    }
+  }
+
+  function confirmDeletion(withCompetitors: boolean) {
+    if (asked === null) {
+      return;
+    }
+    const keys = asked.map((item) => item.key);
+    // The open item is closed first, so its page does not try to load it again.
+    if (openKey !== undefined && keys.includes(openKey)) {
+      void navigate(`/${kind.path}${search}`);
+    }
+    void deletion.submit(
+      { keys, withCompetitors },
+      {
+        method: "DELETE",
+        action: `/${kind.path}`,
+        encType: "application/json",
+      },
+    );
+  }
+
   function changeSearch(name: "q" | "sort", value: string, fallback: string) {
     setParams(
       (current) => {
@@ -97,9 +150,36 @@ export function EntityBrowser({ kind, items, canChange }: EntityBrowserProps) {
           linkTo={(key) => `/${kind.path}/${encodeURIComponent(key)}${search}`}
           {...(newTo !== undefined && { newTo })}
           {...(canChange && {
-            ticks: { keys: tickedKeys, onChange: setTicked },
+            ticks: {
+              keys: tickedKeys,
+              onChange: (keys) => {
+                setTicked(keys);
+                setStatus(null);
+              },
+              onDelete: () => {
+                setReport(null);
+                setAsked(items.filter((item) => tickedKeys.has(item.key)));
+              },
+              status,
+            },
           })}
         />
+        {asked !== null && (
+          <DeleteDialog
+            kind={kind}
+            items={asked}
+            canTakeCompetitors={kind.path === "races"}
+            isBusy={deletion.state !== "idle"}
+            report={report}
+            onConfirm={confirmDeletion}
+            onClose={() => {
+              if (deletion.state === "idle") {
+                setAsked(null);
+                setReport(null);
+              }
+            }}
+          />
+        )}
       </div>
       <div className="EntityBrowser-main">
         {outlet ?? (

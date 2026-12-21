@@ -1,0 +1,88 @@
+.ChangeLogEntry {
+  display: grid;
+  gap: var(--space-4);
+  grid-template-columns: 112px minmax(0, 1fr);
+  padding: var(--space-3) var(--space-4);
+
+  & + & {
+    border-block-start: var(--border-thin) solid var(--color-line);
+  }
+}
+
+.ChangeLogEntry-time {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-body);
+}
+
+.ChangeLogEntry-main {
+  display: grid;
+  gap: var(--space-1);
+  min-inline-size: 0;
+}
+
+.ChangeLogEntry-who {
+  font-weight: var(--weight-strong);
+}
+
+.ChangeLogEntry-tag {
+  border: var(--border-thin) solid var(--color-line);
+  border-radius: var(--radius-full);
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  margin-inline-start: var(--space-2);
+  padding: 0 var(--space-2);
+  white-space: nowrap;
+}
+
+.ChangeLogEntry-race {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+
+.ChangeLogEntry-raceLink {
+  color: var(--color-link);
+}
+
+.ChangeLogEntry-summary {
+  color: var(--color-link);
+  cursor: pointer;
+  font-size: var(--text-small);
+  inline-size: fit-content;
+  line-height: var(--leading-small);
+}
+
+.ChangeLogEntry-values {
+  font-size: var(--text-small);
+  inline-size: 100%;
+  line-height: var(--leading-small);
+  margin-block-start: var(--space-2);
+  table-layout: fixed;
+
+  th,
+  td {
+    border-block-start: var(--border-thin) solid var(--color-line);
+    overflow-wrap: anywhere;
+    padding: var(--space-1) var(--space-2) var(--space-1) 0;
+    text-align: start;
+    vertical-align: top;
+  }
+
+  thead th {
+    border-block-start: 0;
+    color: var(--color-muted);
+    font-weight: var(--weight-strong);
+  }
+
+  tbody th {
+    font-weight: var(--weight-strong);
+    inline-size: 30%;
+  }
+}
+
+.ChangeLogEntry-old {
+  color: var(--color-muted);
+}

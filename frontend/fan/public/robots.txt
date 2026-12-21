@@ -1,0 +1,5 @@
+# Search engines may read everything. Two addresses look as if they should be blocked, but must not be:
+# - /api, because fan pages load their content from it.
+# - /admin, because its "noindex" header works only if search engines can request the page.
+User-agent: *
+Disallow:

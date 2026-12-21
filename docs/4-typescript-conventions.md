@@ -182,7 +182,7 @@ Test files and the entry file `main.tsx`, which defines no component, are not ch
 - Split a component when it has two separate reasons to change, not because it reached a certain length.
 - Pass content as `children` instead of adding many yes/no properties.
 - Use stable keys, such as the start number. Never use the array index for rows that can move.
-- Set page titles with React's own `<title>` element.
+- Set page titles with React's own `<title>` element. In the fan app, use `PageTitle` and `PageDescription`, with the texts of descriptions in `pageDescriptions.ts`.
 - Wrap both applications in `StrictMode`.
 
 ## State and effects

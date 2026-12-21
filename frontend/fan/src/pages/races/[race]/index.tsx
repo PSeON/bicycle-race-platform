@@ -1,9 +1,11 @@
 import { useLoaderData } from 'react-router';
 import type { RaceAnswer } from '~shared/apiTypes';
+import { PageDescription } from '~/atoms/PageDescription';
 import { PageTitle } from '~/atoms/PageTitle';
 import { RaceFacts } from '~/components/RaceFacts';
 import { RaceLead } from '~/components/RaceLead';
 import { StageFacts } from '~/components/StageFacts';
+import { describeRace } from '~/pageDescriptions';
 import { ClassicOverview } from '~/sections/ClassicOverview';
 import { LiveStage } from '~/sections/LiveStage';
 import { PageBand } from '~/sections/PageBand';
@@ -21,6 +23,7 @@ export function RacePage() {
   return (
     <>
       <PageTitle>{race.name}</PageTitle>
+      <PageDescription>{describeRace(answer)}</PageDescription>
       <PageBand title={race.name}>
         <RaceFacts answer={answer} />
         {general && <RaceLead race={race.slug} general={general} />}

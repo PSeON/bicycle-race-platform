@@ -124,7 +124,7 @@ Many fans arrive from a search engine or a shared link, usually to a specific st
 | SEO-6 | The first response also includes a description and a link preview for shared links                                                                           | Should   |
 | SEO-7 | A sitemap, canonical addresses and [SportsEvent](https://schema.org/SportsEvent) structured data                                                             | Later    |
 
-SEO-3, SEO-4 and SEO-6 are met together by one later step, described in [Architecture](./3-architecture.md#later-step-pre-rendered-fan-pages). Until then, search engines must run JavaScript to read a page, link previews are the same for every page, and a missing page shows a "not found" message without the 404 status.
+SEO-3, SEO-4 and SEO-6 are met together by one later step, described in [Architecture](./3-architecture.md#later-step-pre-rendered-fan-pages). Until then, search engines must run JavaScript to read a page and its description, link previews are the same for every page, and a missing page shows a "not found" message without the 404 status.
 
 ## Reliability and operations
 
@@ -144,11 +144,11 @@ SEO-3, SEO-4 and SEO-6 are met together by one later step, described in [Archite
 
 ## How to check them
 
-| Area                        | Check                                                                                                                              |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
-| Data integrity              | Automated tests for classifications, invalid input, conflicting edits and change log entries                                       |
-| Security and privacy        | Automated tests that try each change without an account and with the wrong role, and read drafts as a public user                  |
-| Interface and accessibility | Main flows completed at 360 px and using only the keyboard, plus an automated accessibility check                                  |
-| Performance                 | Timed recalculation of a full-size race, and a Lighthouse report for the main public pages                                         |
-| SEO                         | Open each page type by its address and check its title. Once pages are pre-rendered, inspect the first response without JavaScript |
-| Reliability                 | `docker compose up` on a clean machine, then a restart                                                                             |
+| Area                        | Check                                                                                                                                              |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Data integrity              | Automated tests for classifications, invalid input, conflicting edits and change log entries                                                       |
+| Security and privacy        | Automated tests that try each change without an account and with the wrong role, and read drafts as a public user                                  |
+| Interface and accessibility | Main flows completed at 360 px and using only the keyboard, plus an automated accessibility check                                                  |
+| Performance                 | Timed recalculation of a full-size race, and a Lighthouse report for the main public pages                                                         |
+| SEO                         | Open each page type by its address and check its title and description. Once pages are pre-rendered, inspect the first response without JavaScript |
+| Reliability                 | `docker compose up` on a clean machine, then a restart                                                                                             |

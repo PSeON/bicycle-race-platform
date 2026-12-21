@@ -118,10 +118,10 @@ Design only, covered in [Scaling and evolution](./3-scaling.md). The current des
 
 ## Risks
 
-| Risk                                                     | Response                                                                          |
-| -------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| Fan pages are harder to find until they are pre-rendered | Accepted for the MVP. Readable addresses and page titles are there from the start |
-| Two applications show the same facts differently         | Shared API types, and shared formatting of times and dates. Each has its own look |
-| Result entry is the most complex screen                  | Built before race setup, with the simplest layout that works by keyboard          |
-| Race setup has many forms                                | Plain forms built from a few form components, and no drag and drop                |
-| Building the images needs internet access                | Only for the first start. The running app needs none (OPS-3)                      |
+| Risk                                                     | Response                                                                                        |
+| -------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Fan pages are harder to find until they are pre-rendered | Accepted for the MVP. Readable addresses, page titles and descriptions are there from the start |
+| Two applications show the same facts differently         | Shared API types, and shared formatting of times and dates. Each has its own look               |
+| Result entry is the most complex screen                  | Built before race setup, with the simplest layout that works by keyboard                        |
+| Race setup has many forms                                | Plain forms built from a few form components, and no drag and drop                              |
+| Building the images needs internet access                | Only for the first start. The running app needs none (OPS-3)                                    |

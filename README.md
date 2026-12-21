@@ -36,6 +36,34 @@ Sign in at http://localhost:8080/admin with one of these accounts:
 
 **They exist only in demo mode**, which is on by default when the app runs locally. Outside demo mode, the app refuses to start with a database that contains them. Never use demo mode on a server that others can reach.
 
+## A short tour
+
+The seed data is described in [Seed data](./docs/4-seed-data.md). It is made so that every part of the app has something to show from the first start.
+
+**Fan site, at http://localhost:8080**
+
+1. The start page lists the races: the Tour of the Three Lakes in progress, the Harbour Classic finished this season and upcoming next year.
+2. Open the tour. Its page shows the current standings, the stages and where each one stands. Stage 5 is provisional, so it is marked as not final yet.
+3. Open a stage for its results, then the general, points, mountains and youth standings after it. Stage 2 shows a correction after a disqualification, and stage 3 shows time-trial times with hundredths.
+4. Open a rider or a team from any table. Everything works on a phone too.
+
+**Administration as the commissaire, at http://localhost:8080/admin**
+
+1. Sign in as `commissaire`. The tree shows only Races and the Change log.
+2. Open the Tour of the Three Lakes. It opens at the results of stage 5, which wait for confirmation.
+3. Check the finish order and the tabs for each sprint and climb, Out of the race and Penalties. Start numbers are typed in order, and "=" gives a rider the same time as the one ahead.
+4. Choose Confirm results…. The confirmation says what changes, then the standings are recalculated and the fan site shows the results as official.
+5. Open stage 2 to see how a correction of official results is asked for and recorded.
+
+**Administration as the organiser**
+
+1. Sign in as `organiser`. The tree also has Series, Teams and Riders, each a list with a filter, a sort order, New, and checkboxes for deleting.
+2. Open the Tour of the Three Lakes next year, a draft. Its Details tab lists what is missing before it can be published, with links to the place to fix it.
+3. Create a test race with New. Add a stage on the Stages tab, then teams and riders on the Start list tab. Publish it, and open it on the fan site with View on fan site.
+4. On the Stages tab of the tour in progress, start, finish or cancel the next stage.
+5. Tick the test race in the list and delete it. The confirmation says what deleting does to each item, and can also delete its teams and riders that are in no other race.
+6. Open the Change log to see who changed what and when, with the values before and after.
+
 ## Design document
 
 A short summary of the product and technical design, in a few pages: [DESIGN.md](./DESIGN.md). The documents below have the details.
@@ -123,7 +151,7 @@ How the system is built, why it is built that way and how it can grow.
 | Document                                     | Description                                                                                                      |
 | -------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | [Design document](./docs/3-tech-design.md)   | The whole picture: components, technologies, key decisions and their trade-offs.                                 |
-| [Design system](./docs/3-design-system.md)   | How the fan app looks and why, with sample pages to try.                                                         |
+| [Design system](./docs/3-design-system.md)   | How the fan and administration apps look and why, with sample pages to try.                                      |
 | [Architecture](./docs/3-architecture.md)     | How each part works: data model, saving, calculation, API, security and frontend.                                |
 | [Scaling and evolution](./docs/3-scaling.md) | How the design could support live tracking during a stage and many concurrent viewers.                           |
 | [Deployment](./docs/3-deployment.md)         | How the platform could run on Amazon Web Services, with releases that switch without downtime and can be undone. |

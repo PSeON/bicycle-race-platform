@@ -3,4 +3,24 @@
   display: flex;
   gap: var(--space-4);
   overflow-x: auto;
+  scrollbar-width: none;
+
+  // A fade at an edge says that more tabs are hidden there.
+  &.m-moreAfter {
+    mask-image: linear-gradient(to left, transparent, black 48px);
+  }
+
+  &.m-moreBefore {
+    mask-image: linear-gradient(to right, transparent, black 48px);
+  }
+
+  &.m-moreBefore.m-moreAfter {
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      black 48px,
+      black calc(100% - 48px),
+      transparent
+    );
+  }
 }

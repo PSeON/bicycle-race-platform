@@ -163,10 +163,10 @@ SCSS is used for a few things that CSS cannot do. Otherwise, prefer plain CSS.
 ## Layout and size
 
 - **Start with the narrow layout** and add to it when there is more room. Check at 360 px (UI-1).
-- **Use container queries for components** and media queries for the page as a whole. Custom properties do not work inside their conditions, so take the width from `breakpoints.scss`: `$bp-narrow` (448 px), `$bp-medium` (640 px) and `$bp-wide` (960 px), the same values as `--bp-narrow`, `--bp-medium` and `--bp-wide`.
+- **Use container queries for components** and media queries for the page as a whole. Custom properties do not work inside their conditions, so take the width from `breakpoints.scss`: `$bp-narrow` (448 px), `$bp-medium` (640 px) and `$bp-wide` (960 px), the same values as `--bp-narrow`, `--bp-medium` and `--bp-wide`. The administration app has `$bp-tablet` (840 px) and `$bp-laptop` (1200 px), where the panes of its workspace fold.
 - **Use grid for two dimensions and flexbox for one.** Use `gap` for spacing in both.
 - **Use logical properties**, such as `margin-inline` and `padding-block`.
-- **The fan app uses whole pixels only**, on a 4 px grid, never `rem`, `em` or a unitless line height. Each font size is set together with its line height, such as `--text-small` with `--leading-small`, so no line of text takes a fraction of a pixel. Browser zoom still scales the page. A length that has no token, such as an 18 px icon, is a whole pixel value too. The administration app has its own look, designed together with its pages; until then it follows the same unit rule.
+- **The fan app uses whole pixels only**, on a 4 px grid, never `rem`, `em` or a unitless line height. Each font size is set together with its line height, such as `--text-small` with `--leading-small`, so no line of text takes a fraction of a pixel. Browser zoom still scales the page. A length that has no token, such as an 18 px icon, is a whole pixel value too. The administration app follows the same rule, with its own denser sizes, such as 14/20 px body text.
 - **Shadows** come only from `--shadow-1` to `--shadow-3`. Do not add other levels.
 - **Avoid fixed heights on text.** Where full-screen height is needed, use `dvh`, not `vh`.
 - **Reserve space** for images and loading content, so the page does not jump (PRF-4).

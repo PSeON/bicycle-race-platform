@@ -1,0 +1,43 @@
+.ResultStatusLabel {
+  background-color: var(--color-provisional-surface);
+  border-radius: var(--radius-full);
+  color: var(--color-provisional);
+  display: inline-block;
+  flex: none;
+  font-size: var(--text-label);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-label);
+  padding: var(--space-1) 10px var(--space-1) 22px;
+  position: relative;
+  white-space: nowrap;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+
+  &::after {
+    block-size: var(--size-dot);
+    border: var(--border-thick) solid currentColor;
+    border-radius: var(--radius-full);
+    content: "";
+    inline-size: var(--size-dot);
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    position: absolute;
+  }
+
+  &.m-official {
+    background-color: var(--color-official-surface);
+    color: var(--color-official);
+  }
+
+  &.m-corrected {
+    background-color: var(--color-corrected-surface);
+    color: var(--color-corrected);
+  }
+
+  &.m-official::after,
+  &.m-corrected::after {
+    background-color: currentColor;
+  }
+}

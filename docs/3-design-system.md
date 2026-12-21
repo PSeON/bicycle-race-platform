@@ -2,7 +2,7 @@
 
 This document describes how the fan app and the administration app look and why. The rules for writing styles are in [CSS conventions](./4-css-conventions.md).
 
-The design systems and the artboards of every page are Claude artifacts, and they are the source of truth for the look of each app. When the code and the artifacts disagree, the artifacts win.
+The design systems and the artboards of the fan pages are Claude artifacts, and they are the source of truth for the look of each app. When the code and the artifacts disagree, the artifacts win. The administration app has no artboards: its screens are put together in code from the components of its design system.
 
 | Link                                              | Description                  |
 | ------------------------------------------------- | ---------------------------- |
@@ -10,9 +10,9 @@ The design systems and the artboards of every page are Claude artifacts, and the
 | https://claude.ai/artifact/FybXfGRM9C1mxuMsqHXVLe | Fan website artboards        |
 | https://claude.ai/artifact/7d7mgUDDNKz9q61UNguKuC | Administration design system |
 
-The design system uses the app's own class names, so its `tokens.css` and `components/bundle.css` match `frontend/fan/src/styles/tokens.scss` and the `.scss` file of each component. The bundle writes the app's media queries as container queries on the page, so an artboard of any width behaves like a browser window of that width.
+Each design system uses its app's own class names, so its `tokens.css` and `components/bundle.css` match the app's `src/styles/tokens.scss` and the `.scss` file of each component. The bundle writes the app's media queries as container queries on the page, so an artboard of any width behaves like a browser window of that width.
 
-**Status: proposed.** The administration design system is in review, and its artboards come next.
+**Status: proposed.** Both design systems are accepted and built. The artboards of the administration app were skipped, to spend the time on its screens.
 
 ## See it
 

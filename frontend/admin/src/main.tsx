@@ -10,7 +10,21 @@ if (root === null) {
   throw new Error("The page has no root element.");
 }
 
-const router = createBrowserRouter(routes, { basename: "/admin" });
+const basename = "/admin";
+
+// The design page exists only in development. A build leaves its code out.
+const router =
+  import.meta.env.DEV && window.location.pathname.startsWith("/admin/design")
+    ? createBrowserRouter(
+        [
+          {
+            path: "/design",
+            Component: (await import("~/design/DesignPage")).DesignPage,
+          },
+        ],
+        { basename },
+      )
+    : createBrowserRouter(routes, { basename });
 
 createRoot(root).render(
   <StrictMode>

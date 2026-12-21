@@ -1,12 +1,161 @@
-// Only what the first page needs. The look of this application is designed together with its pages.
+// Values from the administration design system. Components use only the named tokens.
 @layer tokens {
   :root {
     color-scheme: light;
 
-    --color-page: oklch(100% 0 0);
-    --color-text: oklch(25% 0 0);
-    --color-focus: oklch(55% 0.2 260);
+    // Raw colour scales, the same as in the fan app. Only the named colours below may use them.
+    --neutral-0: #ffffff;
+    --neutral-25: #fbfafa;
+    --neutral-50: #f5f4f3;
+    --neutral-100: #edeceb;
+    --neutral-200: #e3e1df;
+    --neutral-300: #cfcdcb;
+    --neutral-400: #888683;
+    --neutral-500: #716e6c;
+    --neutral-600: #5d5a58;
+    --neutral-700: #444240;
+    --neutral-800: #2d2b29;
+    --neutral-900: #1b1917;
+    --neutral-950: #100f0e;
+    --cobalt-50: #e6f2ff;
+    --cobalt-200: #bdd2f7;
+    --cobalt-500: #466fbd;
+    --cobalt-600: #335697;
+    --cobalt-700: #28457e;
+    --red-50: #ffe4e0;
+    --red-600: #a04c44;
+    --red-700: #8b413b;
+    --amber-50: #ffeac6;
+    --amber-800: #674d2e;
+    --green-50: #dbf4e2;
+    --green-300: #88ca95;
+    --green-800: #2e543c;
+    --violet-50: #eee9ff;
+    --violet-700: #5a4985;
+    --yellow-300: #f8dc86;
 
-    --font-body: system-ui, sans-serif;
+    // Pages
+    --color-page: var(--neutral-50);
+    --color-surface: var(--neutral-0);
+    --color-raised: var(--neutral-100);
+    --color-text: var(--neutral-900);
+    --color-muted: var(--neutral-600);
+    --color-line: var(--neutral-200);
+    --color-outline: var(--neutral-400);
+    --color-link: var(--cobalt-600);
+    --color-focus: var(--cobalt-500);
+
+    // The one accent: what you can act on, have opened or have chosen. Never a status.
+    --color-accent: var(--cobalt-600);
+    --color-accent-strong: var(--cobalt-700);
+    --color-accent-surface: var(--cobalt-50);
+    --color-accent-fill: var(--cobalt-200);
+    --color-on-accent: var(--neutral-0);
+
+    // The dark app bar, like the road band of the fan app.
+    --color-road: var(--neutral-900);
+    --color-road-raised: var(--neutral-800);
+    --color-road-text: var(--neutral-25);
+    --color-road-muted: var(--neutral-300);
+    --color-road-focus: var(--yellow-300);
+
+    // States. Red means removal or an error, amber means "not final yet".
+    --color-live: var(--red-700);
+    --color-live-surface: var(--red-50);
+    --color-provisional: var(--amber-800);
+    --color-provisional-surface: var(--amber-50);
+    --color-official: var(--green-800);
+    --color-official-surface: var(--green-50);
+    --color-corrected: var(--violet-700);
+    --color-corrected-surface: var(--violet-50);
+    --color-error: var(--red-700);
+    --color-error-surface: var(--red-50);
+    --color-danger: var(--red-600);
+    --color-danger-strong: var(--red-700);
+
+    // Leaders' jerseys
+    --color-general: var(--yellow-300);
+    --color-points: var(--green-300);
+
+    // Elevation: resting, lifted, floating.
+    --shadow-1:
+      0 1px 2px rgb(27 25 23 / 0.08), 0 2px 6px 2px rgb(27 25 23 / 0.05);
+    --shadow-2:
+      0 2px 3px rgb(27 25 23 / 0.1), 0 6px 12px 4px rgb(27 25 23 / 0.08);
+    --shadow-3:
+      0 4px 4px rgb(27 25 23 / 0.1), 0 8px 24px 6px rgb(27 25 23 / 0.1);
+    --color-scrim: rgb(27 25 23 / 0.4);
+
+    // Spacing on a 4px grid
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+    --space-12: 48px;
+    --space-16: 64px;
+
+    // Corners
+    --radius-small: 6px;
+    --radius-medium: 10px;
+    --radius-large: 16px;
+    --radius-full: 999px;
+
+    // Type: denser than the fan app. Each size has its line height, both in whole pixels.
+    --text-label: 12px;
+    --text-small: 12px;
+    --text-body: 14px;
+    --text-entry: 16px;
+    --text-heading: 16px;
+    --text-title: 24px;
+    --leading-label: 16px;
+    --leading-small: 16px;
+    --leading-body: 20px;
+    --leading-entry: 24px;
+    --leading-heading: 24px;
+    --leading-title: 32px;
+    --tracking-title: -0.25px;
+    --weight-regular: 400;
+    --weight-strong: 600;
+    --weight-heavy: 700;
+    --font-body:
+      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+      Arial, sans-serif;
+
+    // Lines and focus
+    --border-thin: 1px;
+    --border-thick: 2px;
+    --focus-width: 2px;
+    --focus-offset: 2px;
+
+    // Sizes
+    --size-dot: 8px;
+    --size-icon: 16px;
+    --size-control: 32px;
+    --size-control-small: 28px;
+    --size-app-bar: 48px;
+    --size-tree: 232px;
+    --size-rail: 56px;
+    --size-list: 320px;
+    --size-list-row: 56px;
+    --size-table-row: 40px;
+    --size-form: 960px;
+
+    // Breakpoints. Conditions cannot read custom properties, so breakpoints.scss repeats them.
+    --bp-tablet: 840px;
+    --bp-laptop: 1200px;
+
+    // Motion
+    --duration-fast: 120ms;
+    --duration-base: 200ms;
+    --duration-pulse: 1600ms;
+    --easing-standard: cubic-bezier(0.2, 0, 0, 1);
+
+    // Stacking
+    --layer-sticky: 1;
+    --layer-overlay: 2;
   }
 }

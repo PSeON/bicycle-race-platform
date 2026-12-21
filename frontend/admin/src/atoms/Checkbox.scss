@@ -1,0 +1,45 @@
+.Checkbox {
+  appearance: none;
+  background-color: var(--color-surface);
+  block-size: 16px;
+  border: var(--border-thin) solid var(--color-outline);
+  border-radius: 4px;
+  cursor: pointer;
+  display: inline-grid;
+  flex: none;
+  inline-size: 16px;
+  place-content: center;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+
+  &::before {
+    block-size: 9px;
+    border: solid var(--color-on-accent);
+    border-width: 0 var(--border-thick) var(--border-thick) 0;
+    content: "";
+    inline-size: 5px;
+    margin-block-start: -2px;
+    rotate: 45deg;
+    visibility: hidden;
+  }
+
+  &:checked,
+  &:indeterminate {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  &:checked::before {
+    visibility: visible;
+  }
+
+  &:indeterminate::before {
+    block-size: 0;
+    border-width: 0 0 var(--border-thick) 0;
+    inline-size: 8px;
+    margin: 0;
+    rotate: none;
+    visibility: visible;
+  }
+}

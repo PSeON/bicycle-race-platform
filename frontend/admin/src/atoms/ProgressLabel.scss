@@ -1,0 +1,46 @@
+.ProgressLabel {
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+  border-radius: var(--radius-full);
+  color: var(--color-muted);
+  display: inline-block;
+  flex: none;
+  font-size: var(--text-label);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-label);
+  padding: var(--space-1) 10px;
+  position: relative;
+  white-space: nowrap;
+
+  &::first-letter {
+    text-transform: uppercase;
+  }
+
+  &.m-live {
+    background-color: var(--color-live-surface);
+    color: var(--color-live);
+    padding-inline-start: 22px;
+  }
+
+  &.m-live::after {
+    animation: ProgressLabel-pulse var(--duration-pulse) var(--easing-standard)
+      infinite;
+    background-color: currentColor;
+    block-size: var(--size-dot);
+    border-radius: var(--radius-full);
+    content: "";
+    inline-size: var(--size-dot);
+    inset-block-start: 8px;
+    inset-inline-start: 8px;
+    position: absolute;
+  }
+
+  &.m-cancelled {
+    text-decoration: line-through;
+  }
+}
+
+@keyframes ProgressLabel-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}

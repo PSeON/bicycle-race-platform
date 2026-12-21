@@ -1,0 +1,107 @@
+.AppBar {
+  // Focus rings in the colour of the road band, which shows on dark.
+  --color-focus: var(--color-road-focus);
+
+  align-items: center;
+  background-color: var(--color-road);
+  block-size: var(--size-app-bar);
+  color: var(--color-road-text);
+  display: flex;
+  gap: var(--space-4);
+  padding-inline: var(--space-4);
+}
+
+.AppBar-brand {
+  align-items: center;
+  color: var(--color-road-text);
+  display: flex;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+  gap: var(--space-2);
+  line-height: var(--leading-body);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-road-text);
+  }
+}
+
+.AppBar-mark {
+  block-size: 24px;
+  inline-size: 24px;
+}
+
+.AppBar-section {
+  color: var(--color-road-muted);
+  font-weight: var(--weight-regular);
+}
+
+.AppBar-spacer {
+  flex: 1;
+}
+
+.AppBar-link {
+  align-items: center;
+  color: var(--color-road-muted);
+  display: inline-flex;
+  font-size: var(--text-small);
+  gap: var(--space-1);
+  line-height: var(--leading-small);
+  text-decoration: none;
+
+  &:hover {
+    color: var(--color-road-text);
+  }
+}
+
+.AppBar-user {
+  align-items: center;
+  border-inline-start: var(--border-thin) solid var(--color-road-raised);
+  display: flex;
+  gap: var(--space-2);
+  padding-inline-start: var(--space-4);
+}
+
+.AppBar-name {
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-small);
+}
+
+.AppBar-role {
+  background-color: var(--color-road-raised);
+  border-radius: var(--radius-full);
+  color: var(--color-road-muted);
+  font-size: var(--text-label);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-label);
+  padding: 2px var(--space-2);
+}
+
+.AppBar-markShape {
+  fill: var(--color-general);
+  stroke: var(--color-road);
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+}
+
+.AppBar-signOut {
+  align-items: center;
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-small);
+  color: var(--color-road-muted);
+  cursor: pointer;
+  display: inline-flex;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+  gap: var(--space-1);
+  line-height: var(--leading-small);
+  min-block-size: var(--size-control-small);
+  padding: 0 var(--space-2);
+
+  &:hover {
+    background-color: var(--color-road-raised);
+    color: var(--color-road-text);
+  }
+}

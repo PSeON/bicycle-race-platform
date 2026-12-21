@@ -1,0 +1,26 @@
+.IconButton {
+  align-items: center;
+  background-color: transparent;
+  block-size: var(--size-control);
+  border: 0;
+  border-radius: var(--radius-small);
+  color: var(--color-muted);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  inline-size: var(--size-control);
+  justify-content: center;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    color var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    background-color: var(--color-raised);
+    color: var(--color-text);
+  }
+
+  &.m-active {
+    background-color: var(--color-accent-fill);
+    color: var(--color-accent-strong);
+  }
+}

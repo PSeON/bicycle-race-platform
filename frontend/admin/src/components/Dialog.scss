@@ -1,0 +1,38 @@
+.Dialog {
+  background-color: var(--color-surface);
+  border: 0;
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-3);
+  color: var(--color-text);
+  gap: var(--space-4);
+  inline-size: min(100% - 2 * var(--space-6), 520px);
+  // The reset removes the browser's own margin, which centres a modal dialog.
+  margin: auto;
+  max-inline-size: none;
+  padding: var(--space-6);
+
+  &[open] {
+    display: grid;
+  }
+
+  &::backdrop {
+    background-color: var(--color-scrim);
+  }
+}
+
+.Dialog-title {
+  font-size: var(--text-heading);
+  font-weight: var(--weight-heavy);
+  line-height: var(--leading-heading);
+}
+
+.Dialog-body {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.Dialog-actions {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}

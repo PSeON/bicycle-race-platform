@@ -1,0 +1,49 @@
+.TextField {
+  background-color: var(--color-surface);
+  border: var(--border-thin) solid var(--color-outline);
+  border-radius: var(--radius-small);
+  color: var(--color-text);
+  font-size: var(--text-body);
+  inline-size: 100%;
+  line-height: var(--leading-body);
+  min-block-size: var(--size-control);
+  padding: 3px 10px;
+  transition: border-color var(--duration-fast) var(--easing-standard);
+
+  &::placeholder {
+    color: var(--color-muted);
+  }
+
+  &:hover {
+    border-color: var(--color-muted);
+  }
+
+  &:focus-visible {
+    border-color: var(--color-focus);
+    border-radius: var(--radius-small);
+    outline-offset: 0;
+  }
+
+  &.m-invalid {
+    background-color: var(--color-error-surface);
+    border-color: var(--color-error);
+  }
+
+  &.m-number {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+  }
+
+  &.m-entry {
+    font-size: var(--text-entry);
+    font-variant-numeric: tabular-nums;
+    font-weight: var(--weight-strong);
+    line-height: var(--leading-entry);
+    padding-block: 3px;
+  }
+
+  &:read-only {
+    background-color: var(--color-page);
+    border-color: var(--color-line);
+  }
+}

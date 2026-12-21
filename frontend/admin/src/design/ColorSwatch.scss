@@ -1,0 +1,14 @@
+.ColorSwatch {
+  display: grid;
+  font-size: var(--text-small);
+  gap: var(--space-1);
+  line-height: var(--leading-small);
+}
+
+.ColorSwatch-color {
+  block-size: 56px;
+  border-radius: var(--radius-medium);
+  inline-size: 100%;
+  outline: var(--border-thin) solid var(--color-line);
+  outline-offset: calc(-1 * var(--border-thin));
+}

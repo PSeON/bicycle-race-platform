@@ -1,0 +1,4 @@
+// The same widths as --bp-tablet and --bp-laptop, for conditions, which cannot read custom
+// properties. Produces no CSS.
+$bp-tablet: 840px;
+$bp-laptop: 1200px;

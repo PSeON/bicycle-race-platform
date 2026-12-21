@@ -10,6 +10,8 @@ export default defineConfig({
   cacheDir: "/tmp/vitest",
   test: {
     environment: "node",
+    // Style files are empty in tests, except the one whose colours are checked.
+    css: { include: /tokens\.scss/ },
     // Checks run in containers that are deleted afterwards, so a cache is useless.
     fsModuleCache: false,
     include: ["{admin,shared,buildTools}/**/*.test.{ts,tsx}"],

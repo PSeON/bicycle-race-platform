@@ -1,0 +1,19 @@
+.StartNumber {
+  background-color: var(--color-surface);
+  border: var(--border-thin) solid var(--color-outline);
+  border-radius: var(--radius-small);
+  color: var(--color-text);
+  display: inline-block;
+  flex: none;
+  font-size: var(--text-label);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-heavy);
+  line-height: 22px;
+  min-inline-size: 36px;
+  text-align: center;
+
+  &.m-removed {
+    border-style: dashed;
+    color: var(--color-muted);
+  }
+}

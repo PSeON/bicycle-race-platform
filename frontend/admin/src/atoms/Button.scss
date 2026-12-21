@@ -1,0 +1,84 @@
+.Button {
+  align-items: center;
+  background-color: var(--color-surface);
+  border: var(--border-thin) solid var(--color-outline);
+  border-radius: var(--radius-small);
+  color: var(--color-text);
+  cursor: pointer;
+  display: inline-flex;
+  flex: none;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+  gap: var(--space-2);
+  justify-content: center;
+  line-height: var(--leading-body);
+  min-block-size: var(--size-control);
+  padding: 5px var(--space-3);
+  text-decoration: none;
+  transition:
+    background-color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+  white-space: nowrap;
+
+  &:hover {
+    background-color: var(--color-raised);
+    color: var(--color-text);
+  }
+
+  &.m-primary {
+    background-color: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+
+  &.m-primary:hover {
+    background-color: var(--color-accent-strong);
+    border-color: var(--color-accent-strong);
+  }
+
+  &.m-danger {
+    background-color: var(--color-danger);
+    border-color: var(--color-danger);
+    color: var(--color-on-accent);
+  }
+
+  &.m-danger:hover {
+    background-color: var(--color-danger-strong);
+    border-color: var(--color-danger-strong);
+  }
+
+  &.m-quiet {
+    background-color: transparent;
+    border-color: transparent;
+    color: var(--color-link);
+  }
+
+  &.m-quiet:hover {
+    background-color: var(--color-accent-surface);
+    color: var(--color-accent-strong);
+  }
+
+  &.m-small {
+    font-size: var(--text-small);
+    line-height: var(--leading-small);
+    min-block-size: var(--size-control-small);
+    padding: 3px var(--space-2);
+  }
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    background-color: var(--color-raised);
+    border-color: var(--color-line);
+    color: var(--color-muted);
+    cursor: not-allowed;
+  }
+}
+
+.Button-key {
+  color: inherit;
+  font-family: inherit;
+  font-size: var(--text-small);
+  font-weight: var(--weight-regular);
+  line-height: var(--leading-small);
+  opacity: 0.8;
+}

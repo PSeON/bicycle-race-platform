@@ -342,17 +342,17 @@ All errors have one format, so forms can show them in place (UI-11):
 }
 ```
 
-| Code                | HTTP | Meaning                                                                              | What the app does                                           |
-| ------------------- | ---- | ------------------------------------------------------------------------------------ | ----------------------------------------------------------- |
-| `invalid_input`     | 422  | One or more fields are wrong                                                         | Shows each message next to its field                        |
-| `version_conflict`  | 409  | Someone else changed the results                                                     | Keeps the entered data and offers to load the saved results |
-| `wrong_status`      | 409  | Not possible now, such as confirming a stage in progress                             | Explains why and reloads the status                         |
-| `not_signed_in`     | 401  | No session, or it has expired                                                        | Opens sign-in, then returns to the page                     |
-| `wrong_credentials` | 401  | The username or password is wrong                                                    | Shows the message                                           |
-| `too_many_attempts` | 429  | Five failed sign-ins within five minutes, with the same username and network address | Shows the message                                           |
-| `forbidden`         | 403  | The role does not allow this action, or the request came from another site           | Shows the message                                           |
-| `not_found`         | 404  | Missing, or hidden as a draft                                                        | Shows the "not found" page                                  |
-| `unexpected_error`  | 500  | A fault in the API                                                                   | Says that nothing was saved, and offers to try again        |
+| Code                | HTTP | Meaning                                                                              | What the app does                                                                                                                    |
+| ------------------- | ---- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `invalid_input`     | 422  | One or more fields are wrong                                                         | Shows each message next to its field                                                                                                 |
+| `version_conflict`  | 409  | Someone else changed the results                                                     | Keeps the entered data and offers to load the saved results                                                                          |
+| `wrong_status`      | 409  | Not possible now, such as confirming a stage in progress                             | Explains why and reloads the status                                                                                                  |
+| `not_signed_in`     | 401  | No session, or it has expired                                                        | Opens the sign-in page, then returns. During work, a sign-in dialog, after which the request is sent again, so nothing typed is lost |
+| `wrong_credentials` | 401  | The username or password is wrong                                                    | Shows the message                                                                                                                    |
+| `too_many_attempts` | 429  | Five failed sign-ins within five minutes, with the same username and network address | Shows the message                                                                                                                    |
+| `forbidden`         | 403  | The role does not allow this action, or the request came from another site           | Shows the message                                                                                                                    |
+| `not_found`         | 404  | Missing, or hidden as a draft                                                        | Shows the "not found" page                                                                                                           |
+| `unexpected_error`  | 500  | A fault in the API                                                                   | Says that nothing was saved, and offers to try again                                                                                 |
 
 ## Security
 

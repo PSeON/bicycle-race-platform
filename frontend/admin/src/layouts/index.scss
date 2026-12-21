@@ -1,0 +1,11 @@
+.WorkspaceLayout {
+  block-size: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+}
+
+.WorkspaceLayout-content {
+  min-block-size: 0;
+  overflow: auto;
+  padding: var(--space-6);
+}

@@ -1,14 +1,59 @@
 @layer base {
   body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     background-color: var(--color-page);
     color: var(--color-text);
     font-family: var(--font-body);
-    line-height: 1.5;
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
+  }
+
+  h1 {
+    font-size: var(--text-title);
+    font-weight: var(--weight-heavy);
+    letter-spacing: var(--tracking-title);
+    line-height: var(--leading-title);
+  }
+
+  h2,
+  h3 {
+    font-size: var(--text-heading);
+    font-weight: var(--weight-strong);
+    line-height: var(--leading-heading);
+  }
+
+  a {
+    color: var(--color-link);
+    text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+    text-underline-offset: 3px;
+
+    &:hover {
+      color: var(--color-accent-strong);
+      text-decoration-color: currentColor;
+    }
+  }
+
+  ul,
+  ol {
+    list-style: none;
+    padding: 0;
+  }
+
+  table {
+    border-collapse: collapse;
+    inline-size: 100%;
+  }
+
+  th {
+    font-weight: inherit;
+    text-align: start;
   }
 
   :focus-visible {
-    outline: 3px solid var(--color-focus);
-    outline-offset: 2px;
+    border-radius: var(--radius-small);
+    outline: var(--focus-width) solid var(--color-focus);
+    outline-offset: var(--focus-offset);
   }
 
   @media (prefers-reduced-motion: reduce) {

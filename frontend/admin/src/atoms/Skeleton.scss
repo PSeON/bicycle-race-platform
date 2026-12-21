@@ -1,0 +1,14 @@
+.Skeleton {
+  animation: Skeleton-pulse var(--duration-pulse) var(--easing-standard)
+    infinite;
+  background-color: var(--color-raised);
+  block-size: 12px;
+  border-radius: var(--radius-small);
+  display: block;
+}
+
+@keyframes Skeleton-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}

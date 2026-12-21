@@ -1,0 +1,29 @@
+.SignInLayout {
+  align-content: start;
+  border-block-start: var(--size-app-bar) solid var(--color-road);
+  display: grid;
+  justify-items: center;
+  min-block-size: 100dvh;
+  padding: var(--space-16) var(--space-4);
+}
+
+.SignInLayout-card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-large);
+  box-shadow: var(--shadow-1);
+  display: grid;
+  gap: var(--space-4);
+  inline-size: min(100%, 400px);
+  padding: var(--space-8);
+}
+
+.SignInLayout-brand {
+  color: var(--color-muted);
+  display: flex;
+  font-weight: var(--weight-strong);
+  gap: var(--space-2);
+}
+
+.SignInLayout-section {
+  font-weight: var(--weight-regular);
+}

@@ -1,0 +1,17 @@
+.PublicationLabel {
+  border: var(--border-thin) dashed var(--color-outline);
+  border-radius: var(--radius-full);
+  color: var(--color-muted);
+  display: inline-block;
+  flex: none;
+  font-size: var(--text-label);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-label);
+  padding: 3px 9px;
+  white-space: nowrap;
+
+  &.m-removed {
+    border-style: solid;
+    text-decoration: none;
+  }
+}

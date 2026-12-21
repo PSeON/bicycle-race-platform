@@ -1,5 +1,5 @@
-import { useState } from "react";
-import type { ApiProblem } from "~/adminApi";
+import { useState } from 'react';
+import type { ApiProblem } from '~/adminApi';
 
 export type FormValues = Readonly<Record<string, string>>;
 
@@ -33,14 +33,13 @@ export function useEditForm<Values extends FormValues>(
   }
   return {
     values,
-    hasChanges: Object.keys(saved).some((name) => values[name] !== saved[name]),
+    hasChanges: Object.keys(saved).some(name => values[name] !== saved[name]),
     change: (name, value) => {
-      setValues((current) => ({ ...current, [name]: value }));
-      setEdited((current) => new Set(current).add(name));
+      setValues(current => ({ ...current, [name]: value }));
+      setEdited(current => new Set(current).add(name));
     },
-    errorFor: (path) =>
-      edited.has(path) ? undefined : (found[path] ?? problem?.fields[path]),
-    check: (messages) => {
+    errorFor: path => (edited.has(path) ? undefined : (found[path] ?? problem?.fields[path])),
+    check: messages => {
       setFound(messages);
       setEdited(new Set());
       return Object.keys(messages).length === 0;
@@ -52,18 +51,12 @@ export function useEditForm<Values extends FormValues>(
 }
 
 /** The server's messages that belong to none of the given fields. */
-export function otherMessages(
-  problem: ApiProblem | null,
-  fields: readonly string[],
-): string[] {
-  if (problem?.kind !== "invalid") {
+export function otherMessages(problem: ApiProblem | null, fields: readonly string[]): string[] {
+  if (problem?.kind !== 'invalid') {
     return [];
   }
   return Object.entries(problem.fields)
-    .filter(
-      ([path]) =>
-        !fields.some((field) => path === field || path.startsWith(`${field}.`)),
-    )
+    .filter(([path]) => !fields.some(field => path === field || path.startsWith(`${field}.`)))
     .map(([, message]) => message);
 }
 
@@ -73,8 +66,6 @@ export function findMissing(
   required: Readonly<Record<string, string>>,
 ): Record<string, string> {
   return Object.fromEntries(
-    Object.entries(required).filter(
-      ([name]) => (values[name] ?? "").trim() === "",
-    ),
+    Object.entries(required).filter(([name]) => (values[name] ?? '').trim() === ''),
   );
 }

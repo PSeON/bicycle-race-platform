@@ -1,8 +1,8 @@
-import { useState } from "react";
-import { useFetcher } from "react-router";
-import type { RaceOutput } from "~shared/apiTypes";
-import type { ApiProblem, ApiResult } from "~/adminApi";
-import type { Command } from "~/setupRoutes";
+import { useState } from 'react';
+import { useFetcher } from 'react-router';
+import type { RaceOutput } from '~shared/apiTypes';
+import type { ApiProblem, ApiResult } from '~/adminApi';
+import type { Command } from '~/setupRoutes';
 
 export type RaceCommands = {
   /** The command waiting for its confirmation, if any. */
@@ -24,7 +24,7 @@ export function useRaceCommands(slug: string): RaceCommands {
     readonly command: Command | null;
     readonly problem: ApiProblem;
   } | null>(null);
-  const isBusy = fetcher.state !== "idle";
+  const isBusy = fetcher.state !== 'idle';
   if (!isBusy && fetcher.data !== handled) {
     setHandled(fetcher.data);
     if (fetcher.data?.ok === true) {
@@ -46,8 +46,8 @@ export function useRaceCommands(slug: string): RaceCommands {
         void fetcher.submit(
           { intent, ...(stage !== undefined && { stage }) },
           {
-            method: "POST",
-            encType: "application/json",
+            method: 'POST',
+            encType: 'application/json',
             action: `/races/${encodeURIComponent(slug)}`,
           },
         );

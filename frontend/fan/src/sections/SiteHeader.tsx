@@ -1,6 +1,6 @@
-import "./SiteHeader.scss";
-import { Link } from "react-router";
-import { paths } from "~/paths";
+import './SiteHeader.scss';
+import { Link } from 'react-router';
+import { paths } from '~/paths';
 
 /** The name of the site and its main links. */
 export function SiteHeader() {

@@ -1,8 +1,8 @@
-import type { ReactNode } from "react";
-import type { ApiProblem } from "~/adminApi";
-import { Button } from "~/atoms/Button";
-import { Notice } from "~/atoms/Notice";
-import { Dialog } from "~/components/Dialog";
+import type { ReactNode } from 'react';
+import type { ApiProblem } from '~/adminApi';
+import { Button } from '~/atoms/Button';
+import { Notice } from '~/atoms/Notice';
+import { Dialog } from '~/components/Dialog';
 
 type ConfirmDialogProps = {
   readonly isOpen: boolean;
@@ -38,11 +38,7 @@ export function ConfirmDialog({
       actions={
         <>
           <Button onClick={onCancel}>Cancel</Button>
-          <Button
-            look={isDanger ? "danger" : "primary"}
-            disabled={isBusy}
-            onClick={onConfirm}
-          >
+          <Button look={isDanger ? 'danger' : 'primary'} disabled={isBusy} onClick={onConfirm}>
             {confirmLabel}
           </Button>
         </>

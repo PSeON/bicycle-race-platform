@@ -1,4 +1,4 @@
-import "./ColorSwatch.scss";
+import './ColorSwatch.scss';
 type ColorSwatchProps = { readonly name: string };
 
 export function ColorSwatch({ name }: ColorSwatchProps) {

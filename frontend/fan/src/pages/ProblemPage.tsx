@@ -1,14 +1,14 @@
-import { Link } from "react-router";
-import { PageTitle } from "~/atoms/PageTitle";
-import { SectionColumns } from "~/components/SectionColumns";
-import { paths } from "~/paths";
-import { PageBand } from "~/sections/PageBand";
+import { Link } from 'react-router';
+import { PageTitle } from '~/atoms/PageTitle';
+import { SectionColumns } from '~/components/SectionColumns';
+import { paths } from '~/paths';
+import { PageBand } from '~/sections/PageBand';
 
 type ProblemPageProps = { readonly isNotFound: boolean };
 
 /** Shown instead of a page that does not exist or could not be loaded. */
 export function ProblemPage({ isNotFound }: ProblemPageProps) {
-  const title = isNotFound ? "Page not found" : "This page could not be loaded";
+  const title = isNotFound ? 'Page not found' : 'This page could not be loaded';
   return (
     <>
       <PageTitle>{title}</PageTitle>
@@ -16,8 +16,8 @@ export function ProblemPage({ isNotFound }: ProblemPageProps) {
       <SectionColumns>
         <p>
           {isNotFound
-            ? "The address may be wrong, or the race has not been published yet."
-            : "Check your connection, then try again. Results that were already recorded are safe."}
+            ? 'The address may be wrong, or the race has not been published yet.'
+            : 'Check your connection, then try again. Results that were already recorded are safe.'}
         </p>
         <p>
           {isNotFound ? (

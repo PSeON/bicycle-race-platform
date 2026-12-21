@@ -1,8 +1,8 @@
-import "./LocationPanel.scss";
-import type { LocationResult } from "~shared/apiTypes";
-import { VisuallyHidden } from "~/atoms/VisuallyHidden";
-import { RiderName } from "~/components/RiderName";
-import { describeClimb, formatDistance } from "~/labels";
+import './LocationPanel.scss';
+import type { LocationResult } from '~shared/apiTypes';
+import { VisuallyHidden } from '~/atoms/VisuallyHidden';
+import { RiderName } from '~/components/RiderName';
+import { describeClimb, formatDistance } from '~/labels';
 
 type LocationPanelProps = {
   readonly race: string;
@@ -12,13 +12,13 @@ type LocationPanelProps = {
 /** A sprint or climb, and who won points there. */
 export function LocationPanel({ race, location }: LocationPanelProps) {
   const { kind, name, km, climbCategory, rows } = location;
-  const hasBonuses = rows.some((row) => row.bonus > 0);
+  const hasBonuses = rows.some(row => row.bonus > 0);
   return (
     <section className="LocationPanel" aria-label={name}>
       <h3>{name}</h3>
       <p className="LocationPanel-facts">
-        {climbCategory === null ? "Sprint" : describeClimb(climbCategory)} ·{" "}
-        {formatDistance(km)} from the start
+        {climbCategory === null ? 'Sprint' : describeClimb(climbCategory)} · {formatDistance(km)}{' '}
+        from the start
       </p>
       {rows.length === 0 ? (
         <p className="LocationPanel-facts">
@@ -29,7 +29,7 @@ export function LocationPanel({ race, location }: LocationPanelProps) {
           <table>
             <caption>
               <VisuallyHidden>
-                Points at the {kind === "climb" ? "climb" : "sprint"} {name}
+                Points at the {kind === 'climb' ? 'climb' : 'sprint'} {name}
               </VisuallyHidden>
             </caption>
             <thead>
@@ -51,7 +51,7 @@ export function LocationPanel({ race, location }: LocationPanelProps) {
               </tr>
             </thead>
             <tbody>
-              {rows.map((row) => (
+              {rows.map(row => (
                 <tr key={row.rider.startNumber}>
                   <td className="LocationPanel-cell">{row.place}</td>
                   <th className="LocationPanel-cell m-rider" scope="row">

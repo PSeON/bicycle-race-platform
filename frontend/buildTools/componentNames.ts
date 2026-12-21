@@ -12,23 +12,15 @@ export function findComponentProblems(files: readonly SourceFile[]): string[] {
   const firstPathByName = new Map<string, string>();
 
   for (const { path, source } of files.filter(isComponentFile)) {
-    const names = [...source.matchAll(componentDeclaration)].map(
-      (match) => match[1] ?? "",
-    );
+    const names = [...source.matchAll(componentDeclaration)].map(match => match[1] ?? '');
     // A page or layout is named after its address, so only its component has a name to check.
-    const expectedName = isAddressFile(path)
-      ? names[0]
-      : getFileName(path).replace(/\.tsx$/, "");
+    const expectedName = isAddressFile(path) ? names[0] : getFileName(path).replace(/\.tsx$/, '');
 
-    if (
-      names.length !== 1 ||
-      expectedName === undefined ||
-      names[0] !== expectedName
-    ) {
-      const found = names.length === 0 ? "none" : names.join(", ");
+    if (names.length !== 1 || expectedName === undefined || names[0] !== expectedName) {
+      const found = names.length === 0 ? 'none' : names.join(', ');
       const wanted =
         expectedName === undefined
-          ? "exactly one component"
+          ? 'exactly one component'
           : `exactly one component, "${expectedName}"`;
       problems.push(`${path} must define ${wanted}. Found: ${found}.`);
       if (expectedName === undefined) continue;
@@ -50,19 +42,12 @@ export function findComponentProblems(files: readonly SourceFile[]): string[] {
 }
 
 function isComponentFile({ path }: SourceFile): boolean {
-  return (
-    path.endsWith(".tsx") &&
-    !path.endsWith(".test.tsx") &&
-    getFileName(path) !== "main.tsx"
-  );
+  return path.endsWith('.tsx') && !path.endsWith('.test.tsx') && getFileName(path) !== 'main.tsx';
 }
 
 /** A file in "pages" or "layouts" named after an address, such as "index.tsx" or "[rider].tsx". */
 function isAddressFile(path: string): boolean {
-  return (
-    /(^|[\\/])src[\\/](pages|layouts)[\\/]/.test(path) &&
-    /^[a-z[]/.test(getFileName(path))
-  );
+  return /(^|[\\/])src[\\/](pages|layouts)[\\/]/.test(path) && /^[a-z[]/.test(getFileName(path));
 }
 
 function getFileName(path: string): string {

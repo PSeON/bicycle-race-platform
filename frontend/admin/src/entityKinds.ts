@@ -1,22 +1,17 @@
-import type { LoaderFunctionArgs } from "react-router";
-import type {
-  RaceSummary,
-  RiderListItem,
-  SeriesListItem,
-  TeamListItem,
-} from "~shared/apiTypes";
-import { formatShortDays } from "~shared/formatting/dates";
-import { loadFromApi } from "~/adminApi";
-import type { IconName } from "~/atoms/Icon";
-import { formatNames } from "~/labels";
-import { isSignedIn } from "~/session";
+import type { LoaderFunctionArgs } from 'react-router';
+import type { RaceSummary, RiderListItem, SeriesListItem, TeamListItem } from '~shared/apiTypes';
+import { formatShortDays } from '~shared/formatting/dates';
+import { loadFromApi } from '~/adminApi';
+import type { IconName } from '~/atoms/Icon';
+import { formatNames } from '~/labels';
+import { isSignedIn } from '~/session';
 import {
   prepareItems,
   type DeletionEffect,
   type ListItem,
   type SortOrder,
   type UnrankedItem,
-} from "~/listView";
+} from '~/listView';
 
 /** A type of item with a list in the workspace. */
 export type EntityKind = {
@@ -33,39 +28,39 @@ export type EntityKind = {
 };
 
 export const races: EntityKind = {
-  path: "races",
-  param: "race",
-  title: "Races",
-  one: "race",
-  icon: "flag",
-  sortOrders: ["newest", "name", "nameDescending"],
+  path: 'races',
+  param: 'race',
+  title: 'Races',
+  one: 'race',
+  icon: 'flag',
+  sortOrders: ['newest', 'name', 'nameDescending'],
 };
 
 export const series: EntityKind = {
-  path: "series",
-  param: "series",
-  title: "Series",
-  one: "series",
-  icon: "series",
-  sortOrders: ["name", "nameDescending", "newest"],
+  path: 'series',
+  param: 'series',
+  title: 'Series',
+  one: 'series',
+  icon: 'series',
+  sortOrders: ['name', 'nameDescending', 'newest'],
 };
 
 export const teams: EntityKind = {
-  path: "teams",
-  param: "team",
-  title: "Teams",
-  one: "team",
-  icon: "team",
-  sortOrders: ["name", "nameDescending", "newest"],
+  path: 'teams',
+  param: 'team',
+  title: 'Teams',
+  one: 'team',
+  icon: 'team',
+  sortOrders: ['name', 'nameDescending', 'newest'],
 };
 
 export const riders: EntityKind = {
-  path: "riders",
-  param: "rider",
-  title: "Riders",
-  one: "rider",
-  icon: "rider",
-  sortOrders: ["name", "nameDescending", "newest"],
+  path: 'riders',
+  param: 'rider',
+  title: 'Riders',
+  one: 'rider',
+  icon: 'rider',
+  sortOrders: ['name', 'nameDescending', 'newest'],
 };
 
 /** A list as the workspace shows it, with the record behind each row for its form. */
@@ -79,63 +74,50 @@ const nothingListed: Listed<never> = {
   records: new Map<string, never>(),
 };
 
-function toListed<Item>(
-  list: readonly Item[],
-  toItem: (item: Item) => UnrankedItem,
-): Listed<Item> {
+function toListed<Item>(list: readonly Item[], toItem: (item: Item) => UnrankedItem): Listed<Item> {
   const rows = list.map(toItem);
   return {
     items: prepareItems(rows),
-    records: new Map(
-      rows.map((row, index) => [row.key, list[index] ?? never()]),
-    ),
+    records: new Map(rows.map((row, index) => [row.key, list[index] ?? never()])),
   };
 }
 
 function never(): never {
-  throw new Error("A row has no record.");
+  throw new Error('A row has no record.');
 }
 
-export async function loadRaces({
-  request,
-}: LoaderFunctionArgs): Promise<Listed<RaceSummary>> {
+export async function loadRaces({ request }: LoaderFunctionArgs): Promise<Listed<RaceSummary>> {
   if (!(await isSignedIn())) {
     return nothingListed;
   }
-  const list = await loadFromApi<RaceSummary[]>("/races", request.signal);
+  const list = await loadFromApi<RaceSummary[]>('/races', request.signal);
   return toListed(list, toRaceItem);
 }
 
-export async function loadSeries({
-  request,
-}: LoaderFunctionArgs): Promise<Listed<SeriesListItem>> {
+export async function loadSeries({ request }: LoaderFunctionArgs): Promise<Listed<SeriesListItem>> {
   if (!(await isSignedIn())) {
     return nothingListed;
   }
-  const list = await loadFromApi<SeriesListItem[]>("/series", request.signal);
+  const list = await loadFromApi<SeriesListItem[]>('/series', request.signal);
   return toListed(list, toSeriesItem);
 }
 
-export async function loadTeams({
-  request,
-}: LoaderFunctionArgs): Promise<Listed<TeamListItem>> {
+export async function loadTeams({ request }: LoaderFunctionArgs): Promise<Listed<TeamListItem>> {
   if (!(await isSignedIn())) {
     return nothingListed;
   }
-  const list = await loadFromApi<TeamListItem[]>("/teams", request.signal);
+  const list = await loadFromApi<TeamListItem[]>('/teams', request.signal);
   return toListed(list, toTeamItem);
 }
 
-export async function loadRiders({
-  request,
-}: LoaderFunctionArgs): Promise<Listed<RiderListItem>> {
+export async function loadRiders({ request }: LoaderFunctionArgs): Promise<Listed<RiderListItem>> {
   if (!(await isSignedIn())) {
     return nothingListed;
   }
-  const list = await loadFromApi<RiderListItem[]>("/riders", request.signal);
+  const list = await loadFromApi<RiderListItem[]>('/riders', request.signal);
   // Loaders may read the clock. Rendering may not, so the age is worked out here.
   const today = new Date().toISOString().slice(0, 10);
-  return toListed(list, (rider) => toRiderItem(rider, today));
+  return toListed(list, rider => toRiderItem(rider, today));
 }
 
 export function toRaceItem(race: RaceSummary): UnrankedItem {
@@ -144,16 +126,14 @@ export function toRaceItem(race: RaceSummary): UnrankedItem {
     title: race.name,
     meta: `${formatNames[race.format]} · ${formatShortDays(race.startDate, race.endDate)}`,
     newness: Date.parse(race.startDate),
-    badge: race.isPublished
-      ? { kind: "progress", progress: race.progress }
-      : { kind: "draft" },
+    badge: race.isPublished ? { kind: 'progress', progress: race.progress } : { kind: 'draft' },
     deletion: race.isPublished
       ? {
           effect:
-            "Removed with its stages, start list, results and standings. Its pages leave the fan site.",
+            'Removed with its stages, start list, results and standings. Its pages leave the fan site.',
           isPublic: true,
         }
-      : { effect: "Removed with its stages and start list.", isPublic: false },
+      : { effect: 'Removed with its stages and start list.', isPublic: false },
   };
 }
 
@@ -161,15 +141,15 @@ export function toSeriesItem(item: SeriesListItem): UnrankedItem {
   return {
     key: String(item.id),
     title: item.name,
-    meta: countOf(item.raceCount, "race", "races"),
+    meta: countOf(item.raceCount, 'race', 'races'),
     newness: item.id,
     badge: null,
     deletion: {
       effect:
         item.raceCount === 0
-          ? "Removed."
+          ? 'Removed.'
           : item.raceCount === 1
-            ? "Removed. Its race is kept, without a series."
+            ? 'Removed. Its race is kept, without a series.'
             : `Removed. Its ${String(item.raceCount)} races are kept, without a series.`,
       isPublic: item.raceCount > 0,
     },
@@ -180,12 +160,12 @@ export function toTeamItem(team: TeamListItem): UnrankedItem {
   return {
     key: String(team.id),
     title: team.name,
-    meta: [team.code, team.country, countOf(team.riderCount, "rider", "riders")]
-      .filter((part) => part !== "")
-      .join(" · "),
+    meta: [team.code, team.country, countOf(team.riderCount, 'rider', 'riders')]
+      .filter(part => part !== '')
+      .join(' · '),
     newness: team.id,
     badge: null,
-    deletion: competitorDeletion(team.isInPublishedRace, "Removed team"),
+    deletion: competitorDeletion(team.isInPublishedRace, 'Removed team'),
   };
 }
 
@@ -193,16 +173,12 @@ export function toRiderItem(rider: RiderListItem, today: string): UnrankedItem {
   return {
     key: String(rider.id),
     title: rider.name,
-    meta: [
-      rider.nationality,
-      String(ageOn(rider.dateOfBirth, today)),
-      rider.teamName ?? "",
-    ]
-      .filter((part) => part !== "")
-      .join(" · "),
+    meta: [rider.nationality, String(ageOn(rider.dateOfBirth, today)), rider.teamName ?? '']
+      .filter(part => part !== '')
+      .join(' · '),
     newness: rider.id,
     badge: null,
-    deletion: competitorDeletion(rider.isInPublishedRace, "Removed rider"),
+    deletion: competitorDeletion(rider.isInPublishedRace, 'Removed rider'),
   };
 }
 
@@ -212,16 +188,13 @@ export function ageOn(dateOfBirth: string, today: string): number {
   return today.slice(5) < dateOfBirth.slice(5) ? years - 1 : years;
 }
 
-function competitorDeletion(
-  isInPublishedRace: boolean,
-  anonymousName: string,
-): DeletionEffect {
+function competitorDeletion(isInPublishedRace: boolean, anonymousName: string): DeletionEffect {
   return isInPublishedRace
     ? {
         effect: `Becomes “${anonymousName}”, with no other details. Results and standings stay the same.`,
         isPublic: true,
       }
-    : { effect: "Removed, and taken off draft start lists.", isPublic: false };
+    : { effect: 'Removed, and taken off draft start lists.', isPublic: false };
 }
 
 function countOf(count: number, one: string, many: string): string {

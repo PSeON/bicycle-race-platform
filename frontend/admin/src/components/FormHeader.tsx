@@ -1,6 +1,6 @@
-import "./FormHeader.scss";
-import type { ReactNode } from "react";
-import { Link, type To } from "react-router";
+import './FormHeader.scss';
+import type { ReactNode } from 'react';
+import { Link, type To } from 'react-router';
 
 type FormHeaderProps = {
   /** The list the item belongs to, as the start of the trail. */
@@ -14,13 +14,7 @@ type FormHeaderProps = {
 };
 
 /** The top of a form: where the item sits, its name, its labels and its actions. */
-export function FormHeader({
-  listTitle,
-  listTo,
-  title,
-  labels,
-  actions,
-}: FormHeaderProps) {
+export function FormHeader({ listTitle, listTo, title, labels, actions }: FormHeaderProps) {
   return (
     <header className="FormHeader">
       <nav className="FormHeader-trail" aria-label="Breadcrumb">
@@ -33,9 +27,7 @@ export function FormHeader({
       <div className="FormHeader-top">
         <h1 className="FormHeader-title">{title}</h1>
         <span className="FormHeader-labels">{labels}</span>
-        {actions !== undefined && (
-          <span className="FormHeader-actions">{actions}</span>
-        )}
+        {actions !== undefined && <span className="FormHeader-actions">{actions}</span>}
       </div>
     </header>
   );

@@ -1,19 +1,14 @@
-import "./DeleteDialog.scss";
-import { useState } from "react";
-import { Button } from "~/atoms/Button";
-import { Checkbox } from "~/atoms/Checkbox";
-import { Field } from "~/atoms/Field";
-import { Notice } from "~/atoms/Notice";
-import { TextField } from "~/atoms/TextField";
-import { Dialog } from "~/components/Dialog";
-import {
-  confirmationWord,
-  deletedText,
-  isConfirmed,
-  type DeletionReport,
-} from "~/deletion";
-import type { EntityKind } from "~/entityKinds";
-import type { ListItem } from "~/listView";
+import './DeleteDialog.scss';
+import { useState } from 'react';
+import { Button } from '~/atoms/Button';
+import { Checkbox } from '~/atoms/Checkbox';
+import { Field } from '~/atoms/Field';
+import { Notice } from '~/atoms/Notice';
+import { TextField } from '~/atoms/TextField';
+import { Dialog } from '~/components/Dialog';
+import { confirmationWord, deletedText, isConfirmed, type DeletionReport } from '~/deletion';
+import type { EntityKind } from '~/entityKinds';
+import type { ListItem } from '~/listView';
 
 type DeleteDialogProps = {
   readonly kind: EntityKind;
@@ -41,7 +36,7 @@ export function DeleteDialog({
   onConfirm,
   onClose,
 }: DeleteDialogProps) {
-  const [typed, setTyped] = useState("");
+  const [typed, setTyped] = useState('');
   const [withCompetitors, setWithCompetitors] = useState(false);
   const word = confirmationWord(items);
   const [only] = items;
@@ -51,7 +46,7 @@ export function DeleteDialog({
       : `${String(items.length)} ${kind.title.toLowerCase()}`;
 
   if (report !== null) {
-    const titles = new Map(items.map((item) => [item.key, item.title]));
+    const titles = new Map(items.map(item => [item.key, item.title]));
     const [first] = report.deleted;
     return (
       <Dialog
@@ -77,7 +72,7 @@ export function DeleteDialog({
           <div className="DeleteDialog-group">
             <p>Also deleted, because they were in no other race:</p>
             <ul className="DeleteDialog-names">
-              {report.alsoDeleted.map((name) => (
+              {report.alsoDeleted.map(name => (
                 <li key={name}>{name}</li>
               ))}
             </ul>
@@ -85,8 +80,7 @@ export function DeleteDialog({
         )}
         {report.gone.length > 0 && (
           <Notice kind="info" title="Already deleted">
-            Someone else deleted{" "}
-            {report.gone.map((key) => titles.get(key) ?? key).join(", ")} first.
+            Someone else deleted {report.gone.map(key => titles.get(key) ?? key).join(', ')} first.
           </Notice>
         )}
         {report.failed.length > 0 && (
@@ -121,7 +115,7 @@ export function DeleteDialog({
             }}
           >
             {isBusy
-              ? "Deleting…"
+              ? 'Deleting…'
               : items.length === 1
                 ? `Delete ${kind.one}`
                 : `Delete ${String(items.length)} ${kind.title.toLowerCase()}`}
@@ -131,7 +125,7 @@ export function DeleteDialog({
     >
       <p>This cannot be undone. The change log keeps who deleted what.</p>
       <ul className="DeleteDialog-items">
-        {items.map((item) => (
+        {items.map(item => (
           <li key={item.key} className="DeleteDialog-item">
             <span className="DeleteDialog-title">{item.title}</span>
             <span className="DeleteDialog-effect">{item.deletion.effect}</span>
@@ -142,7 +136,7 @@ export function DeleteDialog({
         <label className="DeleteDialog-option">
           <Checkbox
             checked={withCompetitors}
-            onChange={(event) => {
+            onChange={event => {
               setWithCompetitors(event.target.checked);
             }}
           />
@@ -157,16 +151,16 @@ export function DeleteDialog({
               : `Fans can see some of them. Type ${word}, the number of items, to confirm.`
           }
         >
-          {(control) => (
+          {control => (
             <TextField
               {...control}
               value={typed}
               autoComplete="off"
-              onChange={(event) => {
+              onChange={event => {
                 setTyped(event.target.value);
               }}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" && canDelete) {
+              onKeyDown={event => {
+                if (event.key === 'Enter' && canDelete) {
                   onConfirm(withCompetitors);
                 }
               }}

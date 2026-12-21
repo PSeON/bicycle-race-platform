@@ -1,6 +1,6 @@
-import "./SectionColumns.scss";
-import type { ReactNode } from "react";
-import { classNames } from "~shared/classNames";
+import './SectionColumns.scss';
+import type { ReactNode } from 'react';
+import { classNames } from '~shared/classNames';
 
 type SectionColumnsProps = {
   readonly children: ReactNode;
@@ -9,13 +9,6 @@ type SectionColumnsProps = {
 };
 
 /** Limits the width of a section and places its panels. */
-export function SectionColumns({
-  children,
-  isSplit = false,
-}: SectionColumnsProps) {
-  return (
-    <div className={classNames("SectionColumns", isSplit && "m-split")}>
-      {children}
-    </div>
-  );
+export function SectionColumns({ children, isSplit = false }: SectionColumnsProps) {
+  return <div className={classNames('SectionColumns', isSplit && 'm-split')}>{children}</div>;
 }

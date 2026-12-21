@@ -1,8 +1,8 @@
-import "./StagePicker.scss";
-import { NavLink } from "react-router";
-import type { ClassificationKind } from "~shared/apiTypes";
-import { VisuallyHidden } from "~/atoms/VisuallyHidden";
-import { paths } from "~/paths";
+import './StagePicker.scss';
+import { NavLink } from 'react-router';
+import type { ClassificationKind } from '~shared/apiTypes';
+import { VisuallyHidden } from '~/atoms/VisuallyHidden';
+import { paths } from '~/paths';
 
 type StagePickerProps = {
   readonly race: string;
@@ -15,7 +15,7 @@ export function StagePicker({ race, kind, stages }: StagePickerProps) {
   return (
     <nav className="StagePicker" aria-label="Standings after stage">
       <span aria-hidden="true">After stage</span>
-      {stages.map((stage) => (
+      {stages.map(stage => (
         <NavLink
           key={stage}
           className="StagePicker-stage"

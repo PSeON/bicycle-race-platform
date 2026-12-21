@@ -1,8 +1,8 @@
-import js from "@eslint/js";
-import { defineConfig } from "eslint/config";
-import reactHooks from "eslint-plugin-react-hooks";
-import tseslint from "typescript-eslint";
-import { createRules } from "../buildTools/eslintRules.js";
+import js from '@eslint/js';
+import { defineConfig } from 'eslint/config';
+import reactHooks from 'eslint-plugin-react-hooks';
+import tseslint from 'typescript-eslint';
+import { createRules } from '../buildTools/eslintRules.js';
 
 export default defineConfig(
   js.configs.recommended,
@@ -11,7 +11,7 @@ export default defineConfig(
   reactHooks.configs.flat.recommended,
   createRules({
     appFolder: import.meta.dirname,
-    otherApp: "fan",
+    otherApp: 'fan',
     untyped: tseslint.configs.disableTypeChecked,
   }),
 );

@@ -1,7 +1,7 @@
-import { Navigate, useLocation, useRouteLoaderData } from "react-router";
-import type { RaceOutput } from "~shared/apiTypes";
-import { EmptyState } from "~/components/EmptyState";
-import { raceRoute } from "~/resultRoutes";
+import { Navigate, useLocation, useRouteLoaderData } from 'react-router';
+import type { RaceOutput } from '~shared/apiTypes';
+import { EmptyState } from '~/components/EmptyState';
+import { raceRoute } from '~/resultRoutes';
 
 /** Opens the stage that most likely needs results: the one in progress, or the latest. */
 export function ResultsStartPage() {
@@ -9,8 +9,8 @@ export function ResultsStartPage() {
   const { search } = useLocation();
   const stages = race?.stages ?? [];
   const stage =
-    stages.find((candidate) => candidate.progress === "in progress") ??
-    stages.findLast((candidate) => candidate.progress === "finished") ??
+    stages.find(candidate => candidate.progress === 'in progress') ??
+    stages.findLast(candidate => candidate.progress === 'finished') ??
     stages[0];
   if (stage === undefined) {
     return (

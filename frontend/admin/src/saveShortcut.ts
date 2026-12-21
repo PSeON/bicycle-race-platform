@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef } from 'react';
 
 /** Ctrl+S, or Cmd+S on a Mac, saves the open form from anywhere in it. */
 export function useSaveShortcut(onSave: () => void, isEnabled: boolean): void {
@@ -11,14 +11,14 @@ export function useSaveShortcut(onSave: () => void, isEnabled: boolean): void {
       return;
     }
     function handleKey(event: KeyboardEvent) {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 's') {
         event.preventDefault();
         saveRef.current();
       }
     }
-    document.addEventListener("keydown", handleKey);
+    document.addEventListener('keydown', handleKey);
     return () => {
-      document.removeEventListener("keydown", handleKey);
+      document.removeEventListener('keydown', handleKey);
     };
   }, [isEnabled]);
 }

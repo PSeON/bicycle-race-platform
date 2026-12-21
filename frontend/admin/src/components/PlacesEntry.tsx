@@ -1,12 +1,12 @@
-import type { KeyboardEvent } from "react";
-import { flushSync } from "react-dom";
-import { TextField } from "~/atoms/TextField";
-import { DataTable } from "~/components/DataTable";
-import { DataTableCell } from "~/components/DataTableCell";
-import { DataTableRow } from "~/components/DataTableRow";
-import { RiderCell } from "~/components/RiderCell";
-import { useEntryFocus } from "~/entryFocus";
-import type { DescribedPlace, PassagesAction } from "~/passagesEntry";
+import type { KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
+import { TextField } from '~/atoms/TextField';
+import { DataTable } from '~/components/DataTable';
+import { DataTableCell } from '~/components/DataTableCell';
+import { DataTableRow } from '~/components/DataTableRow';
+import { RiderCell } from '~/components/RiderCell';
+import { useEntryFocus } from '~/entryFocus';
+import type { DescribedPlace, PassagesAction } from '~/passagesEntry';
 
 type PlacesEntryProps = {
   readonly rows: readonly DescribedPlace[];
@@ -19,21 +19,15 @@ type PlacesEntryProps = {
 };
 
 const columns = [
-  { label: "Place", width: "position" },
-  { label: "No.", width: "startNumber" },
-  { label: "Rider" },
-  { label: "Points", width: "gap", isNumber: true },
-  { label: "Bonus", width: "gap", isNumber: true },
+  { label: 'Place', width: 'position' },
+  { label: 'No.', width: 'startNumber' },
+  { label: 'Rider' },
+  { label: 'Points', width: 'gap', isNumber: true },
+  { label: 'Bonus', width: 'gap', isNumber: true },
 ] as const;
 
 /** The order at a sprint or climb, typed by start number. Only the first riders need a place. */
-export function PlacesEntry({
-  rows,
-  points,
-  bonuses,
-  dispatch,
-  isReadOnly,
-}: PlacesEntryProps) {
+export function PlacesEntry({ rows, points, bonuses, dispatch, isReadOnly }: PlacesEntryProps) {
   const fields = useEntryFocus();
 
   function handleKey(event: KeyboardEvent<HTMLInputElement>, index: number) {
@@ -49,28 +43,25 @@ export function PlacesEntry({
         fields.focus(String(other.row.id));
       }
     };
-    if (
-      event.altKey &&
-      (event.key === "ArrowUp" || event.key === "ArrowDown")
-    ) {
+    if (event.altKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
       event.preventDefault();
       flushSync(() => {
-        dispatch({ type: "move", id, step: event.key === "ArrowUp" ? -1 : 1 });
+        dispatch({ type: 'move', id, step: event.key === 'ArrowUp' ? -1 : 1 });
       });
       fields.focus(String(id));
-    } else if (event.key === "Enter" || event.key === "ArrowDown") {
+    } else if (event.key === 'Enter' || event.key === 'ArrowDown') {
       goTo(index + 1);
-    } else if (event.key === "ArrowUp") {
+    } else if (event.key === 'ArrowUp') {
       goTo(index - 1);
     } else if (
-      (event.key === "Delete" || event.key === "Backspace") &&
-      row.row.number === "" &&
+      (event.key === 'Delete' || event.key === 'Backspace') &&
+      row.row.number === '' &&
       index < rows.length - 1
     ) {
       event.preventDefault();
       const next = rows[index + 1] ?? rows[index - 1];
       flushSync(() => {
-        dispatch({ type: "remove", id });
+        dispatch({ type: 'remove', id });
       });
       if (next !== undefined) {
         fields.focus(String(next.row.id));
@@ -87,9 +78,7 @@ export function PlacesEntry({
         return (
           <DataTableRow
             key={id}
-            state={
-              item.problem !== null ? "invalid" : isNext ? "next" : "normal"
-            }
+            state={item.problem !== null ? 'invalid' : isNext ? 'next' : 'normal'}
           >
             <DataTableCell isMuted>{item.place}</DataTableCell>
             <DataTableCell>
@@ -102,17 +91,15 @@ export function PlacesEntry({
                 readOnly={isReadOnly}
                 isInvalid={item.problem !== null}
                 aria-label={`Start number, place ${String(item.place)}`}
-                aria-describedby={
-                  item.problem !== null ? `place-${id}` : undefined
-                }
-                onChange={(event) => {
+                aria-describedby={item.problem !== null ? `place-${id}` : undefined}
+                onChange={event => {
                   dispatch({
-                    type: "setNumber",
+                    type: 'setNumber',
                     id: item.row.id,
                     text: event.target.value,
                   });
                 }}
-                onKeyDown={(event) => {
+                onKeyDown={event => {
                   handleKey(event, index);
                 }}
               />
@@ -122,16 +109,14 @@ export function PlacesEntry({
                 rider={item.rider}
                 problem={item.problem}
                 problemId={`place-${id}`}
-                hint={isNext && !isReadOnly ? "Type a start number" : ""}
+                hint={isNext && !isReadOnly ? 'Type a start number' : ''}
               />
             </DataTableCell>
             <DataTableCell isNumber isMuted>
-              {points[place] ?? ""}
+              {points[place] ?? ''}
             </DataTableCell>
             <DataTableCell isNumber isMuted>
-              {bonuses[place] === undefined
-                ? ""
-                : `${String(bonuses[place])} s`}
+              {bonuses[place] === undefined ? '' : `${String(bonuses[place])} s`}
             </DataTableCell>
           </DataTableRow>
         );

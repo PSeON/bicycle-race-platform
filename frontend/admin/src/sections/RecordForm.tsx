@@ -1,23 +1,18 @@
-import { useFetcher, type SubmitTarget } from "react-router";
-import type { ApiResult } from "~/adminApi";
-import { Field } from "~/atoms/Field";
-import { TextField } from "~/atoms/TextField";
-import { FormGrid } from "~/components/FormGrid";
-import { FormGridWide } from "~/components/FormGridWide";
-import { FormSection } from "~/components/FormSection";
-import {
-  findMissing,
-  otherMessages,
-  useEditForm,
-  type FormValues,
-} from "~/editForm";
-import { EditForm } from "~/components/EditForm";
+import { useFetcher, type SubmitTarget } from 'react-router';
+import type { ApiResult } from '~/adminApi';
+import { Field } from '~/atoms/Field';
+import { TextField } from '~/atoms/TextField';
+import { FormGrid } from '~/components/FormGrid';
+import { FormGridWide } from '~/components/FormGridWide';
+import { FormSection } from '~/components/FormSection';
+import { findMissing, otherMessages, useEditForm, type FormValues } from '~/editForm';
+import { EditForm } from '~/components/EditForm';
 
 export type RecordField = {
   readonly name: string;
   readonly label: string;
   readonly hint?: string;
-  readonly type?: "text" | "date";
+  readonly type?: 'text' | 'date';
   readonly isOptional?: boolean;
   readonly isWide?: boolean;
   readonly maxLength?: number;
@@ -37,7 +32,7 @@ type RecordFormProps = {
   readonly isNew: boolean;
   readonly toBody: (values: FormValues) => SubmitTarget;
   /** PUT replaces a whole team or rider. PATCH changes the given details of a series. */
-  readonly method: "PUT" | "PATCH";
+  readonly method: 'PUT' | 'PATCH';
 };
 
 /** A form of a few plain fields, for a team, a rider or a series. */
@@ -51,23 +46,18 @@ export function RecordForm({
   method,
 }: RecordFormProps) {
   const fetcher = useFetcher<ApiResult<unknown>>();
-  const isSaving = fetcher.state !== "idle";
-  const problem =
-    !isSaving && fetcher.data?.ok === false ? fetcher.data.problem : null;
+  const isSaving = fetcher.state !== 'idle';
+  const problem = !isSaving && fetcher.data?.ok === false ? fetcher.data.problem : null;
   const form = useEditForm(saved, problem);
 
   function save() {
     const required = Object.fromEntries(
-      fields.flatMap((field) =>
-        field.missing === undefined ? [] : [[field.name, field.missing]],
-      ),
+      fields.flatMap(field => (field.missing === undefined ? [] : [[field.name, field.missing]])),
     );
     const wrong = Object.fromEntries(
-      fields.flatMap((field) => {
-        const value = (form.values[field.name] ?? "").trim();
-        return field.format === undefined ||
-          value === "" ||
-          field.format.pattern.test(value)
+      fields.flatMap(field => {
+        const value = (form.values[field.name] ?? '').trim();
+        return field.format === undefined || value === '' || field.format.pattern.test(value)
           ? []
           : [[field.name, field.format.message]];
       }),
@@ -76,8 +66,8 @@ export function RecordForm({
       return;
     }
     void fetcher.submit(toBody(form.values), {
-      method: isNew ? "POST" : method,
-      encType: "application/json",
+      method: isNew ? 'POST' : method,
+      encType: 'application/json',
     });
   }
 
@@ -86,7 +76,7 @@ export function RecordForm({
       problem={problem}
       otherMessages={otherMessages(
         problem,
-        fields.map((field) => field.name),
+        fields.map(field => field.name),
       )}
       hasChanges={form.hasChanges}
       isSaving={isSaving}
@@ -97,7 +87,7 @@ export function RecordForm({
     >
       <FormSection title={title} description={description}>
         <FormGrid>
-          {fields.map((spec) => {
+          {fields.map(spec => {
             const field = (
               <Field
                 key={spec.name}
@@ -106,19 +96,16 @@ export function RecordForm({
                 error={form.errorFor(spec.name)}
                 isOptional={spec.isOptional ?? false}
               >
-                {(control) => (
+                {control => (
                   <TextField
                     {...control}
-                    type={spec.type ?? "text"}
+                    type={spec.type ?? 'text'}
                     autoComplete="off"
                     maxLength={spec.maxLength}
-                    value={form.values[spec.name] ?? ""}
-                    onChange={(event) => {
+                    value={form.values[spec.name] ?? ''}
+                    onChange={event => {
                       const { value } = event.target;
-                      form.change(
-                        spec.name,
-                        spec.isCode === true ? value.toUpperCase() : value,
-                      );
+                      form.change(spec.name, spec.isCode === true ? value.toUpperCase() : value);
                     }}
                   />
                 )}

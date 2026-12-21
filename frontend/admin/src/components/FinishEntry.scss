@@ -45,7 +45,7 @@
   &::before {
     border: 0 solid var(--color-accent);
     border-inline-end-width: var(--border-thick);
-    content: "";
+    content: '';
     inline-size: 10px;
     inset-block: 0 calc(var(--border-thin) * -1);
     inset-inline-start: var(--space-2);

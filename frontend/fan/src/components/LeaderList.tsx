@@ -1,12 +1,12 @@
-import "./LeaderList.scss";
-import type { StandingsPreview } from "~shared/apiTypes";
-import { JerseyIcon } from "~/atoms/JerseyIcon";
-import { MoreLink } from "~/atoms/MoreLink";
-import { RiderName } from "~/components/RiderName";
-import { StatusNote } from "~/components/StatusNote";
-import { formatScore, isByTime } from "~/components/rankingRows";
-import { classificationNames } from "~/labels";
-import { paths } from "~/paths";
+import './LeaderList.scss';
+import type { StandingsPreview } from '~shared/apiTypes';
+import { JerseyIcon } from '~/atoms/JerseyIcon';
+import { MoreLink } from '~/atoms/MoreLink';
+import { RiderName } from '~/components/RiderName';
+import { StatusNote } from '~/components/StatusNote';
+import { formatScore, isByTime } from '~/components/rankingRows';
+import { classificationNames } from '~/labels';
+import { paths } from '~/paths';
 
 type LeaderListProps = {
   readonly race: string;
@@ -33,7 +33,7 @@ export function LeaderList({ race, standings }: LeaderListProps) {
                 <RiderName race={race} rider={leader.rider} />
                 <strong className="LeaderList-score">
                   {formatScore(kind, leader)}
-                  {!isByTime(kind) && " points"}
+                  {!isByTime(kind) && ' points'}
                 </strong>
               </div>
             ) : (

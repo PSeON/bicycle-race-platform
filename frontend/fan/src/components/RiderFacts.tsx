@@ -1,8 +1,8 @@
-import "./RiderFacts.scss";
-import { Link } from "react-router";
-import type { RiderLink } from "~shared/apiTypes";
-import { StartNumber } from "~/atoms/StartNumber";
-import { paths } from "~/paths";
+import './RiderFacts.scss';
+import { Link } from 'react-router';
+import type { RiderLink } from '~shared/apiTypes';
+import { StartNumber } from '~/atoms/StartNumber';
+import { paths } from '~/paths';
 
 type RiderFactsProps = {
   readonly race: string;
@@ -17,16 +17,13 @@ export function RiderFacts({ race, rider, age }: RiderFactsProps) {
     <div className="RiderFacts">
       <StartNumber number={rider.startNumber} isLarge />
       <p>
-        <Link
-          className="RiderFacts-team"
-          to={paths.team(race, rider.team.slug)}
-        >
+        <Link className="RiderFacts-team" to={paths.team(race, rider.team.slug)}>
           {rider.team.name}
         </Link>
         <br />
-        {[rider.nationality, age === null ? "" : `${String(age)} years old`]
+        {[rider.nationality, age === null ? '' : `${String(age)} years old`]
           .filter(Boolean)
-          .join(" · ")}
+          .join(' · ')}
       </p>
     </div>
   );

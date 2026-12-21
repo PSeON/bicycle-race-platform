@@ -1,4 +1,4 @@
-import type { RaceOutput } from "~shared/apiTypes";
+import type { RaceOutput } from '~shared/apiTypes';
 
 export type StartListRider = {
   readonly startNumber: number;
@@ -13,10 +13,7 @@ export type StageRiders = {
   readonly inRace: ReadonlySet<number>;
 };
 
-export function buildStageRiders(
-  race: RaceOutput,
-  ridersInRace: readonly number[],
-): StageRiders {
+export function buildStageRiders(race: RaceOutput, ridersInRace: readonly number[]): StageRiders {
   const byNumber = new Map<number, StartListRider>();
   for (const team of race.teams) {
     for (const rider of team.riders) {
@@ -31,35 +28,32 @@ export function buildStageRiders(
 }
 
 export type NumberCheck =
-  | { readonly kind: "empty" }
-  | { readonly kind: "problem"; readonly message: string }
-  | { readonly kind: "rider"; readonly rider: StartListRider };
+  | { readonly kind: 'empty' }
+  | { readonly kind: 'problem'; readonly message: string }
+  | { readonly kind: 'rider'; readonly rider: StartListRider };
 
 /** Checks a typed start number against the start list and who is still racing (INT-3). */
-export function checkStartNumber(
-  text: string,
-  riders: StageRiders,
-): NumberCheck {
+export function checkStartNumber(text: string, riders: StageRiders): NumberCheck {
   const trimmed = text.trim();
-  if (trimmed === "") {
-    return { kind: "empty" };
+  if (trimmed === '') {
+    return { kind: 'empty' };
   }
   if (!/^\d{1,4}$/.test(trimmed)) {
-    return { kind: "problem", message: "Type the start number in digits." };
+    return { kind: 'problem', message: 'Type the start number in digits.' };
   }
   const startNumber = Number(trimmed);
   const rider = riders.byNumber.get(startNumber);
   if (rider === undefined) {
     return {
-      kind: "problem",
+      kind: 'problem',
       message: `No. ${String(startNumber)} is not on the start list.`,
     };
   }
   if (!riders.inRace.has(startNumber)) {
     return {
-      kind: "problem",
+      kind: 'problem',
       message: `No. ${String(startNumber)}, ${rider.name}, left the race before this stage.`,
     };
   }
-  return { kind: "rider", rider };
+  return { kind: 'rider', rider };
 }

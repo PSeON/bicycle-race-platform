@@ -1,6 +1,6 @@
-import "./sign-in.scss";
-import { Outlet } from "react-router";
-import { NewReleaseDialog } from "~/components/NewReleaseDialog";
+import './sign-in.scss';
+import { Outlet } from 'react-router';
+import { NewReleaseDialog } from '~/components/NewReleaseDialog';
 
 /** A single card on the page, with the app's name above it. */
 export function SignInLayout() {

@@ -1,5 +1,5 @@
-import "./FormGridWide.scss";
-import type { ReactNode } from "react";
+import './FormGridWide.scss';
+import type { ReactNode } from 'react';
 
 type FormGridWideProps = { readonly children: ReactNode };
 

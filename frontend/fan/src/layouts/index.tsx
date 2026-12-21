@@ -1,9 +1,9 @@
-import "./index.scss";
-import { Outlet, ScrollRestoration } from "react-router";
-import type { Load } from "~/routes";
-import { LiveUpdates } from "~/sections/LiveUpdates";
-import { SiteFooter } from "~/sections/SiteFooter";
-import { SiteHeader } from "~/sections/SiteHeader";
+import './index.scss';
+import { Outlet, ScrollRestoration } from 'react-router';
+import type { Load } from '~/routes';
+import { LiveUpdates } from '~/sections/LiveUpdates';
+import { SiteFooter } from '~/sections/SiteFooter';
+import { SiteHeader } from '~/sections/SiteHeader';
 
 type PageLayoutProps = { readonly load: Load };
 

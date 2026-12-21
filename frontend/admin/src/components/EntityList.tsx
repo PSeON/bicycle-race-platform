@@ -1,16 +1,16 @@
-import "./EntityList.scss";
-import { useEffect, useRef } from "react";
-import type { To } from "react-router";
-import { classNames } from "~shared/classNames";
-import { Button } from "~/atoms/Button";
-import { Checkbox } from "~/atoms/Checkbox";
-import { Count } from "~/atoms/Count";
-import { Icon } from "~/atoms/Icon";
-import { SearchField } from "~/atoms/SearchField";
-import { Select } from "~/atoms/Select";
-import { EntityRows } from "~/components/EntityRows";
-import type { EntityKind } from "~/entityKinds";
-import { sortNames, type ListItem, type SortOrder } from "~/listView";
+import './EntityList.scss';
+import { useEffect, useRef } from 'react';
+import type { To } from 'react-router';
+import { classNames } from '~shared/classNames';
+import { Button } from '~/atoms/Button';
+import { Checkbox } from '~/atoms/Checkbox';
+import { Count } from '~/atoms/Count';
+import { Icon } from '~/atoms/Icon';
+import { SearchField } from '~/atoms/SearchField';
+import { Select } from '~/atoms/Select';
+import { EntityRows } from '~/components/EntityRows';
+import type { EntityKind } from '~/entityKinds';
+import { sortNames, type ListItem, type SortOrder } from '~/listView';
 
 type EntityListProps = {
   readonly kind: EntityKind;
@@ -59,23 +59,20 @@ export function EntityList({
       const target = event.target;
       const isTyping =
         target instanceof HTMLElement &&
-        (target.isContentEditable ||
-          ["INPUT", "SELECT", "TEXTAREA"].includes(target.tagName));
-      if (event.key === "/" && !isTyping && !event.ctrlKey && !event.metaKey) {
+        (target.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(target.tagName));
+      if (event.key === '/' && !isTyping && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
         filter.current?.focus();
       }
     }
-    document.addEventListener("keydown", handleKey);
+    document.addEventListener('keydown', handleKey);
     return () => {
-      document.removeEventListener("keydown", handleKey);
+      document.removeEventListener('keydown', handleKey);
     };
   }, []);
 
   const tickedShown =
-    ticks === undefined
-      ? 0
-      : shown.filter((item) => ticks.keys.has(item.key)).length;
+    ticks === undefined ? 0 : shown.filter(item => ticks.keys.has(item.key)).length;
   const lowerTitle = kind.title.toLowerCase();
 
   return (
@@ -96,13 +93,13 @@ export function EntityList({
             ref={filter}
             label={`Filter ${lowerTitle}`}
             value={query}
-            onChange={(event) => {
+            onChange={event => {
               onQueryChange(event.target.value);
             }}
-            onKeyDown={(event) => {
-              if (event.key === "Escape" && query !== "") {
+            onKeyDown={event => {
+              if (event.key === 'Escape' && query !== '') {
                 event.preventDefault();
-                onQueryChange("");
+                onQueryChange('');
               }
             }}
           />
@@ -111,16 +108,14 @@ export function EntityList({
           <Select
             aria-label="Sort"
             value={sort}
-            onChange={(event) => {
-              const order = kind.sortOrders.find(
-                (option) => option === event.target.value,
-              );
+            onChange={event => {
+              const order = kind.sortOrders.find(option => option === event.target.value);
               if (order !== undefined) {
                 onSortChange(order);
               }
             }}
           >
-            {kind.sortOrders.map((order) => (
+            {kind.sortOrders.map(order => (
               <option key={order} value={order}>
                 {sortNames[order]}
               </option>
@@ -129,12 +124,7 @@ export function EntityList({
         </div>
       </div>
       {ticks !== undefined && (
-        <div
-          className={classNames(
-            "EntityList-bar",
-            ticks.keys.size > 0 && "m-selecting",
-          )}
-        >
+        <div className={classNames('EntityList-bar', ticks.keys.size > 0 && 'm-selecting')}>
           <label className="EntityList-selectAll">
             <Checkbox
               checked={shown.length > 0 && tickedShown === shown.length}
@@ -179,7 +169,7 @@ export function EntityList({
           {...(ticks !== undefined && {
             ticks: {
               keys: ticks.keys,
-              onToggle: (key) => {
+              onToggle: key => {
                 const next = new Set(ticks.keys);
                 if (!next.delete(key)) {
                   next.add(key);
@@ -194,9 +184,7 @@ export function EntityList({
           {total === 0 ? (
             <>
               <p className="EntityList-emptyTitle">No {lowerTitle} yet.</p>
-              {newTo !== undefined && (
-                <p>Create the first {kind.one} with New.</p>
-              )}
+              {newTo !== undefined && <p>Create the first {kind.one} with New.</p>}
             </>
           ) : (
             <>
@@ -207,7 +195,7 @@ export function EntityList({
               <Button
                 isSmall
                 onClick={() => {
-                  onQueryChange("");
+                  onQueryChange('');
                   filter.current?.focus();
                 }}
               >
@@ -221,21 +209,16 @@ export function EntityList({
   );
 }
 
-function selectionText(
-  ticked: number,
-  total: number,
-  shown: number,
-  query: string,
-): string {
+function selectionText(ticked: number, total: number, shown: number, query: string): string {
   if (ticked > 0) {
     return `${format.format(ticked)} of ${format.format(total)} selected`;
   }
   if (shown === 0) {
-    return "No matches";
+    return 'No matches';
   }
-  return query === ""
+  return query === ''
     ? `Select all ${format.format(shown)}`
     : `Select all ${format.format(shown)} shown`;
 }
 
-const format = new Intl.NumberFormat("en-GB");
+const format = new Intl.NumberFormat('en-GB');

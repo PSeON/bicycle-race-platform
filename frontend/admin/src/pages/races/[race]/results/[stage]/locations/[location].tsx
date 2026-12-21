@@ -1,8 +1,8 @@
-import { useReducer, useState } from "react";
-import { useOutletContext, useParams } from "react-router";
-import { EmptyState } from "~/components/EmptyState";
-import { FormSection } from "~/components/FormSection";
-import { PlacesEntry } from "~/components/PlacesEntry";
+import { useReducer, useState } from 'react';
+import { useOutletContext, useParams } from 'react-router';
+import { EmptyState } from '~/components/EmptyState';
+import { FormSection } from '~/components/FormSection';
+import { PlacesEntry } from '~/components/PlacesEntry';
 import {
   describePassages,
   draftFromPassages,
@@ -10,30 +10,21 @@ import {
   passagesToSave,
   placePassageErrors,
   type PassagesAction,
-} from "~/passagesEntry";
-import type { StageResultsContext } from "~/resultRoutes";
-import { useSectionSave } from "~/resultSaving";
-import { ResultForm } from "~/sections/ResultForm";
-import type { ResultsOutput } from "~shared/apiTypes";
+} from '~/passagesEntry';
+import type { StageResultsContext } from '~/resultRoutes';
+import { useSectionSave } from '~/resultSaving';
+import { ResultForm } from '~/sections/ResultForm';
+import type { ResultsOutput } from '~shared/apiTypes';
 
-function savedOrder(
-  results: ResultsOutput,
-  locationId: number,
-): readonly number[] {
-  return (
-    results.passages.find((passage) => passage.locationId === locationId)
-      ?.startNumbers ?? []
-  );
+function savedOrder(results: ResultsOutput, locationId: number): readonly number[] {
+  return results.passages.find(passage => passage.locationId === locationId)?.startNumbers ?? [];
 }
 
 /** The riders who scored at one intermediate sprint or climb, in the order they passed. */
 export function LocationPage() {
-  const { stage, results, riders, readOnlyReason } =
-    useOutletContext<StageResultsContext>();
+  const { stage, results, riders, readOnlyReason } = useOutletContext<StageResultsContext>();
   const locationId = Number(useParams().location);
-  const location = stage.locations.find(
-    (candidate) => candidate.id === locationId,
-  );
+  const location = stage.locations.find(candidate => candidate.id === locationId);
   const [draft, dispatch] = useReducer(
     passagesReducer,
     savedOrder(results, locationId),
@@ -47,17 +38,17 @@ export function LocationPage() {
   const save = useSectionSave({
     results,
     hasChanges,
-    onLoad: (saved) => {
+    onLoad: saved => {
       dispatch({
-        type: "reset",
+        type: 'reset',
         draft: draftFromPassages(savedOrder(saved, locationId)),
       });
       setHasChanges(false);
       setOtherProblems([]);
     },
-    onProblem: (problem) => {
+    onProblem: problem => {
       const { placed, unplaced } = placePassageErrors(problem.fields, rowIds);
-      dispatch({ type: "showServerErrors", errors: placed });
+      dispatch({ type: 'showServerErrors', errors: placed });
       setOtherProblems(unplaced);
     },
   });
@@ -75,11 +66,8 @@ export function LocationPage() {
     dispatch(action);
   }
 
-  const kind = location.kind === "sprint" ? "sprint" : "climb";
-  const category =
-    location.climbCategory === null
-      ? ""
-      : `, category ${location.climbCategory}`;
+  const kind = location.kind === 'sprint' ? 'sprint' : 'climb';
+  const category = location.climbCategory === null ? '' : `, category ${location.climbCategory}`;
   return (
     <ResultForm
       results={results}
@@ -94,7 +82,7 @@ export function LocationPage() {
           return null;
         }
         setRowIds(toSave.rowIds);
-        return (version) => ({ version, startNumbers: toSave.startNumbers });
+        return version => ({ version, startNumbers: toSave.startNumbers });
       }}
       onDiscard={save.loadSaved}
     >

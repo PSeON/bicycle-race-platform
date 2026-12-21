@@ -1,4 +1,4 @@
-import type { ShouldRevalidateFunction } from "react-router";
+import type { ShouldRevalidateFunction } from 'react-router';
 
 /**
  * Keeps a whole list loaded while only the filter or sort order in the address changes, so
@@ -11,9 +11,6 @@ export const keepWhileSearching: ShouldRevalidateFunction = ({
   defaultShouldRevalidate,
 }) => {
   const onlySearchChanged =
-    currentUrl.pathname === nextUrl.pathname &&
-    currentUrl.search !== nextUrl.search;
-  return formMethod === undefined && onlySearchChanged
-    ? false
-    : defaultShouldRevalidate;
+    currentUrl.pathname === nextUrl.pathname && currentUrl.search !== nextUrl.search;
+  return formMethod === undefined && onlySearchChanged ? false : defaultShouldRevalidate;
 };

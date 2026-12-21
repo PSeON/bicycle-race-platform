@@ -1,5 +1,5 @@
-import "./Dialog.scss";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import './Dialog.scss';
+import { useEffect, useId, useRef, type ReactNode } from 'react';
 
 type DialogProps = {
   readonly isOpen: boolean;
@@ -12,13 +12,7 @@ type DialogProps = {
 };
 
 /** A question or form that blocks the page until it is answered (UI-12). */
-export function Dialog({
-  isOpen,
-  title,
-  children,
-  actions,
-  onCancel,
-}: DialogProps) {
+export function Dialog({ isOpen, title, children, actions, onCancel }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -40,7 +34,7 @@ export function Dialog({
       ref={ref}
       className="Dialog"
       aria-labelledby={titleId}
-      onCancel={(event) => {
+      onCancel={event => {
         event.preventDefault();
         onCancel?.();
       }}
@@ -51,9 +45,7 @@ export function Dialog({
             {title}
           </h2>
           <div className="Dialog-body">{children}</div>
-          {actions !== undefined && (
-            <div className="Dialog-actions">{actions}</div>
-          )}
+          {actions !== undefined && <div className="Dialog-actions">{actions}</div>}
         </>
       )}
     </dialog>

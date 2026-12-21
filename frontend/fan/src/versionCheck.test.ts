@@ -1,10 +1,5 @@
-import { expect, test } from "vitest";
-import {
-  createVersionCheck,
-  readShownRace,
-  readVersion,
-  staleAfter,
-} from "~/versionCheck";
+import { expect, test } from 'vitest';
+import { createVersionCheck, readShownRace, readVersion, staleAfter } from '~/versionCheck';
 
 type Page = {
   time: number;
@@ -19,16 +14,14 @@ function createPage(answers: (number | Error)[]) {
   const check = createVersionCheck({
     shownVersion: 7,
     loadVersion: () => {
-      const answer = answers.shift() ?? new Error("No answer.");
-      return answer instanceof Error
-        ? Promise.reject(answer)
-        : Promise.resolve(answer);
+      const answer = answers.shift() ?? new Error('No answer.');
+      return answer instanceof Error ? Promise.reject(answer) : Promise.resolve(answer);
     },
     reload: () => {
       page.reloads += 1;
       return Promise.resolve();
     },
-    onStale: (currentAt) => {
+    onStale: currentAt => {
       page.staleSince = currentAt;
     },
     onCurrent: () => {
@@ -40,7 +33,7 @@ function createPage(answers: (number | Error)[]) {
   return Object.assign(page, { check: () => check(signal) });
 }
 
-test("the page reloads only when the version changes", async () => {
+test('the page reloads only when the version changes', async () => {
   const page = createPage([7, 7, 8]);
   await page.check();
   await page.check();
@@ -50,7 +43,7 @@ test("the page reloads only when the version changes", async () => {
   expect(page.staleSince).toBeNull();
 });
 
-test("failed requests mark the page as stale only after a while", async () => {
+test('failed requests mark the page as stale only after a while', async () => {
   const page = createPage([7, new Error(), new Error(), new Error()]);
   page.time = 1000;
   await page.check();
@@ -63,7 +56,7 @@ test("failed requests mark the page as stale only after a while", async () => {
   expect(page.staleSince).toBe(1000);
 });
 
-test("a successful request removes the stale mark", async () => {
+test('a successful request removes the stale mark', async () => {
   const page = createPage([new Error(), 7]);
   page.time = staleAfter;
   await page.check();
@@ -72,7 +65,7 @@ test("a successful request removes the stale mark", async () => {
   expect(page.staleSince).toBeNull();
 });
 
-test("a newer version that does not load marks the page as stale", async () => {
+test('a newer version that does not load marks the page as stale', async () => {
   const page = createPage([8, 8, 8]);
   page.time = 5000;
   await page.check();
@@ -86,7 +79,7 @@ test("a newer version that does not load marks the page as stale", async () => {
   expect(page.staleSince).toBe(0);
 });
 
-test("a page shown again after a long time is not marked stale while it reloads", async () => {
+test('a page shown again after a long time is not marked stale while it reloads', async () => {
   const page = createPage([8]);
   page.time = staleAfter * 10;
   await page.check();
@@ -94,7 +87,7 @@ test("a page shown again after a long time is not marked stale while it reloads"
   expect(page.staleSince).toBeNull();
 });
 
-test("a slow request does not overlap with the next poll", async () => {
+test('a slow request does not overlap with the next poll', async () => {
   const { promise, resolve } = Promise.withResolvers<number>();
   let loads = 0;
   let checks = 0;
@@ -122,25 +115,25 @@ test("a slow request does not overlap with the next poll", async () => {
   expect(checks).toBe(1);
 });
 
-test("the race and its version are read from any page of a race", () => {
-  const race = { slug: "tour", version: 3, progress: "in progress" };
+test('the race and its version are read from any page of a race', () => {
+  const race = { slug: 'tour', version: 3, progress: 'in progress' };
   expect(readShownRace({ race, stage: {} })).toEqual({
-    slug: "tour",
+    slug: 'tour',
     version: 3,
     isLive: true,
   });
-  expect(readShownRace({ race: { ...race, progress: "finished" } })).toEqual({
-    slug: "tour",
+  expect(readShownRace({ race: { ...race, progress: 'finished' } })).toEqual({
+    slug: 'tour',
     version: 3,
     isLive: false,
   });
   // The list of races has no single race.
-  expect(readShownRace([{ slug: "tour" }])).toBeNull();
+  expect(readShownRace([{ slug: 'tour' }])).toBeNull();
   expect(readShownRace(undefined)).toBeNull();
 });
 
-test("a version answer must contain a number", () => {
+test('a version answer must contain a number', () => {
   expect(readVersion({ version: 12 })).toBe(12);
-  expect(() => readVersion({ version: "12" })).toThrow();
+  expect(() => readVersion({ version: '12' })).toThrow();
   expect(() => readVersion(null)).toThrow();
 });

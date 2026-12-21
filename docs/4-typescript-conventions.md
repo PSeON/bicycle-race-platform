@@ -11,7 +11,7 @@ These are the rules for both frontend applications. Their [structure](./3-archit
 | Packages      | npm                           | `fan` and `admin` each have their own `package.json` and lock file. Images install with `npm ci` (OPS-4)  |
 | Type checking | TypeScript 6                  | `tsc --noEmit` runs before every build, because Vite does not check types                                 |
 | Linting       | ESLint with typescript-eslint | Strict type-aware rules and the React rules. It also stops imports between `fan` and `admin`. No warnings |
-| Formatting    | Prettier                      | Default settings, also for SCSS, JSON and HTML                                                            |
+| Formatting    | Prettier                      | Shared settings in `frontend/package.json`, also for SCSS, JSON and HTML                                  |
 | Tests         | Vitest                        |                                                                                                           |
 
 **Why not newer tools.** TypeScript 7 is much faster, but typescript-eslint did not support it when we last checked. Version 6 has the same strict defaults, so moving later should be easy. Oxlint and Oxfmt were tried first and crash on the developer's computer, probably because its processor lacks AVX2 instructions.
@@ -24,7 +24,7 @@ These are the rules for both frontend applications. Their [structure](./3-archit
 
 - **`fan` and `admin` are complete on their own.** Each lists every package it uses, including the tools for checks. Update both together, unless there is a reason not to.
 - **`shared` and `buildTools` are source code without packages.** Each application compiles and tests them with its own versions.
-- **Settings used by both** are in `frontend/tsconfig.base.json` and `frontend/buildTools/eslintRules.js`.
+- **Settings used by both** are in `frontend/tsconfig.base.json`, `frontend/package.json` (Prettier) and `frontend/buildTools/eslintRules.js`. This `package.json` lists no packages, so nothing is installed from it.
 - **Checks run in the development containers**, so everyone uses the same versions. The commands are in the [README](../README.md#develop).
 
 ## Install scripts are disabled
@@ -76,15 +76,15 @@ The few build files that use Node.js itself are not type-checked, because that w
 
 - **No `any`.** Use `unknown` and narrow it. Avoid `as` and `!`, which silence the compiler instead of proving something. `as const` and `satisfies` are fine.
 - **Never write API types by hand.** Derive them from the generated file.
-- **No `enum` or `namespace`.** Use unions of text values: `"provisional" | "official"`.
+- **No `enum` or `namespace`.** Use unions of text values: `'provisional' | 'official'`.
 - **Model states as a union**, so impossible combinations cannot be written:
 
 ```ts
 type SaveState =
-  | { status: "idle" }
-  | { status: "saving" }
-  | { status: "conflict"; currentVersion: number }
-  | { status: "invalid"; fields: FieldError[] };
+  | { status: 'idle' }
+  | { status: 'saving' }
+  | { status: 'conflict'; currentVersion: number }
+  | { status: 'invalid'; fields: FieldError[] };
 ```
 
 - **Handle every case.** A `switch` over a union ends with a `never` check, so a new case fails to compile.
@@ -106,7 +106,7 @@ type SaveState =
 - **Types use `PascalCase`, functions and variables use `camelCase`.** The only exception is a component: it is a function, but React requires a capital letter. Constants are not written in `UPPER_CASE`, and types have no prefix such as `IRace` or `TRace`.
 - Properties use `camelCase` too, which matches the JSON of our API. Names in the generated API types stay as generated.
 - Folders use `camelCase`, except the address parameters in `pages` and `layouts`, such as `[race]`. Style files are covered in [CSS conventions](./4-css-conventions.md#files). Names required by a tool, such as `vite.config.ts`, stay as they are.
-- **Imports use absolute paths.** `~/` is the `src` folder of the application, and `~shared/` is `shared`, such as `import { RaceCard } from "~/components/RaceCard"`. Only a component's own style file is imported as `"./RaceCard.scss"`. ESLint reports other relative imports.
+- **Imports use absolute paths.** `~/` is the `src` folder of the application, and `~shared/` is `shared`, such as `import { RaceCard } from '~/components/RaceCard'`. Only a component's own style file is imported as `'./RaceCard.scss'`. ESLint reports other relative imports.
 - **Code in `shared` uses only `~shared/`**, because `~/` means a different folder in each application. Build and configuration files keep relative paths, because Node.js runs them directly.
 - Use named exports. Import directly from the file, without `index.ts` files that only re-export. The `index.tsx` files of [pages and layouts](#pages-and-layouts-follow-nextjs) are pages, not re-exports.
 - `fan` and `admin` may import from `shared`, never from each other. `shared` imports from neither.
@@ -156,7 +156,7 @@ layouts/
   index.tsx, index.scss              around every address
 ```
 
-- **The component inside keeps its own name**, such as `export function RiderPage`, and it must still be [unique](#unique-component-names). Import it by its path: `import { RiderPage } from "~/pages/races/[race]/riders/[rider]"`.
+- **The component inside keeps its own name**, such as `export function RiderPage`, and it must still be [unique](#unique-component-names). Import it by its path: `import { RiderPage } from '~/pages/races/[race]/riders/[rider]'`.
 - **These `index.tsx` files are pages, not files that re-export**, so the rule against such files does not apply to them.
 - **Only the files follow Next.js, not its routing.** `routes.ts` is still the list of routes. It gives each address its page, layout and the API address of its loader. Moving a file does not change an address, so a new page needs both its file and an entry in `routes.ts`.
 - **In a terminal, quote paths with brackets**, such as `"pages/races/[race]/index.tsx"`, because shells treat brackets as patterns.
@@ -211,7 +211,7 @@ Test files and the entry file `main.tsx`, which defines no component, are not ch
 
 - Only `shared` formats them. Components never build such text themselves.
 - Use `Intl.DateTimeFormat` for dates and start times. Race times and gaps have their own function, because "0:42" is a cycling format, not a language setting.
-- Keep calendar days as text (`"2026-07-04"`) until they are formatted in UTC. `new Date("2026-07-04")` shown in local time can display the previous day.
+- Keep calendar days as text (`'2026-07-04'`) until they are formatted in UTC. `new Date('2026-07-04')` shown in local time can display the previous day.
 - Do not use `Temporal` yet. It reached all major browsers only in December 2026, so the [supported versions](./2-core-requirements.md#reliability-and-operations) do not all have it.
 
 ## Accessibility and safety

@@ -1,5 +1,5 @@
-import "./VisuallyHidden.scss";
-import type { ReactNode } from "react";
+import './VisuallyHidden.scss';
+import type { ReactNode } from 'react';
 
 type VisuallyHiddenProps = { readonly children: ReactNode };
 

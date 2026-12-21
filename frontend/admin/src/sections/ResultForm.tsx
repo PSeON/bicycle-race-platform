@@ -1,14 +1,14 @@
-import "./ResultForm.scss";
-import { useRef, useState, type ReactNode } from "react";
-import { flushSync } from "react-dom";
-import type { ResultsOutput } from "~shared/apiTypes";
-import { Button } from "~/atoms/Button";
-import { Notice } from "~/atoms/Notice";
-import { Dialog } from "~/components/Dialog";
-import { LeaveGuard } from "~/components/LeaveGuard";
-import { SaveBar } from "~/components/SaveBar";
-import type { SaveBody, SectionSave } from "~/resultSaving";
-import { useSaveShortcut } from "~/saveShortcut";
+import './ResultForm.scss';
+import { useRef, useState, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
+import type { ResultsOutput } from '~shared/apiTypes';
+import { Button } from '~/atoms/Button';
+import { Notice } from '~/atoms/Notice';
+import { Dialog } from '~/components/Dialog';
+import { LeaveGuard } from '~/components/LeaveGuard';
+import { SaveBar } from '~/components/SaveBar';
+import type { SaveBody, SectionSave } from '~/resultSaving';
+import { useSaveShortcut } from '~/saveShortcut';
 
 type ResultFormProps = {
   readonly results: ResultsOutput;
@@ -44,20 +44,17 @@ export function ResultForm({
   const form = useRef<HTMLDivElement>(null);
   const [correction, setCorrection] = useState<SaveBody | null>(null);
   const [, setAttempts] = useState(0);
-  const isOfficial =
-    results.status === "official" || results.status === "official, corrected";
+  const isOfficial = results.status === 'official' || results.status === 'official, corrected';
 
   function handleSave() {
     const body = prepare();
     if (body === null) {
       // Shows the problems that preparing found, before looking for the first one.
       flushSync(() => {
-        setAttempts((count) => count + 1);
+        setAttempts(count => count + 1);
       });
       // After a failed save, the focus goes to the first thing to fix.
-      form.current
-        ?.querySelector<HTMLElement>('[aria-invalid="true"], [data-blocker]')
-        ?.focus();
+      form.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-blocker]')?.focus();
       return;
     }
     if (isOfficial) {
@@ -73,7 +70,7 @@ export function ResultForm({
   return (
     <div className="ResultForm" ref={form}>
       {readOnlyReason !== null && <Notice>{readOnlyReason}</Notice>}
-      {problem?.kind === "conflict" && (
+      {problem?.kind === 'conflict' && (
         <Notice
           kind="warning"
           title="Someone else saved these results while you were working"
@@ -88,21 +85,19 @@ export function ResultForm({
             </>
           }
         >
-          Nothing was overwritten, and your entries are still here. Loading the
-          saved results discards your entries.
+          Nothing was overwritten, and your entries are still here. Loading the saved results
+          discards your entries.
         </Notice>
       )}
-      {problem !== null &&
-        problem.kind !== "conflict" &&
-        problem.kind !== "invalid" && (
-          <Notice kind="error" title="The results were not saved">
-            {problem.message}
-          </Notice>
-        )}
-      {(problem?.kind === "invalid" || otherProblems.length > 0) && (
+      {problem !== null && problem.kind !== 'conflict' && problem.kind !== 'invalid' && (
+        <Notice kind="error" title="The results were not saved">
+          {problem.message}
+        </Notice>
+      )}
+      {(problem?.kind === 'invalid' || otherProblems.length > 0) && (
         <Notice kind="error" title="The results were not saved">
           Some entries need attention. The messages are next to them.
-          {otherProblems.map((message) => (
+          {otherProblems.map(message => (
             <span key={message} className="ResultForm-problem">
               {message}
             </span>
@@ -151,9 +146,9 @@ export function ResultForm({
         }
       >
         <p>
-          These results are official. Saving marks them as corrected: fans see
-          “Official, corrected” with the time of this change, and the standings
-          of this stage and the later ones are worked out again.
+          These results are official. Saving marks them as corrected: fans see “Official, corrected”
+          with the time of this change, and the standings of this stage and the later ones are
+          worked out again.
         </p>
       </Dialog>
     </div>

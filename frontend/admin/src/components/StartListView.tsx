@@ -1,15 +1,12 @@
-import type { RaceOutput } from "~shared/apiTypes";
-import { StartNumber } from "~/atoms/StartNumber";
-import { DataTable } from "~/components/DataTable";
-import { DataTableCell } from "~/components/DataTableCell";
-import { DataTableRow } from "~/components/DataTableRow";
-import { EmptyState } from "~/components/EmptyState";
-import { FormSection } from "~/components/FormSection";
+import type { RaceOutput } from '~shared/apiTypes';
+import { StartNumber } from '~/atoms/StartNumber';
+import { DataTable } from '~/components/DataTable';
+import { DataTableCell } from '~/components/DataTableCell';
+import { DataTableRow } from '~/components/DataTableRow';
+import { EmptyState } from '~/components/EmptyState';
+import { FormSection } from '~/components/FormSection';
 
-const readOnlyColumns = [
-  { label: "No.", width: "startNumber" },
-  { label: "Rider" },
-] as const;
+const readOnlyColumns = [{ label: 'No.', width: 'startNumber' }, { label: 'Rider' }] as const;
 
 /** The start list of a race as it is saved, for those who cannot change it. */
 export function StartListView({ race }: { readonly race: RaceOutput }) {
@@ -22,15 +19,10 @@ export function StartListView({ race }: { readonly race: RaceOutput }) {
   }
   return (
     <>
-      {race.teams.map((team) => (
-        <FormSection
-          key={team.teamId}
-          title={team.name}
-          description={team.code}
-          isFlush
-        >
+      {race.teams.map(team => (
+        <FormSection key={team.teamId} title={team.name} description={team.code} isFlush>
           <DataTable columns={readOnlyColumns}>
-            {team.riders.map((rider) => (
+            {team.riders.map(rider => (
               <DataTableRow key={rider.riderId}>
                 <DataTableCell>
                   <StartNumber number={rider.startNumber} />

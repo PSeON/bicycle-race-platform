@@ -1,11 +1,11 @@
-import "./ListRow.scss";
-import type { CSSProperties } from "react";
-import { Link, type To } from "react-router";
-import { classNames } from "~shared/classNames";
-import { Checkbox } from "~/atoms/Checkbox";
-import { ProgressLabel } from "~/atoms/ProgressLabel";
-import { PublicationLabel } from "~/atoms/PublicationLabel";
-import { rowHeight, type ListItem } from "~/listView";
+import './ListRow.scss';
+import type { CSSProperties } from 'react';
+import { Link, type To } from 'react-router';
+import { classNames } from '~shared/classNames';
+import { Checkbox } from '~/atoms/Checkbox';
+import { ProgressLabel } from '~/atoms/ProgressLabel';
+import { PublicationLabel } from '~/atoms/PublicationLabel';
+import { rowHeight, type ListItem } from '~/listView';
 
 type ListRowProps = {
   readonly item: ListItem;
@@ -26,21 +26,12 @@ type ListRowProps = {
 };
 
 /** One item in a list: a checkbox, two lines and a label. Always exactly 56 px high. */
-export function ListRow({
-  item,
-  index,
-  count,
-  to,
-  isOpen,
-  isActive,
-  tick,
-  onFocus,
-}: ListRowProps) {
+export function ListRow({ item, index, count, to, isOpen, isActive, tick, onFocus }: ListRowProps) {
   // The place of a row in a virtual list is known only while scrolling, so it cannot be a class.
   const place: CSSProperties = { insetBlockStart: index * rowHeight };
   return (
     <li
-      className={classNames("ListRow", isOpen && "m-open")}
+      className={classNames('ListRow', isOpen && 'm-open')}
       style={place}
       aria-setsize={count}
       aria-posinset={index + 1}
@@ -61,7 +52,7 @@ export function ListRow({
         className="ListRow-link"
         to={to}
         tabIndex={isActive ? 0 : -1}
-        aria-current={isOpen ? "page" : undefined}
+        aria-current={isOpen ? 'page' : undefined}
         title={item.title}
         data-row-link
         onFocus={onFocus}
@@ -72,7 +63,7 @@ export function ListRow({
         </span>
         {item.badge !== null && (
           <span className="ListRow-end">
-            {item.badge.kind === "draft" ? (
+            {item.badge.kind === 'draft' ? (
               <PublicationLabel state="draft" />
             ) : (
               <ProgressLabel progress={item.badge.progress} />

@@ -1,5 +1,5 @@
-import "./index.scss";
-import { Fragment, useState } from "react";
+import './index.scss';
+import { Fragment, useState } from 'react';
 import {
   Outlet,
   useFetcher,
@@ -8,20 +8,20 @@ import {
   useNavigate,
   useParams,
   useRouteLoaderData,
-} from "react-router";
-import type { RaceOutput, ResultsOutput } from "~shared/apiTypes";
-import type { ApiResult } from "~/adminApi";
-import { Button } from "~/atoms/Button";
-import { Notice } from "~/atoms/Notice";
-import { ProgressLabel } from "~/atoms/ProgressLabel";
-import { ResultStatusLabel } from "~/atoms/ResultStatusLabel";
-import { Select } from "~/atoms/Select";
-import { Dialog } from "~/components/Dialog";
-import { TabLink } from "~/components/TabLink";
-import { Tabs } from "~/components/Tabs";
-import { raceRoute, type StageResultsContext } from "~/resultRoutes";
-import { useUser } from "~/session";
-import { buildStageRiders } from "~/startList";
+} from 'react-router';
+import type { RaceOutput, ResultsOutput } from '~shared/apiTypes';
+import type { ApiResult } from '~/adminApi';
+import { Button } from '~/atoms/Button';
+import { Notice } from '~/atoms/Notice';
+import { ProgressLabel } from '~/atoms/ProgressLabel';
+import { ResultStatusLabel } from '~/atoms/ResultStatusLabel';
+import { Select } from '~/atoms/Select';
+import { Dialog } from '~/components/Dialog';
+import { TabLink } from '~/components/TabLink';
+import { Tabs } from '~/components/Tabs';
+import { raceRoute, type StageResultsContext } from '~/resultRoutes';
+import { useUser } from '~/session';
+import { buildStageRiders } from '~/startList';
 
 /** The results of one stage: which stage, how final they are, and a tab for each section. */
 export function StageResultsLayout() {
@@ -33,7 +33,7 @@ export function StageResultsLayout() {
   const confirmation = useFetcher<ApiResult<ResultsOutput>>();
   const [isConfirming, setIsConfirming] = useState(false);
   const [handled, setHandled] = useState(confirmation.data);
-  if (confirmation.state === "idle" && confirmation.data !== handled) {
+  if (confirmation.state === 'idle' && confirmation.data !== handled) {
     setHandled(confirmation.data);
     if (confirmation.data?.ok === true) {
       setIsConfirming(false);
@@ -41,20 +41,18 @@ export function StageResultsLayout() {
   }
 
   const stageNumber = Number(useParams().stage);
-  const stage = race?.stages.find(
-    (candidate) => candidate.number === stageNumber,
-  );
+  const stage = race?.stages.find(candidate => candidate.number === stageNumber);
   if (race === undefined || stage === undefined) {
-    throw new Error("This stage is not part of the race.");
+    throw new Error('This stage is not part of the race.');
   }
 
-  const isCommissaire = user.role === "commissaire";
+  const isCommissaire = user.role === 'commissaire';
   const readOnlyReason = !isCommissaire
-    ? "Only commissaires record results. These are the results as they were last saved."
-    : stage.progress === "upcoming"
-      ? "Results can be recorded once the stage is in progress."
-      : stage.progress === "cancelled"
-        ? "This stage was cancelled, so it has no results."
+    ? 'Only commissaires record results. These are the results as they were last saved.'
+    : stage.progress === 'upcoming'
+      ? 'Results can be recorded once the stage is in progress.'
+      : stage.progress === 'cancelled'
+        ? 'This stage was cancelled, so it has no results.'
         : null;
   const context: StageResultsContext = {
     race,
@@ -64,14 +62,13 @@ export function StageResultsLayout() {
     readOnlyReason,
   };
   const confirmBlocker =
-    stage.progress !== "finished"
-      ? "Results can be confirmed once the organiser has marked the stage as finished."
+    stage.progress !== 'finished'
+      ? 'Results can be confirmed once the organiser has marked the stage as finished.'
       : !results.isFinishRecorded
-        ? "Record the finish before confirming the results."
+        ? 'Record the finish before confirming the results.'
         : null;
   const base = `/races/${encodeURIComponent(race.slug)}/results/${String(stage.number)}`;
-  const problem =
-    confirmation.data?.ok === false ? confirmation.data.problem : null;
+  const problem = confirmation.data?.ok === false ? confirmation.data.problem : null;
 
   return (
     <div className="StageResultsLayout">
@@ -80,13 +77,13 @@ export function StageResultsLayout() {
           <Select
             aria-label="Stage"
             value={stage.number}
-            onChange={(event) => {
+            onChange={event => {
               void navigate(
                 `/races/${encodeURIComponent(race.slug)}/results/${event.target.value}${search}`,
               );
             }}
           >
-            {race.stages.map((option) => (
+            {race.stages.map(option => (
               <option key={option.id} value={option.number}>
                 {`Stage ${String(option.number)} · ${option.startCity} – ${option.finishCity}`}
               </option>
@@ -100,7 +97,7 @@ export function StageResultsLayout() {
           <ResultStatusLabel status={results.status} />
         )}
         <span className="StageResultsLayout-spacer" />
-        {isCommissaire && results.status === "provisional" && (
+        {isCommissaire && results.status === 'provisional' && (
           <Button
             look="primary"
             disabled={confirmBlocker !== null}
@@ -117,12 +114,9 @@ export function StageResultsLayout() {
         <TabLink to={`${base}${search}`} isEnd>
           Finish
         </TabLink>
-        {stage.locations.map((location) => (
-          <TabLink
-            key={location.id}
-            to={`${base}/locations/${String(location.id)}${search}`}
-          >
-            {`${location.kind === "sprint" ? "Sprint" : "Climb"}: ${location.name}`}
+        {stage.locations.map(location => (
+          <TabLink key={location.id} to={`${base}/locations/${String(location.id)}${search}`}>
+            {`${location.kind === 'sprint' ? 'Sprint' : 'Climb'}: ${location.name}`}
           </TabLink>
         ))}
         <TabLink to={`${base}/withdrawals${search}`}>Out of the race</TabLink>
@@ -149,11 +143,11 @@ export function StageResultsLayout() {
             </Button>
             <Button
               look="primary"
-              disabled={confirmation.state !== "idle"}
+              disabled={confirmation.state !== 'idle'}
               onClick={() => {
                 void confirmation.submit(
                   { version: results.version },
-                  { method: "POST", encType: "application/json", action: base },
+                  { method: 'POST', encType: 'application/json', action: base },
                 );
               }}
             >
@@ -163,14 +157,13 @@ export function StageResultsLayout() {
         }
       >
         <p>
-          The finish, the sprints, the climbs and the penalties of this stage
-          all become official together. Fans see them as official, and any later
-          change marks them as corrected.
+          The finish, the sprints, the climbs and the penalties of this stage all become official
+          together. Fans see them as official, and any later change marks them as corrected.
         </p>
         {problem !== null && (
           <Notice kind="error">
-            {problem.kind === "conflict"
-              ? "Someone else changed these results since you opened them. Check them, then confirm again."
+            {problem.kind === 'conflict'
+              ? 'Someone else changed these results since you opened them. Check them, then confirm again.'
               : problem.message}
           </Notice>
         )}

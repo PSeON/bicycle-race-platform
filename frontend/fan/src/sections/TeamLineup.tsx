@@ -1,8 +1,8 @@
-import type { TeamAnswer } from "~shared/apiTypes";
-import { Panel } from "~/components/Panel";
-import { SectionColumns } from "~/components/SectionColumns";
-import { StatusNote } from "~/components/StatusNote";
-import { TeamRiders } from "~/components/TeamRiders";
+import type { TeamAnswer } from '~shared/apiTypes';
+import { Panel } from '~/components/Panel';
+import { SectionColumns } from '~/components/SectionColumns';
+import { StatusNote } from '~/components/StatusNote';
+import { TeamRiders } from '~/components/TeamRiders';
 
 type TeamLineupProps = { readonly answer: TeamAnswer };
 
@@ -13,22 +13,10 @@ export function TeamLineup({ answer }: TeamLineupProps) {
   return (
     <SectionColumns>
       <Panel
-        title={
-          afterStage === null
-            ? "Riders"
-            : `Riders after stage ${String(afterStage)}`
-        }
-        note={
-          answer.standingsStatus !== null && (
-            <StatusNote status={answer.standingsStatus} />
-          )
-        }
+        title={afterStage === null ? 'Riders' : `Riders after stage ${String(afterStage)}`}
+        note={answer.standingsStatus !== null && <StatusNote status={answer.standingsStatus} />}
       >
-        <TeamRiders
-          race={race.slug}
-          kinds={race.classifications}
-          riders={riders}
-        />
+        <TeamRiders race={race.slug} kinds={race.classifications} riders={riders} />
       </Panel>
     </SectionColumns>
   );

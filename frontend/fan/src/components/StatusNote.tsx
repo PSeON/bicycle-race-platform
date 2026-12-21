@@ -1,7 +1,7 @@
-import "./StatusNote.scss";
-import type { ResultStatus } from "~shared/apiTypes";
-import { formatMoment } from "~shared/formatting/dates";
-import { ResultStatusLabel } from "~/atoms/ResultStatusLabel";
+import './StatusNote.scss';
+import type { ResultStatus } from '~shared/apiTypes';
+import { formatMoment } from '~shared/formatting/dates';
+import { ResultStatusLabel } from '~/atoms/ResultStatusLabel';
 
 type StatusNoteProps = {
   readonly status: ResultStatus;
@@ -12,7 +12,7 @@ type StatusNoteProps = {
 export function StatusNote({ status, changedAt }: StatusNoteProps) {
   return (
     <span className="StatusNote">
-      {status === "official, corrected" && changedAt != null && (
+      {status === 'official, corrected' && changedAt != null && (
         <span className="StatusNote-change">
           Changed <time dateTime={changedAt}>{formatMoment(changedAt)}</time>
         </span>

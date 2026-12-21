@@ -1,6 +1,6 @@
-import "./MoreLink.scss";
-import type { ReactNode } from "react";
-import { Link } from "react-router";
+import './MoreLink.scss';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
 
 type MoreLinkProps = { readonly to: string; readonly children: ReactNode };
 

@@ -1,8 +1,8 @@
-import "./AppBar.scss";
-import { Link, useFetcher } from "react-router";
-import type { UserOutput } from "~shared/apiTypes";
-import { Icon } from "~/atoms/Icon";
-import { roleNames } from "~/labels";
+import './AppBar.scss';
+import { Link, useFetcher } from 'react-router';
+import type { UserOutput } from '~shared/apiTypes';
+import { Icon } from '~/atoms/Icon';
+import { roleNames } from '~/labels';
 
 type AppBarProps = { readonly user: UserOutput };
 
@@ -30,11 +30,7 @@ export function AppBar({ user }: AppBarProps) {
         <span className="AppBar-name">{user.name}</span>
         <span className="AppBar-role">{roleNames[user.role]}</span>
         <fetcher.Form method="post" action="/sign-out">
-          <button
-            className="AppBar-signOut"
-            type="submit"
-            disabled={fetcher.state !== "idle"}
-          >
+          <button className="AppBar-signOut" type="submit" disabled={fetcher.state !== 'idle'}>
             <Icon name="signOut" />
             Sign out
           </button>

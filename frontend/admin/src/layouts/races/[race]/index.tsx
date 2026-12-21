@@ -1,13 +1,13 @@
-import { Outlet, useLoaderData, useLocation } from "react-router";
-import type { RaceOutput } from "~shared/apiTypes";
-import { Button } from "~/atoms/Button";
-import { Icon } from "~/atoms/Icon";
-import { ProgressLabel } from "~/atoms/ProgressLabel";
-import { PublicationLabel } from "~/atoms/PublicationLabel";
-import { FormArea } from "~/components/FormArea";
-import { FormHeader } from "~/components/FormHeader";
-import { TabLink } from "~/components/TabLink";
-import { Tabs } from "~/components/Tabs";
+import { Outlet, useLoaderData, useLocation } from 'react-router';
+import type { RaceOutput } from '~shared/apiTypes';
+import { Button } from '~/atoms/Button';
+import { Icon } from '~/atoms/Icon';
+import { ProgressLabel } from '~/atoms/ProgressLabel';
+import { PublicationLabel } from '~/atoms/PublicationLabel';
+import { FormArea } from '~/components/FormArea';
+import { FormHeader } from '~/components/FormHeader';
+import { TabLink } from '~/components/TabLink';
+import { Tabs } from '~/components/Tabs';
 
 /** One race: its name and status, and tabs for its parts. */
 export function RaceLayout() {
@@ -23,13 +23,7 @@ export function RaceLayout() {
         title={race.name}
         actions={
           race.isPublished && (
-            <Button
-              isSmall
-              look="quiet"
-              to={`/races/${race.slug}`}
-              reloadDocument
-              target="_blank"
-            >
+            <Button isSmall look="quiet" to={`/races/${race.slug}`} reloadDocument target="_blank">
               View on fan site
               <Icon name="external" />
             </Button>

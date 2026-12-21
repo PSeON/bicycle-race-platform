@@ -1,9 +1,9 @@
-import { useLoaderData } from "react-router";
-import type { StandingsAnswer } from "~shared/apiTypes";
-import { PageTitle } from "~/atoms/PageTitle";
-import { classificationExplanations, classificationNames } from "~/labels";
-import { ClassificationStandings } from "~/sections/ClassificationStandings";
-import { PageBand } from "~/sections/PageBand";
+import { useLoaderData } from 'react-router';
+import type { StandingsAnswer } from '~shared/apiTypes';
+import { PageTitle } from '~/atoms/PageTitle';
+import { classificationExplanations, classificationNames } from '~/labels';
+import { ClassificationStandings } from '~/sections/ClassificationStandings';
+import { PageBand } from '~/sections/PageBand';
 
 export function StandingsPage() {
   const answer = useLoaderData<StandingsAnswer>();
@@ -12,9 +12,7 @@ export function StandingsPage() {
 
   return (
     <>
-      <PageTitle>
-        {`${name} after stage ${String(afterStage)}, ${race.name}`}
-      </PageTitle>
+      <PageTitle>{`${name} after stage ${String(afterStage)}, ${race.name}`}</PageTitle>
       <PageBand title={name} race={race}>
         <p>{classificationExplanations[kind]}</p>
       </PageBand>

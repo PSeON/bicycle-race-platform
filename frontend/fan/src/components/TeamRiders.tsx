@@ -1,11 +1,11 @@
-import "./TeamRiders.scss";
-import type { ClassificationKind, TeamRider } from "~shared/apiTypes";
-import { classNames } from "~shared/classNames";
-import { JerseyIcon } from "~/atoms/JerseyIcon";
-import { VisuallyHidden } from "~/atoms/VisuallyHidden";
-import { RiderName } from "~/components/RiderName";
-import { formatScore } from "~/components/rankingRows";
-import { classificationNames, outcomeNames } from "~/labels";
+import './TeamRiders.scss';
+import type { ClassificationKind, TeamRider } from '~shared/apiTypes';
+import { classNames } from '~shared/classNames';
+import { JerseyIcon } from '~/atoms/JerseyIcon';
+import { VisuallyHidden } from '~/atoms/VisuallyHidden';
+import { RiderName } from '~/components/RiderName';
+import { formatScore } from '~/components/rankingRows';
+import { classificationNames, outcomeNames } from '~/labels';
 
 type TeamRidersProps = {
   readonly race: string;
@@ -26,13 +26,10 @@ export function TeamRiders({ race, kinds, riders }: TeamRidersProps) {
             <th className="TeamRiders-heading" scope="col">
               Rider
             </th>
-            {kinds.map((kind) => (
+            {kinds.map(kind => (
               <th
                 key={kind}
-                className={classNames(
-                  "TeamRiders-heading",
-                  kind !== "general" && "m-extra",
-                )}
+                className={classNames('TeamRiders-heading', kind !== 'general' && 'm-extra')}
                 scope="col"
               >
                 <span className="TeamRiders-kind">
@@ -60,22 +57,17 @@ export function TeamRiders({ race, kinds, riders }: TeamRidersProps) {
                   }
                 />
               </th>
-              {kinds.map((kind) => {
-                const standing = standings.find((item) => item.kind === kind);
+              {kinds.map(kind => {
+                const standing = standings.find(item => item.kind === kind);
                 return (
                   <td
                     key={kind}
-                    className={classNames(
-                      "TeamRiders-cell",
-                      kind !== "general" && "m-extra",
-                    )}
+                    className={classNames('TeamRiders-cell', kind !== 'general' && 'm-extra')}
                   >
                     {standing ? (
                       <>
-                        <strong>{standing.rank}</strong>{" "}
-                        <span className="TeamRiders-score">
-                          {formatScore(kind, standing)}
-                        </span>
+                        <strong>{standing.rank}</strong>{' '}
+                        <span className="TeamRiders-score">{formatScore(kind, standing)}</span>
                       </>
                     ) : (
                       <>

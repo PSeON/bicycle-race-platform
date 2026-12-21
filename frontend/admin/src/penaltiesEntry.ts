@@ -1,20 +1,10 @@
-import type { PenaltyMessage } from "~shared/apiTypes";
-import {
-  keepOneEmptyRow,
-  readErrorPath,
-  removeRow,
-  updateRow,
-  type Rows,
-} from "~/entryRows";
-import { formatTime } from "~shared/formatting/raceTime";
-import { parseDuration } from "~/raceTimes";
-import {
-  checkStartNumber,
-  type StageRiders,
-  type StartListRider,
-} from "~/startList";
+import type { PenaltyMessage } from '~shared/apiTypes';
+import { keepOneEmptyRow, readErrorPath, removeRow, updateRow, type Rows } from '~/entryRows';
+import { formatTime } from '~shared/formatting/raceTime';
+import { parseDuration } from '~/raceTimes';
+import { checkStartNumber, type StageRiders, type StartListRider } from '~/startList';
 
-export type PenaltyType = PenaltyMessage["type"];
+export type PenaltyType = PenaltyMessage['type'];
 
 export type PenaltyRow = {
   readonly id: number;
@@ -31,39 +21,32 @@ export type PenaltiesDraft = Rows<PenaltyRow> & {
 
 export type PenaltiesAction =
   | {
-      readonly type: "change";
+      readonly type: 'change';
       readonly id: number;
-      readonly change: Partial<Omit<PenaltyRow, "id">>;
+      readonly change: Partial<Omit<PenaltyRow, 'id'>>;
     }
-  | { readonly type: "remove"; readonly id: number }
+  | { readonly type: 'remove'; readonly id: number }
   | {
-      readonly type: "showServerErrors";
+      readonly type: 'showServerErrors';
       readonly errors: ReadonlyMap<string, string>;
     }
-  | { readonly type: "reset"; readonly draft: PenaltiesDraft };
+  | { readonly type: 'reset'; readonly draft: PenaltiesDraft };
 
 const isEmpty = (row: PenaltyRow) =>
-  row.number.trim() === "" &&
-  row.amount.trim() === "" &&
-  row.reason.trim() === "";
+  row.number.trim() === '' && row.amount.trim() === '' && row.reason.trim() === '';
 const makeEmpty = (id: number): PenaltyRow => ({
   id,
-  number: "",
-  type: "time",
-  amount: "",
-  reason: "",
+  number: '',
+  type: 'time',
+  amount: '',
+  reason: '',
 });
 
-export function penaltiesReducer(
-  draft: PenaltiesDraft,
-  action: PenaltiesAction,
-): PenaltiesDraft {
+export function penaltiesReducer(draft: PenaltiesDraft, action: PenaltiesAction): PenaltiesDraft {
   switch (action.type) {
-    case "change": {
+    case 'change': {
       const serverErrors = new Map(
-        [...draft.serverErrors].filter(
-          ([key]) => !key.startsWith(`${String(action.id)}.`),
-        ),
+        [...draft.serverErrors].filter(([key]) => !key.startsWith(`${String(action.id)}.`)),
       );
       return {
         ...keepOneEmptyRow(
@@ -77,7 +60,7 @@ export function penaltiesReducer(
         serverErrors,
       };
     }
-    case "remove":
+    case 'remove':
       return {
         ...draft,
         ...keepOneEmptyRow(
@@ -86,9 +69,9 @@ export function penaltiesReducer(
           makeEmpty,
         ),
       };
-    case "showServerErrors":
+    case 'showServerErrors':
       return { ...draft, serverErrors: action.errors };
-    case "reset":
+    case 'reset':
       return action.draft;
     default: {
       const unknown: never = action;
@@ -97,17 +80,12 @@ export function penaltiesReducer(
   }
 }
 
-export function draftFromPenalties(
-  penalties: readonly PenaltyMessage[],
-): PenaltiesDraft {
+export function draftFromPenalties(penalties: readonly PenaltyMessage[]): PenaltiesDraft {
   const rows = penalties.map((penalty, id) => ({
     id,
     number: String(penalty.startNumber),
     type: penalty.type,
-    amount:
-      penalty.type === "time"
-        ? formatTime(penalty.amount)
-        : String(penalty.amount),
+    amount: penalty.type === 'time' ? formatTime(penalty.amount) : String(penalty.amount),
     reason: penalty.reason,
   }));
   return {
@@ -136,8 +114,7 @@ export function describePenalties(
 } {
   const rows = draft.rows.map((row, index): DescribedPenalty => {
     const isLast = index === draft.rows.length - 1;
-    const server = (field: string) =>
-      draft.serverErrors.get(`${String(row.id)}.${field}`) ?? null;
+    const server = (field: string) => draft.serverErrors.get(`${String(row.id)}.${field}`) ?? null;
     if (isLast && isEmpty(row)) {
       return {
         row,
@@ -148,68 +125,56 @@ export function describePenalties(
     }
     const check = checkStartNumber(row.number, riders);
     const number =
-      check.kind === "problem"
+      check.kind === 'problem'
         ? check.message
-        : check.kind === "empty"
-          ? "Type the start number of the rider."
-          : server("startNumber");
+        : check.kind === 'empty'
+          ? 'Type the start number of the rider.'
+          : server('startNumber');
     const amount = readAmount(row);
     const amountProblem =
-      typeof amount === "string"
-        ? amount
-        : (server("amount") ?? server("type"));
+      typeof amount === 'string' ? amount : (server('amount') ?? server('type'));
     const reason =
-      row.reason.trim() === ""
-        ? "Give the reason, as fans will read it."
-        : server("reason");
+      row.reason.trim() === '' ? 'Give the reason, as fans will read it.' : server('reason');
     return {
       row,
-      rider: check.kind === "rider" ? check.rider : null,
-      amount: typeof amount === "number" ? amount : null,
+      rider: check.kind === 'rider' ? check.rider : null,
+      amount: typeof amount === 'number' ? amount : null,
       problems: { number, amount: amountProblem, reason },
     };
   });
   const hasProblems = rows.some(
-    (row) =>
-      row.problems.number !== null ||
-      row.problems.amount !== null ||
-      row.problems.reason !== null,
+    row =>
+      row.problems.number !== null || row.problems.amount !== null || row.problems.reason !== null,
   );
   return { rows, hasProblems };
 }
 
 function readAmount(row: PenaltyRow): number | string {
-  if (row.type === "time") {
+  if (row.type === 'time') {
     const seconds = parseDuration(row.amount);
-    return seconds === null || seconds === 0
-      ? "Type the seconds, such as 20 or 1:00."
-      : seconds;
+    return seconds === null || seconds === 0 ? 'Type the seconds, such as 20 or 1:00.' : seconds;
   }
   return /^\d{1,4}$/.test(row.amount.trim()) && Number(row.amount) > 0
     ? Number(row.amount)
-    : "Type the points to take away, such as 10.";
+    : 'Type the points to take away, such as 10.';
 }
 
-export function penaltiesToSave(
-  described: ReturnType<typeof describePenalties>,
-): {
+export function penaltiesToSave(described: ReturnType<typeof describePenalties>): {
   readonly penalties: PenaltyMessage[];
   readonly rowIds: number[];
 } | null {
   if (described.hasProblems) {
     return null;
   }
-  const filled = described.rows.filter(
-    (row) => row.rider !== null && row.amount !== null,
-  );
+  const filled = described.rows.filter(row => row.rider !== null && row.amount !== null);
   return {
-    penalties: filled.map((row) => ({
+    penalties: filled.map(row => ({
       startNumber: row.rider?.startNumber ?? 0,
       type: row.row.type,
       amount: row.amount ?? 0,
       reason: row.row.reason.trim(),
     })),
-    rowIds: filled.map((row) => row.row.id),
+    rowIds: filled.map(row => row.row.id),
   };
 }
 
@@ -220,12 +185,12 @@ export function placePenaltyErrors(
   const placed = new Map<string, string>();
   const unplaced: string[] = [];
   for (const [path, message] of Object.entries(fields)) {
-    const location = readErrorPath(path, "penalties");
+    const location = readErrorPath(path, 'penalties');
     const id = location === null ? undefined : rowIds[location.index];
     if (id === undefined || location === null) {
       unplaced.push(message);
     } else {
-      placed.set(`${String(id)}.${location.field || "startNumber"}`, message);
+      placed.set(`${String(id)}.${location.field || 'startNumber'}`, message);
     }
   }
   return { placed, unplaced };

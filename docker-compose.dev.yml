@@ -54,6 +54,8 @@ services:
       - ./frontend/buildTools:/frontend/buildTools
       - ./frontend/tsconfig.base.json:/frontend/tsconfig.base.json
       - ./frontend/.prettierignore:/frontend/.prettierignore:ro
+      # Holds the Prettier settings.
+      - ./frontend/package.json:/frontend/package.json:ro
       # Hides packages installed for the editor, so only those in the image are used.
       - type: tmpfs
         target: /frontend/fan/node_modules
@@ -81,6 +83,8 @@ services:
       - ./frontend/buildTools:/frontend/buildTools
       - ./frontend/tsconfig.base.json:/frontend/tsconfig.base.json
       - ./frontend/.prettierignore:/frontend/.prettierignore:ro
+      # Holds the Prettier settings.
+      - ./frontend/package.json:/frontend/package.json:ro
       # Hides packages installed for the editor, so only those in the image are used.
       - type: tmpfs
         target: /frontend/admin/node_modules

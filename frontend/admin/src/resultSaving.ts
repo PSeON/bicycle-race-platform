@@ -1,7 +1,7 @@
-import { useState } from "react";
-import { useFetcher, type SubmitTarget } from "react-router";
-import type { ResultsOutput } from "~shared/apiTypes";
-import type { ApiProblem, ApiResult } from "~/adminApi";
+import { useState } from 'react';
+import { useFetcher, type SubmitTarget } from 'react-router';
+import type { ResultsOutput } from '~shared/apiTypes';
+import type { ApiProblem, ApiResult } from '~/adminApi';
 
 /** Builds the request for a version of the results. */
 export type SaveBody = (version: number) => SubmitTarget;
@@ -40,7 +40,7 @@ export function useSectionSave({
   const [handled, setHandled] = useState(fetcher.data);
   const [problem, setProblem] = useState<ApiProblem | null>(null);
   const [lastBody, setLastBody] = useState<SaveBody | null>(null);
-  const isSaving = fetcher.state !== "idle";
+  const isSaving = fetcher.state !== 'idle';
 
   // React to an answer once, while rendering, as React suggests for values that arrive.
   if (!isSaving && fetcher.data !== handled) {
@@ -53,12 +53,7 @@ export function useSectionSave({
       setProblem(fetcher.data.problem);
       onProblem(fetcher.data.problem);
     }
-  } else if (
-    !isSaving &&
-    !hasChanges &&
-    problem === null &&
-    results.version !== baseVersion
-  ) {
+  } else if (!isSaving && !hasChanges && problem === null && results.version !== baseVersion) {
     // Someone else saved, and nothing typed here would be lost.
     setBaseVersion(results.version);
     onLoad(results);
@@ -67,15 +62,15 @@ export function useSectionSave({
   function send(body: SaveBody, version: number) {
     setLastBody(() => body);
     void fetcher.submit(body(version), {
-      method: "PUT",
-      encType: "application/json",
+      method: 'PUT',
+      encType: 'application/json',
     });
   }
 
   return {
     isSaving,
     problem,
-    submit: (body) => {
+    submit: body => {
       send(body, baseVersion);
     },
     overwrite: () => {

@@ -1,5 +1,5 @@
-import tokens from "./tokens.scss?raw";
-import { expect, test } from "vitest";
+import tokens from './tokens.scss?raw';
+import { expect, test } from 'vitest';
 
 /** Follows a named colour to the raw scale it points at, and reads its hex value. */
 function readHex(name: string): string {
@@ -17,7 +17,7 @@ function getLuminance(hex: string): number {
   if (channels === null) {
     throw new Error(`"${hex}" is not a six-digit hex colour.`);
   }
-  const [red = 0, green = 0, blue = 0] = channels.slice(1).map((channel) => {
+  const [red = 0, green = 0, blue = 0] = channels.slice(1).map(channel => {
     const value = Number.parseInt(channel, 16) / 255;
     return value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
   });
@@ -26,44 +26,44 @@ function getLuminance(hex: string): number {
 
 function getContrast(first: string, second: string): number {
   const [darker = 0, lighter = 0] = [first, second]
-    .map((name) => getLuminance(readHex(`color-${name}`)))
+    .map(name => getLuminance(readHex(`color-${name}`)))
     .toSorted((a, b) => a - b);
   return (lighter + 0.05) / (darker + 0.05);
 }
 
 test.each([
-  ["text", "page"],
-  ["text", "surface"],
-  ["text", "raised"],
-  ["text", "accent-surface"],
-  ["muted", "page"],
-  ["muted", "surface"],
-  ["muted", "raised"],
-  ["link", "page"],
-  ["link", "surface"],
-  ["link", "raised"],
-  ["gained", "surface"],
-  ["lost", "surface"],
-  ["road-text", "road"],
-  ["road-text", "road-raised"],
-  ["road-muted", "road"],
-  ["road-muted", "road-raised"],
-  ["accent-strong", "accent-surface"],
-  ["accent-strong", "accent-fill"],
-  ["live", "live-surface"],
-  ["provisional", "provisional-surface"],
-  ["official", "official-surface"],
-  ["corrected", "corrected-surface"],
-  ["error", "error-surface"],
-])("%s is readable on %s (ACC-4)", (text, background) => {
+  ['text', 'page'],
+  ['text', 'surface'],
+  ['text', 'raised'],
+  ['text', 'accent-surface'],
+  ['muted', 'page'],
+  ['muted', 'surface'],
+  ['muted', 'raised'],
+  ['link', 'page'],
+  ['link', 'surface'],
+  ['link', 'raised'],
+  ['gained', 'surface'],
+  ['lost', 'surface'],
+  ['road-text', 'road'],
+  ['road-text', 'road-raised'],
+  ['road-muted', 'road'],
+  ['road-muted', 'road-raised'],
+  ['accent-strong', 'accent-surface'],
+  ['accent-strong', 'accent-fill'],
+  ['live', 'live-surface'],
+  ['provisional', 'provisional-surface'],
+  ['official', 'official-surface'],
+  ['corrected', 'corrected-surface'],
+  ['error', 'error-surface'],
+])('%s is readable on %s (ACC-4)', (text, background) => {
   expect(getContrast(text, background)).toBeGreaterThanOrEqual(4.5);
 });
 
 test.each([
-  ["outline", "surface"],
-  ["focus", "page"],
-  ["focus", "surface"],
-  ["road-focus", "road"],
-])("%s stands out from %s", (shape, background) => {
+  ['outline', 'surface'],
+  ['focus', 'page'],
+  ['focus', 'surface'],
+  ['road-focus', 'road'],
+])('%s stands out from %s', (shape, background) => {
   expect(getContrast(shape, background)).toBeGreaterThanOrEqual(3);
 });

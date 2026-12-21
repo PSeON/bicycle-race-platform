@@ -1,6 +1,6 @@
-import "./TabLink.scss";
-import type { ReactNode } from "react";
-import { NavLink, type To } from "react-router";
+import './TabLink.scss';
+import type { ReactNode } from 'react';
+import { NavLink, type To } from 'react-router';
 
 type TabLinkProps = {
   readonly to: To;

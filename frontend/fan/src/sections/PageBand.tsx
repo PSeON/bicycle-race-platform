@@ -1,7 +1,7 @@
-import "./PageBand.scss";
-import type { ReactNode } from "react";
-import { Link } from "react-router";
-import { paths } from "~/paths";
+import './PageBand.scss';
+import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import { paths } from '~/paths';
 
 type PageBandProps = {
   readonly title: ReactNode;

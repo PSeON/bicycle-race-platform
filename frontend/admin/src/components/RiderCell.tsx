@@ -1,5 +1,5 @@
-import "./RiderCell.scss";
-import type { StartListRider } from "~/startList";
+import './RiderCell.scss';
+import type { StartListRider } from '~/startList';
 
 type RiderCellProps = {
   readonly rider: StartListRider | null;

@@ -1,7 +1,7 @@
-import { useReducer, useState } from "react";
-import { useOutletContext } from "react-router";
-import { FormSection } from "~/components/FormSection";
-import { PenaltyEntry } from "~/components/PenaltyEntry";
+import { useReducer, useState } from 'react';
+import { useOutletContext } from 'react-router';
+import { FormSection } from '~/components/FormSection';
+import { PenaltyEntry } from '~/components/PenaltyEntry';
 import {
   describePenalties,
   draftFromPenalties,
@@ -9,20 +9,15 @@ import {
   penaltiesToSave,
   placePenaltyErrors,
   type PenaltiesAction,
-} from "~/penaltiesEntry";
-import type { StageResultsContext } from "~/resultRoutes";
-import { useSectionSave } from "~/resultSaving";
-import { ResultForm } from "~/sections/ResultForm";
+} from '~/penaltiesEntry';
+import type { StageResultsContext } from '~/resultRoutes';
+import { useSectionSave } from '~/resultSaving';
+import { ResultForm } from '~/sections/ResultForm';
 
 /** Penalties given at this stage: time, points or mountains points, each with its reason. */
 export function PenaltiesPage() {
-  const { results, riders, readOnlyReason } =
-    useOutletContext<StageResultsContext>();
-  const [draft, dispatch] = useReducer(
-    penaltiesReducer,
-    results.penalties,
-    draftFromPenalties,
-  );
+  const { results, riders, readOnlyReason } = useOutletContext<StageResultsContext>();
+  const [draft, dispatch] = useReducer(penaltiesReducer, results.penalties, draftFromPenalties);
   const [hasChanges, setHasChanges] = useState(false);
   const [rowIds, setRowIds] = useState<readonly number[]>([]);
   const [otherProblems, setOtherProblems] = useState<readonly string[]>([]);
@@ -31,14 +26,14 @@ export function PenaltiesPage() {
   const save = useSectionSave({
     results,
     hasChanges,
-    onLoad: (saved) => {
-      dispatch({ type: "reset", draft: draftFromPenalties(saved.penalties) });
+    onLoad: saved => {
+      dispatch({ type: 'reset', draft: draftFromPenalties(saved.penalties) });
       setHasChanges(false);
       setOtherProblems([]);
     },
-    onProblem: (problem) => {
+    onProblem: problem => {
       const { placed, unplaced } = placePenaltyErrors(problem.fields, rowIds);
-      dispatch({ type: "showServerErrors", errors: placed });
+      dispatch({ type: 'showServerErrors', errors: placed });
       setOtherProblems(unplaced);
     },
   });
@@ -62,7 +57,7 @@ export function PenaltiesPage() {
           return null;
         }
         setRowIds(toSave.rowIds);
-        return (version) => ({ version, penalties: toSave.penalties });
+        return version => ({ version, penalties: toSave.penalties });
       }}
       onDiscard={save.loadSaved}
     >

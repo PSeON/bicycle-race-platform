@@ -1,8 +1,8 @@
-import { useSyncExternalStore } from "react";
-import type { UserOutput } from "~shared/apiTypes";
-import { Dialog } from "~/components/Dialog";
-import { SignInForm } from "~/components/SignInForm";
-import { signInNeeded } from "~/signIn";
+import { useSyncExternalStore } from 'react';
+import type { UserOutput } from '~shared/apiTypes';
+import { Dialog } from '~/components/Dialog';
+import { SignInForm } from '~/components/SignInForm';
+import { signInNeeded } from '~/signIn';
 
 type SignInDialogProps = { readonly user: UserOutput };
 
@@ -14,10 +14,7 @@ export function SignInDialog({ user }: SignInDialogProps) {
   const isOpen = useSyncExternalStore(signInNeeded.subscribe, signInNeeded.get);
   return (
     <Dialog isOpen={isOpen} title="Sign in again">
-      <p>
-        Your session has ended. Sign in to continue. Nothing on this page is
-        lost.
-      </p>
+      <p>Your session has ended. Sign in to continue. Nothing on this page is lost.</p>
       <SignInForm previousUser={user} />
     </Dialog>
   );

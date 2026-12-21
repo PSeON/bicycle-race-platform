@@ -1,4 +1,4 @@
-const storageKey = "reloadedForMissingFile";
+const storageKey = 'reloadedForMissingFile';
 
 /** Long enough for the page to load again, short enough not to block the next release. */
 const reloadPause = 10_000;
@@ -10,7 +10,7 @@ const reloadPause = 10_000;
  * of reloading forever.
  */
 export function reloadWhenFilesAreMissing(): void {
-  window.addEventListener("vite:preloadError", (event) => {
+  window.addEventListener('vite:preloadError', event => {
     const now = Date.now();
     const reloadedAt = Number(sessionStorage.getItem(storageKey));
     if (now - reloadedAt < reloadPause) {

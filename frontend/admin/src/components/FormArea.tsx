@@ -1,5 +1,5 @@
-import "./FormArea.scss";
-import type { ReactNode } from "react";
+import './FormArea.scss';
+import type { ReactNode } from 'react';
 
 type FormAreaProps = { readonly children: ReactNode };
 

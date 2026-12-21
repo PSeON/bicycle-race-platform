@@ -1,13 +1,11 @@
-import { createStore } from "~/store";
+import { createStore } from '~/store';
 
 /**
  * Each release has its own script files, so a page that stayed open during a release can ask
  * for a file that is gone. Loading the page again gets the new files, but would lose what was
  * typed and not saved yet, so the user decides.
  */
-export const reloadQuestion = createStore<PromiseWithResolvers<boolean> | null>(
-  null,
-);
+export const reloadQuestion = createStore<PromiseWithResolvers<boolean> | null>(null);
 
 function askToReload(): Promise<boolean> {
   const question = reloadQuestion.get() ?? Promise.withResolvers<boolean>();
@@ -29,7 +27,7 @@ export function createCodeLoader(
   ask: () => Promise<boolean>,
   reload: () => void,
 ): <T>(load: () => Promise<T>) => Promise<T> {
-  return async (load) => {
+  return async load => {
     try {
       return await load();
     } catch {

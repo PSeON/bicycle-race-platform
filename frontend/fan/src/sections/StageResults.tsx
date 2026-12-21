@@ -1,12 +1,12 @@
-import "./StageResults.scss";
-import type { StageAnswer } from "~shared/apiTypes";
-import { Panel } from "~/components/Panel";
-import { PanelStack } from "~/components/PanelStack";
-import { RiderName } from "~/components/RiderName";
-import { SectionColumns } from "~/components/SectionColumns";
-import { StageFinish } from "~/components/StageFinish";
-import { StageLocations } from "~/components/StageLocations";
-import { describePenalty, outcomeNames } from "~/labels";
+import './StageResults.scss';
+import type { StageAnswer } from '~shared/apiTypes';
+import { Panel } from '~/components/Panel';
+import { PanelStack } from '~/components/PanelStack';
+import { RiderName } from '~/components/RiderName';
+import { SectionColumns } from '~/components/SectionColumns';
+import { StageFinish } from '~/components/StageFinish';
+import { StageLocations } from '~/components/StageLocations';
+import { describePenalty, outcomeNames } from '~/labels';
 
 type StageResultsProps = { readonly answer: StageAnswer };
 
@@ -18,22 +18,14 @@ export function StageResults({ answer }: StageResultsProps) {
       <StageFinish answer={answer} />
       <PanelStack>
         {locations.length > 0 && (
-          <StageLocations
-            race={race.slug}
-            distanceKm={stage.distanceKm}
-            locations={locations}
-          />
+          <StageLocations race={race.slug} distanceKm={stage.distanceKm} locations={locations} />
         )}
         {withdrawals.length > 0 && (
           <Panel title="Out of the race">
             <ul className="StageResults-riders">
               {withdrawals.map(({ rider, outcome }) => (
                 <li key={rider.startNumber}>
-                  <RiderName
-                    race={race.slug}
-                    rider={rider}
-                    detail={outcomeNames[outcome]}
-                  />
+                  <RiderName race={race.slug} rider={rider} detail={outcomeNames[outcome]} />
                 </li>
               ))}
             </ul>

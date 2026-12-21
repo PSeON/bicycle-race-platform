@@ -1,10 +1,10 @@
-import "./index.scss";
-import { Outlet, useLoaderData } from "react-router";
-import type { UserOutput } from "~shared/apiTypes";
-import { AppBar } from "~/components/AppBar";
-import { EntityTree } from "~/components/EntityTree";
-import { NewReleaseDialog } from "~/components/NewReleaseDialog";
-import { SignInDialog } from "~/components/SignInDialog";
+import './index.scss';
+import { Outlet, useLoaderData } from 'react-router';
+import type { UserOutput } from '~shared/apiTypes';
+import { AppBar } from '~/components/AppBar';
+import { EntityTree } from '~/components/EntityTree';
+import { NewReleaseDialog } from '~/components/NewReleaseDialog';
+import { SignInDialog } from '~/components/SignInDialog';
 
 /** The workspace around every page of the signed-in user: app bar, tree of types, and content. */
 export function WorkspaceLayout() {

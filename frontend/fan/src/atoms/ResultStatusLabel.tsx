@@ -1,6 +1,6 @@
-import "./ResultStatusLabel.scss";
-import type { ResultStatus } from "~shared/apiTypes";
-import { classNames } from "~shared/classNames";
+import './ResultStatusLabel.scss';
+import type { ResultStatus } from '~shared/apiTypes';
+import { classNames } from '~shared/classNames';
 
 type ResultStatusLabelProps = { readonly status: ResultStatus };
 
@@ -9,9 +9,9 @@ export function ResultStatusLabel({ status }: ResultStatusLabelProps) {
   return (
     <span
       className={classNames(
-        "ResultStatusLabel",
-        status === "official" && "m-official",
-        status === "official, corrected" && "m-corrected",
+        'ResultStatusLabel',
+        status === 'official' && 'm-official',
+        status === 'official, corrected' && 'm-corrected',
       )}
     >
       {status}

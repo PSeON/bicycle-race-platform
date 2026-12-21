@@ -1,6 +1,6 @@
-import "./DataTableCell.scss";
-import type { ReactNode } from "react";
-import { classNames } from "~shared/classNames";
+import './DataTableCell.scss';
+import type { ReactNode } from 'react';
+import { classNames } from '~shared/classNames';
 
 type DataTableCellProps = {
   readonly isNumber?: boolean;
@@ -9,19 +9,9 @@ type DataTableCellProps = {
 };
 
 /** One cell of a `DataTableRow`. */
-export function DataTableCell({
-  isNumber = false,
-  isMuted = false,
-  children,
-}: DataTableCellProps) {
+export function DataTableCell({ isNumber = false, isMuted = false, children }: DataTableCellProps) {
   return (
-    <td
-      className={classNames(
-        "DataTableCell",
-        isNumber && "m-number",
-        isMuted && "m-muted",
-      )}
-    >
+    <td className={classNames('DataTableCell', isNumber && 'm-number', isMuted && 'm-muted')}>
       {children}
     </td>
   );

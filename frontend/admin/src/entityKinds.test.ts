@@ -1,82 +1,70 @@
-import { describe, expect, it } from "vitest";
-import { formatShortDays } from "~shared/formatting/dates";
-import {
-  ageOn,
-  toRaceItem,
-  toRiderItem,
-  toSeriesItem,
-  toTeamItem,
-} from "~/entityKinds";
+import { describe, expect, it } from 'vitest';
+import { formatShortDays } from '~shared/formatting/dates';
+import { ageOn, toRaceItem, toRiderItem, toSeriesItem, toTeamItem } from '~/entityKinds';
 
-describe("ageOn", () => {
-  it("counts a year only once the birthday has come", () => {
-    expect(ageOn("2000-04-03", "2026-04-02")).toBe(25);
-    expect(ageOn("2000-04-03", "2026-04-03")).toBe(26);
-    expect(ageOn("2000-12-31", "2026-12-21")).toBe(25);
+describe('ageOn', () => {
+  it('counts a year only once the birthday has come', () => {
+    expect(ageOn('2000-04-03', '2026-04-02')).toBe(25);
+    expect(ageOn('2000-04-03', '2026-04-03')).toBe(26);
+    expect(ageOn('2000-12-31', '2026-12-21')).toBe(25);
   });
 });
 
-describe("list rows", () => {
-  it("describe a rider by country, age and team", () => {
+describe('list rows', () => {
+  it('describe a rider by country, age and team', () => {
     const rider = {
       id: 81,
-      slug: "daan-hoekzema",
-      name: "Daan Hoekzema",
-      nationality: "NED",
-      dateOfBirth: "2000-04-03",
-      teamName: "Polderwind",
+      slug: 'daan-hoekzema',
+      name: 'Daan Hoekzema',
+      nationality: 'NED',
+      dateOfBirth: '2000-04-03',
+      teamName: 'Polderwind',
       isInPublishedRace: true,
     };
-    expect(toRiderItem(rider, "2026-12-21")).toMatchObject({
-      key: "81",
-      title: "Daan Hoekzema",
-      meta: "NED · 26 · Polderwind",
+    expect(toRiderItem(rider, '2026-12-21')).toMatchObject({
+      key: '81',
+      title: 'Daan Hoekzema',
+      meta: 'NED · 26 · Polderwind',
     });
-    expect(toRiderItem({ ...rider, teamName: null }, "2026-12-21").meta).toBe(
-      "NED · 26",
-    );
+    expect(toRiderItem({ ...rider, teamName: null }, '2026-12-21').meta).toBe('NED · 26');
   });
 
-  it("describe a team by code, country and riders", () => {
+  it('describe a team by code, country and riders', () => {
     const team = {
       id: 3,
-      slug: "polderwind",
-      name: "Polderwind",
-      code: "PDW",
-      country: "NED",
+      slug: 'polderwind',
+      name: 'Polderwind',
+      code: 'PDW',
+      country: 'NED',
       riderCount: 1,
       isInPublishedRace: false,
     };
-    expect(toTeamItem(team).meta).toBe("PDW · NED · 1 rider");
-    expect(toTeamItem({ ...team, riderCount: 0 }).meta).toBe(
-      "PDW · NED · No riders",
-    );
+    expect(toTeamItem(team).meta).toBe('PDW · NED · 1 rider');
+    expect(toTeamItem({ ...team, riderCount: 0 }).meta).toBe('PDW · NED · No riders');
   });
 
-  it("count the races of a series", () => {
-    expect(
-      toSeriesItem({ id: 1, name: "Harbour Classic", raceCount: 2 }).meta,
-    ).toBe("2 races");
+  it('count the races of a series', () => {
+    expect(toSeriesItem({ id: 1, name: 'Harbour Classic', raceCount: 2 }).meta).toBe('2 races');
   });
 
-  it("mark a draft race, and show the progress of a published one", () => {
+  it('mark a draft race, and show the progress of a published one', () => {
     const race = {
-      slug: "tour-2027",
-      name: "Tour 2027",
-      format: "stage race" as const,
-      startDate: "2027-07-14",
-      endDate: "2027-07-22",
+      slug: 'tour-2027',
+      name: 'Tour 2027',
+      format: 'stage race' as const,
+      startDate: '2027-07-14',
+      endDate: '2027-07-22',
       isPublished: false,
-      progress: "upcoming" as const,
+      progress: 'upcoming' as const,
     };
     expect(toRaceItem(race)).toMatchObject({
-      key: "tour-2027",
-      meta: `Stage race · ${formatShortDays("2027-07-14", "2027-07-22")}`,
-      badge: { kind: "draft" },
+      key: 'tour-2027',
+      meta: `Stage race · ${formatShortDays('2027-07-14', '2027-07-22')}`,
+      badge: { kind: 'draft' },
     });
     expect(toRaceItem({ ...race, isPublished: true }).badge).toEqual({
-      kind: "progress",
-      progress: "upcoming",
+      kind: 'progress',
+      progress: 'upcoming',
     });
   });
 });

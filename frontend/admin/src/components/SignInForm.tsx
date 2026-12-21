@@ -1,11 +1,11 @@
-import "./SignInForm.scss";
-import { useFetcher } from "react-router";
-import type { UserOutput } from "~shared/apiTypes";
-import { Button } from "~/atoms/Button";
-import { Field } from "~/atoms/Field";
-import { Notice } from "~/atoms/Notice";
-import { TextField } from "~/atoms/TextField";
-import type { SignInAnswer } from "~/session";
+import './SignInForm.scss';
+import { useFetcher } from 'react-router';
+import type { UserOutput } from '~shared/apiTypes';
+import { Button } from '~/atoms/Button';
+import { Field } from '~/atoms/Field';
+import { Notice } from '~/atoms/Notice';
+import { TextField } from '~/atoms/TextField';
+import type { SignInAnswer } from '~/session';
 
 type SignInFormProps =
   /** On the sign-in page: the page to open afterwards. */
@@ -16,8 +16,8 @@ type SignInFormProps =
 /** Username and password. Both the sign-in page and the dialog of an expired session use it. */
 export function SignInForm({ next, previousUser }: SignInFormProps) {
   const fetcher = useFetcher<SignInAnswer>();
-  const isSending = fetcher.state !== "idle";
-  const failure = fetcher.data?.status === "failed" ? fetcher.data : null;
+  const isSending = fetcher.state !== 'idle';
+  const failure = fetcher.data?.status === 'failed' ? fetcher.data : null;
   return (
     <fetcher.Form className="SignInForm" method="post" action="/sign-in">
       {next !== undefined && <input type="hidden" name="next" value={next} />}
@@ -29,7 +29,7 @@ export function SignInForm({ next, previousUser }: SignInFormProps) {
       )}
       {failure !== null && <Notice kind="error">{failure.message}</Notice>}
       <Field label="Username">
-        {(control) => (
+        {control => (
           <TextField
             {...control}
             name="username"
@@ -41,7 +41,7 @@ export function SignInForm({ next, previousUser }: SignInFormProps) {
         )}
       </Field>
       <Field label="Password">
-        {(control) => (
+        {control => (
           <TextField
             {...control}
             name="password"
@@ -52,7 +52,7 @@ export function SignInForm({ next, previousUser }: SignInFormProps) {
         )}
       </Field>
       <Button type="submit" look="primary" disabled={isSending}>
-        {isSending ? "Signing in…" : "Sign in"}
+        {isSending ? 'Signing in…' : 'Sign in'}
       </Button>
     </fetcher.Form>
   );

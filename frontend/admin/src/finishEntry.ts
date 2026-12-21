@@ -1,5 +1,5 @@
-import type { OutcomeMessage, ResultsOutput } from "~shared/apiTypes";
-import { formatTime } from "~shared/formatting/raceTime";
+import type { OutcomeMessage, ResultsOutput } from '~shared/apiTypes';
+import { formatTime } from '~shared/formatting/raceTime';
 import {
   keepOneEmptyRow,
   moveRow,
@@ -7,16 +7,12 @@ import {
   removeRow,
   updateRow,
   type Rows,
-} from "~/entryRows";
-import { parseTimeEntry, type ClockTime } from "~/raceTimes";
-import {
-  checkStartNumber,
-  type StageRiders,
-  type StartListRider,
-} from "~/startList";
+} from '~/entryRows';
+import { parseTimeEntry, type ClockTime } from '~/raceTimes';
+import { checkStartNumber, type StageRiders, type StartListRider } from '~/startList';
 
 /** How a rider who is not in the finish order left the race. */
-export type LeavingOutcome = Exclude<OutcomeMessage["outcome"], "finished">;
+export type LeavingOutcome = Exclude<OutcomeMessage['outcome'], 'finished'>;
 
 export type FinishRow = {
   readonly id: number;
@@ -32,36 +28,29 @@ export type FinishDraft = Rows<FinishRow> & {
 };
 
 export type FinishAction =
-  | { readonly type: "setNumber"; readonly id: number; readonly text: string }
-  | { readonly type: "setTime"; readonly id: number; readonly text: string }
-  | { readonly type: "remove"; readonly id: number }
-  | { readonly type: "move"; readonly id: number; readonly step: -1 | 1 }
+  | { readonly type: 'setNumber'; readonly id: number; readonly text: string }
+  | { readonly type: 'setTime'; readonly id: number; readonly text: string }
+  | { readonly type: 'remove'; readonly id: number }
+  | { readonly type: 'move'; readonly id: number; readonly step: -1 | 1 }
   | {
-      readonly type: "setLeaving";
+      readonly type: 'setLeaving';
       readonly startNumber: number;
       readonly outcome: LeavingOutcome | null;
     }
   | {
-      readonly type: "showServerErrors";
+      readonly type: 'showServerErrors';
       readonly errors: ReadonlyMap<string, string>;
     }
-  | { readonly type: "reset"; readonly draft: FinishDraft };
+  | { readonly type: 'reset'; readonly draft: FinishDraft };
 
-const isEmpty = (row: FinishRow) =>
-  row.number.trim() === "" && row.time.trim() === "";
-const makeEmpty = (id: number): FinishRow => ({ id, number: "", time: "" });
+const isEmpty = (row: FinishRow) => row.number.trim() === '' && row.time.trim() === '';
+const makeEmpty = (id: number): FinishRow => ({ id, number: '', time: '' });
 
-export function finishReducer(
-  draft: FinishDraft,
-  action: FinishAction,
-): FinishDraft {
+export function finishReducer(draft: FinishDraft, action: FinishAction): FinishDraft {
   switch (action.type) {
-    case "setNumber":
-    case "setTime": {
-      const change =
-        action.type === "setNumber"
-          ? { number: action.text }
-          : { time: action.text };
+    case 'setNumber':
+    case 'setTime': {
+      const change = action.type === 'setNumber' ? { number: action.text } : { time: action.text };
       const serverErrors = new Map(draft.serverErrors);
       serverErrors.delete(`row-${String(action.id)}`);
       return {
@@ -77,7 +66,7 @@ export function finishReducer(
         serverErrors,
       };
     }
-    case "remove":
+    case 'remove':
       return {
         ...draft,
         ...keepOneEmptyRow(
@@ -86,7 +75,7 @@ export function finishReducer(
           makeEmpty,
         ),
       };
-    case "move": {
+    case 'move': {
       // Times are typed in the order of the line, so only the riders change places.
       const moved = moveRow(draft.rows, action.id, action.step);
       const rows = draft.rows.map((row, index) => {
@@ -95,7 +84,7 @@ export function finishReducer(
       });
       return { ...draft, rows };
     }
-    case "setLeaving": {
+    case 'setLeaving': {
       const leaving = new Map(draft.leaving);
       if (action.outcome === null) {
         leaving.delete(action.startNumber);
@@ -106,9 +95,9 @@ export function finishReducer(
       serverErrors.delete(`rider-${String(action.startNumber)}`);
       return { ...draft, leaving, serverErrors };
     }
-    case "showServerErrors":
+    case 'showServerErrors':
       return { ...draft, serverErrors: action.errors };
-    case "reset":
+    case 'reset':
       return action.draft;
     default: {
       const unknown: never = action;
@@ -120,7 +109,7 @@ export function finishReducer(
 /** The form as the saved results are: the finish order with times, and the others' outcomes. */
 export function draftFromResults(results: ResultsOutput): FinishDraft {
   const finished = results.outcomes
-    .filter((outcome) => outcome.outcome === "finished")
+    .filter(outcome => outcome.outcome === 'finished')
     .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   const rows: FinishRow[] = finished.map((outcome, index) => ({
     id: index,
@@ -129,7 +118,7 @@ export function draftFromResults(results: ResultsOutput): FinishDraft {
   }));
   const leaving = new Map<number, LeavingOutcome>();
   for (const outcome of results.outcomes) {
-    if (outcome.outcome !== "finished") {
+    if (outcome.outcome !== 'finished') {
       leaving.set(outcome.startNumber, outcome.outcome);
     }
   }
@@ -140,10 +129,7 @@ export function draftFromResults(results: ResultsOutput): FinishDraft {
   };
 }
 
-function describeSavedTime(
-  outcome: OutcomeMessage,
-  above: OutcomeMessage | undefined,
-): string {
+function describeSavedTime(outcome: OutcomeMessage, above: OutcomeMessage | undefined): string {
   const recorded = outcome.recordedTime ?? outcome.awardedTime ?? 0;
   const own = formatTime(recorded, outcome.hundredths);
   if (above === undefined || outcome.awardedTime !== above.awardedTime) {
@@ -151,13 +137,12 @@ function describeSavedTime(
   }
   const aboveRecorded = above.recordedTime ?? above.awardedTime ?? 0;
   const isSameRecorded =
-    recorded === aboveRecorded &&
-    (outcome.hundredths ?? null) === (above.hundredths ?? null);
-  return isSameRecorded ? "=" : `=${own}`;
+    recorded === aboveRecorded && (outcome.hundredths ?? null) === (above.hundredths ?? null);
+  return isSameRecorded ? '=' : `=${own}`;
 }
 
 /** Where a row sits in a same-time group, for the bracket beside it. */
-export type GroupPlace = "none" | "start" | "middle" | "end";
+export type GroupPlace = 'none' | 'start' | 'middle' | 'end';
 
 export type DescribedRow = {
   readonly row: FinishRow;
@@ -193,10 +178,7 @@ export type FinishSummary = {
 export function describeFinish(
   draft: FinishDraft,
   riders: StageRiders,
-  {
-    allowHundredths,
-    showMissing,
-  }: { allowHundredths: boolean; showMissing: boolean },
+  { allowHundredths, showMissing }: { allowHundredths: boolean; showMissing: boolean },
 ): FinishSummary {
   const seen = new Map<number, number>();
   const described: DescribedRow[] = [];
@@ -207,9 +189,9 @@ export function describeFinish(
     const check = checkStartNumber(row.number, riders);
     let numberProblem: string | null = null;
     let rider: StartListRider | null = null;
-    if (check.kind === "problem") {
+    if (check.kind === 'problem') {
       numberProblem = check.message;
-    } else if (check.kind === "rider") {
+    } else if (check.kind === 'rider') {
       const earlier = seen.get(check.rider.startNumber);
       if (earlier === undefined) {
         seen.set(check.rider.startNumber, position);
@@ -217,38 +199,37 @@ export function describeFinish(
       } else {
         numberProblem = `No. ${String(check.rider.startNumber)} is already in position ${String(earlier)}.`;
       }
-    } else if (!isLast && (showMissing || row.time.trim() !== "")) {
-      numberProblem = "Type the start number of this position.";
+    } else if (!isLast && (showMissing || row.time.trim() !== '')) {
+      numberProblem = 'Type the start number of this position.';
     }
 
     const above = described.at(-1);
     const entry = parseTimeEntry(row.time, allowHundredths);
     let timeProblem: string | null = null;
-    let time: DescribedRow["time"] = null;
+    let time: DescribedRow['time'] = null;
     switch (entry.kind) {
-      case "empty":
-        if (showMissing && check.kind !== "empty") {
-          timeProblem =
-            "Type a time, a gap such as +33, or = for the same time.";
+      case 'empty':
+        if (showMissing && check.kind !== 'empty') {
+          timeProblem = 'Type a time, a gap such as +33, or = for the same time.';
         }
         break;
-      case "invalid":
+      case 'invalid':
         timeProblem = entry.message;
         break;
-      case "time":
+      case 'time':
         time = { recorded: entry.time, awarded: entry.time.seconds };
         break;
-      case "gap":
+      case 'gap':
         if (index === 0) {
-          timeProblem = "The winner needs a full time, such as 4:12:08.";
+          timeProblem = 'The winner needs a full time, such as 4:12:08.';
         } else if (winner !== null) {
           const seconds = winner + entry.seconds;
           time = { recorded: { seconds, hundredths: null }, awarded: seconds };
         }
         break;
-      case "same":
+      case 'same':
         if (index === 0) {
-          timeProblem = "The winner needs a full time, such as 4:12:08.";
+          timeProblem = 'The winner needs a full time, such as 4:12:08.';
         } else if (above?.time) {
           time = {
             recorded: entry.time ?? above.time.recorded,
@@ -264,51 +245,38 @@ export function describeFinish(
     if (index === 0 && time !== null) {
       winner = time.awarded;
     }
-    if (
-      timeProblem === null &&
-      time !== null &&
-      above?.time &&
-      time.awarded < above.time.awarded
-    ) {
-      timeProblem = "This time is before the time of the rider above.";
+    if (timeProblem === null && time !== null && above?.time && time.awarded < above.time.awarded) {
+      timeProblem = 'This time is before the time of the rider above.';
     }
-    const serverProblem =
-      draft.serverErrors.get(`row-${String(row.id)}`) ?? null;
+    const serverProblem = draft.serverErrors.get(`row-${String(row.id)}`) ?? null;
     described.push({
       row,
       position,
       rider,
-      numberProblem:
-        numberProblem ?? (timeProblem === null ? serverProblem : null),
+      numberProblem: numberProblem ?? (timeProblem === null ? serverProblem : null),
       timeProblem,
       time,
       gap: time !== null && winner !== null ? time.awarded - winner : null,
-      group: "none",
+      group: 'none',
     });
   });
 
   // A row typed with "=" joins the group of the row above.
   const isSame = described.map(
-    (item) => parseTimeEntry(item.row.time, allowHundredths).kind === "same",
+    item => parseTimeEntry(item.row.time, allowHundredths).kind === 'same',
   );
   const rows = described.map((item, index): DescribedRow => {
     const joinsAbove = isSame[index] === true;
     const joinedBelow = isSame[index + 1] === true;
     const group: GroupPlace =
-      joinsAbove && joinedBelow
-        ? "middle"
-        : joinsAbove
-          ? "end"
-          : joinedBelow
-            ? "start"
-            : "none";
+      joinsAbove && joinedBelow ? 'middle' : joinsAbove ? 'end' : joinedBelow ? 'start' : 'none';
     return { ...item, group };
   });
 
   const others = [...riders.inRace]
-    .filter((startNumber) => !seen.has(startNumber))
+    .filter(startNumber => !seen.has(startNumber))
     .sort((a, b) => a - b)
-    .flatMap((startNumber) => {
+    .flatMap(startNumber => {
       const rider = riders.byNumber.get(startNumber);
       return rider === undefined
         ? []
@@ -316,25 +284,21 @@ export function describeFinish(
             {
               rider,
               outcome: draft.leaving.get(startNumber) ?? null,
-              problem:
-                draft.serverErrors.get(`rider-${String(startNumber)}`) ?? null,
+              problem: draft.serverErrors.get(`rider-${String(startNumber)}`) ?? null,
             },
           ];
     });
-  const withoutOutcome = others
-    .filter((other) => other.outcome === null)
-    .map((other) => other.rider);
+  const withoutOutcome = others.filter(other => other.outcome === null).map(other => other.rider);
   const hasProblems =
-    rows.some(
-      (item) => item.numberProblem !== null || item.timeProblem !== null,
-    ) || others.some((other) => other.problem !== null);
+    rows.some(item => item.numberProblem !== null || item.timeProblem !== null) ||
+    others.some(other => other.problem !== null);
   return { rows, others, withoutOutcome, hasProblems };
 }
 
 /** Where each outcome of a save came from, to put the server's messages in place. */
 export type OutcomeSource =
-  | { readonly kind: "row"; readonly id: number }
-  | { readonly kind: "rider"; readonly startNumber: number };
+  | { readonly kind: 'row'; readonly id: number }
+  | { readonly kind: 'rider'; readonly startNumber: number };
 
 /** The finish to send, or null while something must still be fixed. */
 export function finishToSave(
@@ -358,13 +322,13 @@ export function finishToSave(
     }
     outcomes.push({
       startNumber: item.rider.startNumber,
-      outcome: "finished",
+      outcome: 'finished',
       position: outcomes.length + 1,
       recordedTime: item.time.recorded.seconds,
       awardedTime: item.time.awarded,
       hundredths: allowHundredths ? item.time.recorded.hundredths : null,
     });
-    sources.push({ kind: "row", id: item.row.id });
+    sources.push({ kind: 'row', id: item.row.id });
   }
   for (const other of summary.others) {
     if (other.outcome !== null) {
@@ -372,7 +336,7 @@ export function finishToSave(
         startNumber: other.rider.startNumber,
         outcome: other.outcome,
       });
-      sources.push({ kind: "rider", startNumber: other.rider.startNumber });
+      sources.push({ kind: 'rider', startNumber: other.rider.startNumber });
     }
   }
   return { outcomes, sources };
@@ -386,11 +350,11 @@ export function placeServerErrors(
   const placed = new Map<string, string>();
   const unplaced: string[] = [];
   for (const [path, message] of Object.entries(fields)) {
-    const location = readErrorPath(path, "outcomes");
+    const location = readErrorPath(path, 'outcomes');
     const source = location === null ? undefined : sources[location.index];
     if (source === undefined) {
       unplaced.push(message);
-    } else if (source.kind === "row") {
+    } else if (source.kind === 'row') {
       placed.set(`row-${String(source.id)}`, message);
     } else {
       placed.set(`rider-${String(source.startNumber)}`, message);

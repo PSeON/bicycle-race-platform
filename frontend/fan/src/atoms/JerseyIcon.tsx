@@ -1,6 +1,6 @@
-import "./JerseyIcon.scss";
-import type { ClassificationKind } from "~shared/apiTypes";
-import { classNames } from "~shared/classNames";
+import './JerseyIcon.scss';
+import type { ClassificationKind } from '~shared/apiTypes';
+import { classNames } from '~shared/classNames';
 
 type JerseyIconProps = { readonly kind: ClassificationKind };
 
@@ -20,9 +20,9 @@ export function JerseyIcon({ kind }: JerseyIconProps) {
   return (
     <svg
       className={classNames(
-        "JerseyIcon",
-        kind === "general" && "m-general",
-        kind === "points" && "m-points",
+        'JerseyIcon',
+        kind === 'general' && 'm-general',
+        kind === 'points' && 'm-points',
       )}
       viewBox="0 0 24 24"
       aria-hidden="true"
@@ -31,7 +31,7 @@ export function JerseyIcon({ kind }: JerseyIconProps) {
         className="JerseyIcon-cloth"
         d="M8 3 2.5 6.2 5 11.2 7 10.2V21h10V10.2l2 1 2.5-5L16 3c-1.2 2-6.8 2-8 0Z"
       />
-      {kind === "mountains" &&
+      {kind === 'mountains' &&
         dots.map(([x, y]) => (
           <circle
             key={`${String(x)} ${String(y)}`}

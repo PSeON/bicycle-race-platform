@@ -1,10 +1,7 @@
-import { NotFoundError } from "~/notFoundError";
+import { NotFoundError } from '~/notFoundError';
 
 /** Loads one answer of the public API. */
-export async function loadFromApi(
-  address: string,
-  signal: AbortSignal,
-): Promise<unknown> {
+export async function loadFromApi(address: string, signal: AbortSignal): Promise<unknown> {
   const response = await fetch(`/api/public${address}`, { signal });
   if (!response.ok) {
     // Frees the connection, as the content of an error is not used.

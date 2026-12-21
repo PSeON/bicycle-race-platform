@@ -1,9 +1,9 @@
-import type { RaceAnswer } from "~shared/apiTypes";
-import { LatestResult } from "~/components/LatestResult";
-import { Panel } from "~/components/Panel";
-import { SectionColumns } from "~/components/SectionColumns";
-import { SeriesLinks } from "~/components/SeriesLinks";
-import { TeamList } from "~/components/TeamList";
+import type { RaceAnswer } from '~shared/apiTypes';
+import { LatestResult } from '~/components/LatestResult';
+import { Panel } from '~/components/Panel';
+import { SectionColumns } from '~/components/SectionColumns';
+import { SeriesLinks } from '~/components/SeriesLinks';
+import { TeamList } from '~/components/TeamList';
 
 type ClassicOverviewProps = { readonly answer: RaceAnswer };
 

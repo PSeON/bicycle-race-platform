@@ -1,5 +1,5 @@
-import "./Panel.scss";
-import { type ReactNode, useId } from "react";
+import './Panel.scss';
+import { type ReactNode, useId } from 'react';
 
 type PanelProps = {
   readonly title: ReactNode;

@@ -1,18 +1,10 @@
-import "./DataTable.scss";
-import type { ReactNode } from "react";
-import { classNames } from "~shared/classNames";
-import { VisuallyHidden } from "~/atoms/VisuallyHidden";
+import './DataTable.scss';
+import type { ReactNode } from 'react';
+import { classNames } from '~shared/classNames';
+import { VisuallyHidden } from '~/atoms/VisuallyHidden';
 
 type ColumnWidth =
-  | "position"
-  | "startNumber"
-  | "rider"
-  | "time"
-  | "gap"
-  | "group"
-  | "label"
-  | "choice"
-  | "action";
+  'position' | 'startNumber' | 'rider' | 'time' | 'gap' | 'group' | 'label' | 'choice' | 'action';
 
 export type DataColumn = {
   readonly label: string;
@@ -36,12 +28,12 @@ export function DataTable({ columns, children }: DataTableProps) {
     <table className="DataTable">
       <thead>
         <tr>
-          {columns.map((column) => (
+          {columns.map(column => (
             <th
               key={column.label}
               className={classNames(
-                "DataTable-head",
-                column.isNumber === true && "m-number",
+                'DataTable-head',
+                column.isNumber === true && 'm-number',
                 column.width !== undefined && `m-${column.width}Column`,
               )}
               scope="col"

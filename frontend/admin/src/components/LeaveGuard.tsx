@@ -1,7 +1,7 @@
-import { useEffect } from "react";
-import { useBlocker } from "react-router";
-import { Button } from "~/atoms/Button";
-import { Dialog } from "~/components/Dialog";
+import { useEffect } from 'react';
+import { useBlocker } from 'react-router';
+import { Button } from '~/atoms/Button';
+import { Dialog } from '~/components/Dialog';
 
 type LeaveGuardProps = {
   /** True while the form has changes that are not saved. */
@@ -26,15 +26,15 @@ export function LeaveGuard({ hasChanges }: LeaveGuardProps) {
     function warn(event: BeforeUnloadEvent) {
       event.preventDefault();
     }
-    window.addEventListener("beforeunload", warn);
+    window.addEventListener('beforeunload', warn);
     return () => {
-      window.removeEventListener("beforeunload", warn);
+      window.removeEventListener('beforeunload', warn);
     };
   }, [hasChanges]);
 
   return (
     <Dialog
-      isOpen={blocker.state === "blocked"}
+      isOpen={blocker.state === 'blocked'}
       title="Leave without saving?"
       onCancel={() => {
         blocker.reset?.();

@@ -1,4 +1,4 @@
-import { createStore } from "~/store";
+import { createStore } from '~/store';
 
 /**
  * Requests that met an expired session wait here until the user signs in again in a dialog.
@@ -20,7 +20,7 @@ export function waitForSignIn(signal?: AbortSignal): Promise<void> {
   return new Promise<void>((resolve, reject) => {
     signal.throwIfAborted();
     signal.addEventListener(
-      "abort",
+      'abort',
       () => {
         reject(signal.reason as Error);
       },

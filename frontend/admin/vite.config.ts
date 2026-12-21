@@ -1,15 +1,15 @@
-import { resolve } from "node:path";
-import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
-import { componentRules } from "../buildTools/componentRules.ts";
-import { createImportPaths } from "../buildTools/importPaths.ts";
+import { resolve } from 'node:path';
+import react from '@vitejs/plugin-react';
+import { defineConfig } from 'vite';
+import { componentRules } from '../buildTools/componentRules.ts';
+import { createImportPaths } from '../buildTools/importPaths.ts';
 
-const frontendFolder = resolve(import.meta.dirname, "..");
+const frontendFolder = resolve(import.meta.dirname, '..');
 
 export default defineConfig({
-  base: "/admin/",
-  plugins: [react(), componentRules(frontendFolder, "admin")],
-  resolve: { alias: createImportPaths(frontendFolder, "admin") },
+  base: '/admin/',
+  plugins: [react(), componentRules(frontendFolder, 'admin')],
+  resolve: { alias: createImportPaths(frontendFolder, 'admin') },
   build: {
     // The content security policy does not allow files embedded as data addresses.
     assetsInlineLimit: 0,

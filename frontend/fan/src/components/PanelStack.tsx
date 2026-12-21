@@ -1,5 +1,5 @@
-import "./PanelStack.scss";
-import type { ReactNode } from "react";
+import './PanelStack.scss';
+import type { ReactNode } from 'react';
 
 type PanelStackProps = { readonly children: ReactNode };
 

@@ -1,4 +1,4 @@
-@use "../styles/breakpoints" as *;
+@use '../styles/breakpoints' as *;
 
 .StageList {
   container-type: inline-size;
@@ -49,7 +49,7 @@
   text-decoration: none;
 
   &::after {
-    content: "";
+    content: '';
     inset: 0;
     position: absolute;
   }

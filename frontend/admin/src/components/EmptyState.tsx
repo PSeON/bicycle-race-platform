@@ -1,6 +1,6 @@
-import "./EmptyState.scss";
-import type { ReactNode } from "react";
-import { Icon, type IconName } from "~/atoms/Icon";
+import './EmptyState.scss';
+import type { ReactNode } from 'react';
+import { Icon, type IconName } from '~/atoms/Icon';
 
 type EmptyStateProps = {
   readonly icon: IconName;

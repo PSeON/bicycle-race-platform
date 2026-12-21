@@ -1,11 +1,11 @@
-import "./RiderStages.scss";
-import { Link } from "react-router";
-import type { RiderStageResult } from "~shared/apiTypes";
-import { formatGap, formatTime } from "~shared/formatting/raceTime";
-import { StageTypeIcon } from "~/atoms/StageTypeIcon";
-import { VisuallyHidden } from "~/atoms/VisuallyHidden";
-import { outcomeNames } from "~/labels";
-import { paths } from "~/paths";
+import './RiderStages.scss';
+import { Link } from 'react-router';
+import type { RiderStageResult } from '~shared/apiTypes';
+import { formatGap, formatTime } from '~shared/formatting/raceTime';
+import { StageTypeIcon } from '~/atoms/StageTypeIcon';
+import { VisuallyHidden } from '~/atoms/VisuallyHidden';
+import { outcomeNames } from '~/labels';
+import { paths } from '~/paths';
 
 type RiderStagesProps = {
   readonly race: string;
@@ -36,10 +36,7 @@ export function RiderStages({ race, stages }: RiderStagesProps) {
         {stages.map(({ stage, outcome, position, time, gap }) => (
           <tr key={stage.number} className="RiderStages-row">
             <th className="RiderStages-cell" scope="row">
-              <Link
-                className="RiderStages-stage"
-                to={paths.stage(race, stage.number)}
-              >
+              <Link className="RiderStages-stage" to={paths.stage(race, stage.number)}>
                 <StageTypeIcon type={stage.type} />
                 {stage.number}. {stage.finishCity}
               </Link>

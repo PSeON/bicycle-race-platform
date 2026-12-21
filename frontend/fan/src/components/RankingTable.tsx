@@ -1,8 +1,8 @@
-import "./RankingTable.scss";
-import { MovementLabel } from "~/atoms/MovementLabel";
-import { VisuallyHidden } from "~/atoms/VisuallyHidden";
-import { RiderName } from "~/components/RiderName";
-import type { RankingRow } from "~/components/rankingRows";
+import './RankingTable.scss';
+import { MovementLabel } from '~/atoms/MovementLabel';
+import { VisuallyHidden } from '~/atoms/VisuallyHidden';
+import { RiderName } from '~/components/RiderName';
+import type { RankingRow } from '~/components/rankingRows';
 
 type RankingTableProps = {
   readonly race: string;
@@ -13,12 +13,7 @@ type RankingTableProps = {
 };
 
 /** Riders in order, for finishes and classifications. */
-export function RankingTable({
-  race,
-  caption,
-  valueName,
-  rows,
-}: RankingTableProps) {
+export function RankingTable({ race, caption, valueName, rows }: RankingTableProps) {
   return (
     <div className="RankingTable">
       <table>
@@ -39,14 +34,12 @@ export function RankingTable({
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
+          {rows.map(row => (
             <tr key={row.rider.startNumber} className="RankingTable-row">
               <td className="RankingTable-cell m-rank">
                 <span className="RankingTable-rank">
                   {row.rank}
-                  {row.movement !== undefined && (
-                    <MovementLabel places={row.movement} />
-                  )}
+                  {row.movement !== undefined && <MovementLabel places={row.movement} />}
                 </span>
               </td>
               <th className="RankingTable-cell m-rider" scope="row">

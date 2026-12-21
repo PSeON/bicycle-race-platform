@@ -1,5 +1,5 @@
-import { Link } from "react-router";
-import { Notice } from "~/atoms/Notice";
+import { Link } from 'react-router';
+import { Notice } from '~/atoms/Notice';
 
 type ProblemPageProps = {
   readonly isNotFound: boolean;
@@ -9,7 +9,7 @@ type ProblemPageProps = {
 
 /** Shown instead of a page that does not exist or could not be loaded. */
 export function ProblemPage({ isNotFound, message }: ProblemPageProps) {
-  const title = isNotFound ? "Not found" : "This page could not be loaded";
+  const title = isNotFound ? 'Not found' : 'This page could not be loaded';
   return (
     <>
       <title>{`${title} · Administration`}</title>
@@ -17,8 +17,8 @@ export function ProblemPage({ isNotFound, message }: ProblemPageProps) {
         <span>
           {message ??
             (isNotFound
-              ? "It may have been deleted, or the address is wrong."
-              : "Check your connection, then try again.")}{" "}
+              ? 'It may have been deleted, or the address is wrong.'
+              : 'Check your connection, then try again.')}{' '}
           {isNotFound ? (
             <Link to="/">Go to the start</Link>
           ) : (

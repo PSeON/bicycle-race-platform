@@ -1,8 +1,8 @@
-import "./ChangeLogEntry.scss";
-import { Link } from "react-router";
-import type { ChangeOutput } from "~shared/apiTypes";
-import { formatMoment } from "~shared/formatting/dates";
-import { describeValues } from "~/changeLog";
+import './ChangeLogEntry.scss';
+import { Link } from 'react-router';
+import type { ChangeOutput } from '~shared/apiTypes';
+import { formatMoment } from '~shared/formatting/dates';
+import { describeValues } from '~/changeLog';
 
 type ChangeLogEntryProps = {
   readonly change: ChangeOutput;
@@ -19,11 +19,8 @@ export function ChangeLogEntry({ change, showsRace }: ChangeLogEntryProps) {
       </time>
       <div className="ChangeLogEntry-main">
         <p className="ChangeLogEntry-what">
-          <span className="ChangeLogEntry-who">{change.by}</span>{" "}
-          {change.action}
-          {change.isSimulated && (
-            <span className="ChangeLogEntry-tag">by the simulation</span>
-          )}
+          <span className="ChangeLogEntry-who">{change.by}</span> {change.action}
+          {change.isSimulated && <span className="ChangeLogEntry-tag">by the simulation</span>}
         </p>
         {showsRace && change.raceName != null && (
           <p className="ChangeLogEntry-race">
@@ -41,9 +38,7 @@ export function ChangeLogEntry({ change, showsRace }: ChangeLogEntryProps) {
         )}
         {rows.length > 0 && (
           <details className="ChangeLogEntry-details">
-            <summary className="ChangeLogEntry-summary">
-              Before and after
-            </summary>
+            <summary className="ChangeLogEntry-summary">Before and after</summary>
             <table className="ChangeLogEntry-values">
               <thead>
                 <tr>
@@ -53,11 +48,11 @@ export function ChangeLogEntry({ change, showsRace }: ChangeLogEntryProps) {
                 </tr>
               </thead>
               <tbody>
-                {rows.map((row) => (
+                {rows.map(row => (
                   <tr key={row.label}>
                     <th scope="row">{row.label}</th>
-                    <td className="ChangeLogEntry-old">{row.old ?? "–"}</td>
-                    <td>{row.new ?? "–"}</td>
+                    <td className="ChangeLogEntry-old">{row.old ?? '–'}</td>
+                    <td>{row.new ?? '–'}</td>
                   </tr>
                 ))}
               </tbody>

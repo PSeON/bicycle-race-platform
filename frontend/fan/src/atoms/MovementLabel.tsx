@@ -1,6 +1,6 @@
-import "./MovementLabel.scss";
-import { classNames } from "~shared/classNames";
-import { VisuallyHidden } from "~/atoms/VisuallyHidden";
+import './MovementLabel.scss';
+import { classNames } from '~shared/classNames';
+import { VisuallyHidden } from '~/atoms/VisuallyHidden';
 
 type MovementLabelProps = {
   /** Places gained since the previous stage. Missing for a rider who was not ranked then. */
@@ -21,9 +21,9 @@ export function MovementLabel({ places }: MovementLabelProps) {
   }
   const isUp = places > 0;
   return (
-    <span className={classNames("MovementLabel", isUp ? "m-up" : "m-down")}>
-      <span aria-hidden="true">{isUp ? "▲" : "▼"} </span>
-      <VisuallyHidden>{isUp ? "Up " : "Down "}</VisuallyHidden>
+    <span className={classNames('MovementLabel', isUp ? 'm-up' : 'm-down')}>
+      <span aria-hidden="true">{isUp ? '▲' : '▼'} </span>
+      <VisuallyHidden>{isUp ? 'Up ' : 'Down '}</VisuallyHidden>
       {Math.abs(places)}
     </span>
   );

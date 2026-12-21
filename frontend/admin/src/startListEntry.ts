@@ -1,10 +1,5 @@
-import type {
-  RaceOutput,
-  RiderListItem,
-  StartListInput,
-  TeamListItem,
-} from "~shared/apiTypes";
-import { readErrorPath } from "~/entryRows";
+import type { RaceOutput, RiderListItem, StartListInput, TeamListItem } from '~shared/apiTypes';
+import { readErrorPath } from '~/entryRows';
 
 export type EntryDraft = {
   readonly key: number;
@@ -27,27 +22,27 @@ export type StartListDraft = {
 };
 
 export type StartListAction =
-  | { readonly type: "addTeam"; readonly teamId: number }
-  | { readonly type: "removeTeam"; readonly key: number }
-  | { readonly type: "addRider"; readonly teamKey: number }
+  | { readonly type: 'addTeam'; readonly teamId: number }
+  | { readonly type: 'removeTeam'; readonly key: number }
+  | { readonly type: 'addRider'; readonly teamKey: number }
   | {
-      readonly type: "changeRider";
+      readonly type: 'changeRider';
       readonly key: number;
-      readonly change: Partial<Omit<EntryDraft, "key">>;
+      readonly change: Partial<Omit<EntryDraft, 'key'>>;
     }
-  | { readonly type: "removeRider"; readonly key: number }
+  | { readonly type: 'removeRider'; readonly key: number }
   | {
-      readonly type: "showServerErrors";
+      readonly type: 'showServerErrors';
       readonly errors: ReadonlyMap<string, string>;
     }
-  | { readonly type: "reset"; readonly draft: StartListDraft };
+  | { readonly type: 'reset'; readonly draft: StartListDraft };
 
 export function draftFromRace(race: RaceOutput): StartListDraft {
   let nextKey = 0;
-  const teams = race.teams.map((team) => ({
+  const teams = race.teams.map(team => ({
     key: nextKey++,
     teamId: team.teamId,
-    riders: team.riders.map((rider) => ({
+    riders: team.riders.map(rider => ({
       key: nextKey++,
       riderId: String(rider.riderId),
       startNumber: String(rider.startNumber),
@@ -57,58 +52,43 @@ export function draftFromRace(race: RaceOutput): StartListDraft {
 }
 
 /** The usual numbering: 1 to 8 for the first team, 11 to 18 for the second, and so on. */
-export function suggestStartNumber(
-  draft: StartListDraft,
-  teamKey: number,
-): string {
-  const index = draft.teams.findIndex((team) => team.key === teamKey);
+export function suggestStartNumber(draft: StartListDraft, teamKey: number): string {
+  const index = draft.teams.findIndex(team => team.key === teamKey);
   const team = draft.teams[index];
   if (team === undefined) {
-    return "";
+    return '';
   }
-  const used = new Set(
-    draft.teams.flatMap((other) =>
-      other.riders.map((rider) => rider.startNumber),
-    ),
-  );
+  const used = new Set(draft.teams.flatMap(other => other.riders.map(rider => rider.startNumber)));
   for (let number = index * 10 + 1; number < index * 10 + 10; number++) {
     if (!used.has(String(number))) {
       return String(number);
     }
   }
-  return "";
+  return '';
 }
 
-export function startListReducer(
-  draft: StartListDraft,
-  action: StartListAction,
-): StartListDraft {
-  const mapRiders = (
-    change: (riders: readonly EntryDraft[]) => readonly EntryDraft[],
-  ) =>
-    draft.teams.map((team) => {
+export function startListReducer(draft: StartListDraft, action: StartListAction): StartListDraft {
+  const mapRiders = (change: (riders: readonly EntryDraft[]) => readonly EntryDraft[]) =>
+    draft.teams.map(team => {
       const riders = change(team.riders);
       return riders === team.riders ? team : { ...team, riders };
     });
   switch (action.type) {
-    case "addTeam":
+    case 'addTeam':
       return {
         ...draft,
-        teams: [
-          ...draft.teams,
-          { key: draft.nextKey, teamId: action.teamId, riders: [] },
-        ],
+        teams: [...draft.teams, { key: draft.nextKey, teamId: action.teamId, riders: [] }],
         nextKey: draft.nextKey + 1,
       };
-    case "removeTeam":
+    case 'removeTeam':
       return {
         ...draft,
-        teams: draft.teams.filter((team) => team.key !== action.key),
+        teams: draft.teams.filter(team => team.key !== action.key),
       };
-    case "addRider":
+    case 'addRider':
       return {
         ...draft,
-        teams: draft.teams.map((team) =>
+        teams: draft.teams.map(team =>
           team.key === action.teamKey
             ? {
                 ...team,
@@ -116,7 +96,7 @@ export function startListReducer(
                   ...team.riders,
                   {
                     key: draft.nextKey,
-                    riderId: "",
+                    riderId: '',
                     startNumber: suggestStartNumber(draft, team.key),
                   },
                 ],
@@ -125,7 +105,7 @@ export function startListReducer(
         ),
         nextKey: draft.nextKey + 1,
       };
-    case "changeRider": {
+    case 'changeRider': {
       const serverErrors = new Map(draft.serverErrors);
       for (const field of Object.keys(action.change)) {
         serverErrors.delete(`${String(action.key)}.${field}`);
@@ -133,29 +113,27 @@ export function startListReducer(
       return {
         ...draft,
         serverErrors,
-        teams: mapRiders((riders) =>
-          riders.some((rider) => rider.key === action.key)
-            ? riders.map((rider) =>
-                rider.key === action.key
-                  ? { ...rider, ...action.change }
-                  : rider,
+        teams: mapRiders(riders =>
+          riders.some(rider => rider.key === action.key)
+            ? riders.map(rider =>
+                rider.key === action.key ? { ...rider, ...action.change } : rider,
               )
             : riders,
         ),
       };
     }
-    case "removeRider":
+    case 'removeRider':
       return {
         ...draft,
-        teams: mapRiders((riders) =>
-          riders.some((rider) => rider.key === action.key)
-            ? riders.filter((rider) => rider.key !== action.key)
+        teams: mapRiders(riders =>
+          riders.some(rider => rider.key === action.key)
+            ? riders.filter(rider => rider.key !== action.key)
             : riders,
         ),
       };
-    case "showServerErrors":
+    case 'showServerErrors':
       return { ...draft, serverErrors: action.errors };
-    case "reset":
+    case 'reset':
       return action.draft;
     default: {
       const unknown: never = action;
@@ -187,14 +165,14 @@ export function describeStartList(
   const chosen = new Map<string, string>();
   const described = draft.teams.map((team): DescribedTeam => {
     const details = teams.get(team.teamId) ?? null;
-    const teamName = details?.name ?? "another team";
+    const teamName = details?.name ?? 'another team';
     const entries = team.riders.map((entry): DescribedEntry => {
       const server = (field: string) =>
         draft.serverErrors.get(`${String(entry.key)}.${field}`) ?? null;
       let numberProblem: string | null = null;
       const number = entry.startNumber.trim();
       if (!/^\d{1,4}$/.test(number) || Number(number) === 0) {
-        numberProblem = "Type the start number in digits.";
+        numberProblem = 'Type the start number in digits.';
       } else {
         const holder = numbers.get(String(Number(number)));
         if (holder === undefined) {
@@ -204,8 +182,8 @@ export function describeStartList(
         }
       }
       let riderProblem: string | null = null;
-      if (entry.riderId === "") {
-        riderProblem = "Choose the rider.";
+      if (entry.riderId === '') {
+        riderProblem = 'Choose the rider.';
       } else {
         const other = chosen.get(entry.riderId);
         if (other === undefined) {
@@ -216,8 +194,8 @@ export function describeStartList(
       }
       return {
         entry,
-        numberProblem: numberProblem ?? server("startNumber"),
-        riderProblem: riderProblem ?? server("riderId"),
+        numberProblem: numberProblem ?? server('startNumber'),
+        riderProblem: riderProblem ?? server('riderId'),
       };
     });
     return {
@@ -228,27 +206,22 @@ export function describeStartList(
     };
   });
   const hasProblems = described.some(
-    (team) =>
+    team =>
       team.problem !== null ||
-      team.entries.some(
-        (entry) => entry.numberProblem !== null || entry.riderProblem !== null,
-      ),
+      team.entries.some(entry => entry.numberProblem !== null || entry.riderProblem !== null),
   );
   return { teams: described, hasProblems };
 }
 
-function riderName(
-  entry: EntryDraft,
-  riders: ReadonlyMap<number, RiderListItem>,
-): string {
-  return riders.get(Number(entry.riderId))?.name ?? "another rider";
+function riderName(entry: EntryDraft, riders: ReadonlyMap<number, RiderListItem>): string {
+  return riders.get(Number(entry.riderId))?.name ?? 'another rider';
 }
 
 export function startListToSave(draft: StartListDraft): StartListInput {
   return {
-    teams: draft.teams.map((team) => ({
+    teams: draft.teams.map(team => ({
       teamId: team.teamId,
-      riders: team.riders.map((entry) => ({
+      riders: team.riders.map(entry => ({
         riderId: Number(entry.riderId),
         startNumber: Number(entry.startNumber.trim()),
       })),
@@ -264,21 +237,17 @@ export function placeStartListErrors(
   const placed = new Map<string, string>();
   const unplaced: string[] = [];
   for (const [path, message] of Object.entries(fields)) {
-    const teamPlace = readErrorPath(path, "teams");
+    const teamPlace = readErrorPath(path, 'teams');
     const team = teamPlace === null ? undefined : draft.teams[teamPlace.index];
     if (team === undefined || teamPlace === null) {
       unplaced.push(message);
       continue;
     }
-    const riderPlace = readErrorPath(teamPlace.field, "riders");
-    const entry =
-      riderPlace === null ? undefined : team.riders[riderPlace.index];
+    const riderPlace = readErrorPath(teamPlace.field, 'riders');
+    const entry = riderPlace === null ? undefined : team.riders[riderPlace.index];
     if (entry !== undefined && riderPlace !== null) {
-      placed.set(
-        `${String(entry.key)}.${riderPlace.field || "riderId"}`,
-        message,
-      );
-    } else if (teamPlace.field === "teamId") {
+      placed.set(`${String(entry.key)}.${riderPlace.field || 'riderId'}`, message);
+    } else if (teamPlace.field === 'teamId') {
       placed.set(`${String(team.key)}.teamId`, message);
     } else {
       unplaced.push(message);

@@ -1,4 +1,4 @@
-import { join } from "node:path";
+import { join } from 'node:path';
 
 /**
  * What "~/" and "~shared/" mean in imports. TypeScript needs the same in the "paths" of each
@@ -6,10 +6,10 @@ import { join } from "node:path";
  */
 export function createImportPaths(
   frontendFolder: string,
-  app: "fan" | "admin",
+  app: 'fan' | 'admin',
 ): Record<string, string> {
   return {
-    "~": join(frontendFolder, app, "src"),
-    "~shared": join(frontendFolder, "shared"),
+    '~': join(frontendFolder, app, 'src'),
+    '~shared': join(frontendFolder, 'shared'),
   };
 }

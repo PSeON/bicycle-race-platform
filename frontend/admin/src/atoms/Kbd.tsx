@@ -1,4 +1,4 @@
-import "./Kbd.scss";
+import './Kbd.scss';
 
 type KbdProps = { readonly children: string };
 

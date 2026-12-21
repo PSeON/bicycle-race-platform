@@ -1,24 +1,24 @@
-import { useLocation, useParams, useRouteLoaderData } from "react-router";
-import type { SeriesListItem } from "~shared/apiTypes";
-import { FormArea } from "~/components/FormArea";
-import { FormHeader } from "~/components/FormHeader";
-import { series, type Listed } from "~/entityKinds";
-import type { FormValues } from "~/editForm";
-import { NotFoundPage } from "~/pages/NotFoundPage";
-import { RecordForm, type RecordField } from "~/sections/RecordForm";
+import { useLocation, useParams, useRouteLoaderData } from 'react-router';
+import type { SeriesListItem } from '~shared/apiTypes';
+import { FormArea } from '~/components/FormArea';
+import { FormHeader } from '~/components/FormHeader';
+import { series, type Listed } from '~/entityKinds';
+import type { FormValues } from '~/editForm';
+import { NotFoundPage } from '~/pages/NotFoundPage';
+import { RecordForm, type RecordField } from '~/sections/RecordForm';
 
 const fields: readonly RecordField[] = [
   {
-    name: "name",
-    label: "Name",
+    name: 'name',
+    label: 'Name',
     maxLength: 100,
     isWide: true,
-    missing: "Name the series.",
+    missing: 'Name the series.',
   },
   {
-    name: "description",
-    label: "Description",
-    hint: "One or two sentences for the fan page.",
+    name: 'description',
+    label: 'Description',
+    hint: 'One or two sentences for the fan page.',
     maxLength: 500,
     isOptional: true,
     isWide: true,
@@ -27,11 +27,8 @@ const fields: readonly RecordField[] = [
 
 function toBody(values: FormValues) {
   return {
-    name: values.name?.trim() ?? "",
-    description:
-      values.description?.trim() === ""
-        ? null
-        : (values.description?.trim() ?? null),
+    name: values.name?.trim() ?? '',
+    description: values.description?.trim() === '' ? null : (values.description?.trim() ?? null),
   };
 }
 
@@ -45,18 +42,14 @@ export function SeriesPage() {
     return <NotFoundPage />;
   }
   const saved: FormValues = {
-    name: record?.name ?? "",
-    description: record?.description ?? "",
+    name: record?.name ?? '',
+    description: record?.description ?? '',
   };
   const title = record?.name ?? `New ${series.one}`;
   return (
     <FormArea>
       <title>{`${title} · Administration`}</title>
-      <FormHeader
-        listTitle={series.title}
-        listTo={`/${series.path}${search}`}
-        title={title}
-      />
+      <FormHeader listTitle={series.title} listTo={`/${series.path}${search}`} title={title} />
       <RecordForm
         // Starts again from the saved values after each save.
         key={JSON.stringify(saved)}

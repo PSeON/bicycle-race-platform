@@ -1,4 +1,4 @@
-@use "../styles/breakpoints" as *;
+@use '../styles/breakpoints' as *;
 
 // Icons only, 56 px wide.
 @mixin rail {
@@ -68,7 +68,7 @@
   padding: var(--space-1) var(--space-2);
   text-align: start;
 
-  &[aria-expanded="false"] .EntityTree-chevron {
+  &[aria-expanded='false'] .EntityTree-chevron {
     rotate: -90deg;
   }
 }
@@ -97,7 +97,7 @@
     color: var(--color-text);
   }
 
-  &[aria-current="page"] {
+  &[aria-current='page'] {
     background-color: var(--color-accent-fill);
     color: var(--color-accent-strong);
     font-weight: var(--weight-strong);
@@ -108,7 +108,7 @@
   color: var(--color-muted);
   display: flex;
 
-  [aria-current="page"] > & {
+  [aria-current='page'] > & {
     color: var(--color-accent-strong);
   }
 }

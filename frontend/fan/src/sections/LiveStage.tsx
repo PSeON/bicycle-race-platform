@@ -1,10 +1,10 @@
-import type { StageSummary } from "~shared/apiTypes";
-import { MoreLink } from "~/atoms/MoreLink";
-import { ProgressLabel } from "~/atoms/ProgressLabel";
-import { Panel } from "~/components/Panel";
-import { SectionColumns } from "~/components/SectionColumns";
-import { StageFacts } from "~/components/StageFacts";
-import { paths } from "~/paths";
+import type { StageSummary } from '~shared/apiTypes';
+import { MoreLink } from '~/atoms/MoreLink';
+import { ProgressLabel } from '~/atoms/ProgressLabel';
+import { Panel } from '~/components/Panel';
+import { SectionColumns } from '~/components/SectionColumns';
+import { StageFacts } from '~/components/StageFacts';
+import { paths } from '~/paths';
 
 type LiveStageProps = { readonly race: string; readonly stage: StageSummary };
 
@@ -17,9 +17,7 @@ export function LiveStage({ race, stage }: LiveStageProps) {
         note={<ProgressLabel progress="in progress" />}
       >
         <StageFacts stage={stage} />
-        <MoreLink to={paths.stage(race, stage.number)}>
-          Follow the stage
-        </MoreLink>
+        <MoreLink to={paths.stage(race, stage.number)}>Follow the stage</MoreLink>
       </Panel>
     </SectionColumns>
   );

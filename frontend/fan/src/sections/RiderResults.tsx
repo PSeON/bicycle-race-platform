@@ -1,12 +1,12 @@
-import "./RiderResults.scss";
-import type { RiderAnswer } from "~shared/apiTypes";
-import { Notice } from "~/atoms/Notice";
-import { Panel } from "~/components/Panel";
-import { RiderStages } from "~/components/RiderStages";
-import { RiderStandings } from "~/components/RiderStandings";
-import { SectionColumns } from "~/components/SectionColumns";
-import { StatusNote } from "~/components/StatusNote";
-import { describePenalty, outcomeNames } from "~/labels";
+import './RiderResults.scss';
+import type { RiderAnswer } from '~shared/apiTypes';
+import { Notice } from '~/atoms/Notice';
+import { Panel } from '~/components/Panel';
+import { RiderStages } from '~/components/RiderStages';
+import { RiderStandings } from '~/components/RiderStandings';
+import { SectionColumns } from '~/components/SectionColumns';
+import { StatusNote } from '~/components/StatusNote';
+import { describePenalty, outcomeNames } from '~/labels';
 
 type RiderResultsProps = { readonly answer: RiderAnswer };
 
@@ -26,20 +26,12 @@ export function RiderResults({ answer }: RiderResultsProps) {
       {afterStage !== null && answer.standings.length > 0 && (
         <Panel
           title={`After stage ${String(afterStage)}`}
-          note={
-            answer.standingsStatus !== null && (
-              <StatusNote status={answer.standingsStatus} />
-            )
-          }
+          note={answer.standingsStatus !== null && <StatusNote status={answer.standingsStatus} />}
         >
-          <RiderStandings
-            race={race.slug}
-            afterStage={afterStage}
-            standings={answer.standings}
-          />
+          <RiderStandings race={race.slug} afterStage={afterStage} standings={answer.standings} />
         </Panel>
       )}
-      <Panel title={race.format === "classic" ? "Result" : "Stage results"}>
+      <Panel title={race.format === 'classic' ? 'Result' : 'Stage results'}>
         {stages.length > 0 ? (
           <RiderStages race={race.slug} stages={stages} />
         ) : (

@@ -1,9 +1,9 @@
-import "./RiderName.scss";
-import { Link } from "react-router";
-import type { RiderLink } from "~shared/apiTypes";
-import { classNames } from "~shared/classNames";
-import { StartNumber } from "~/atoms/StartNumber";
-import { paths } from "~/paths";
+import './RiderName.scss';
+import { Link } from 'react-router';
+import type { RiderLink } from '~shared/apiTypes';
+import { classNames } from '~shared/classNames';
+import { StartNumber } from '~/atoms/StartNumber';
+import { paths } from '~/paths';
 
 type RiderNameProps = {
   readonly race: string;
@@ -14,12 +14,7 @@ type RiderNameProps = {
 };
 
 /** A rider in a list: number, name and team, each leading to its page. */
-export function RiderName({
-  race,
-  rider,
-  detail,
-  hasTeam = true,
-}: RiderNameProps) {
+export function RiderName({ race, rider, detail, hasTeam = true }: RiderNameProps) {
   return (
     <span className="RiderName">
       <StartNumber number={rider.startNumber} />
@@ -29,21 +24,16 @@ export function RiderName({
         </Link>
         {(hasTeam || detail !== undefined) && (
           <span className="RiderName-detail">
-            <span
-              className={classNames("RiderName-country", hasTeam && "m-extra")}
-            >
+            <span className={classNames('RiderName-country', hasTeam && 'm-extra')}>
               {rider.nationality}
-              {" · "}
+              {' · '}
             </span>
             {hasTeam && (
-              <Link
-                className="RiderName-team"
-                to={paths.team(race, rider.team.slug)}
-              >
+              <Link className="RiderName-team" to={paths.team(race, rider.team.slug)}>
                 {rider.team.name}
               </Link>
             )}
-            {hasTeam && detail !== undefined && " · "}
+            {hasTeam && detail !== undefined && ' · '}
             {detail}
           </span>
         )}

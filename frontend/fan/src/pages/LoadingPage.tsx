@@ -1,6 +1,6 @@
-import "./LoadingPage.scss";
-import { VisuallyHidden } from "~/atoms/VisuallyHidden";
-import { SectionColumns } from "~/components/SectionColumns";
+import './LoadingPage.scss';
+import { VisuallyHidden } from '~/atoms/VisuallyHidden';
+import { SectionColumns } from '~/components/SectionColumns';
 
 /** Has the shape of a page, so little moves when the content arrives (PRF-4). */
 export function LoadingPage() {

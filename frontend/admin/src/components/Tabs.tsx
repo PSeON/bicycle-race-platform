@@ -1,6 +1,6 @@
-import "./Tabs.scss";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { classNames } from "~shared/classNames";
+import './Tabs.scss';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { classNames } from '~shared/classNames';
 
 type TabsProps = {
   /** What the tabs choose between, for screen readers. */
@@ -24,12 +24,9 @@ export function Tabs({ label, children }: TabsProps) {
     }
     function measure(element: HTMLElement) {
       const before = element.scrollLeft > 0;
-      const after =
-        element.scrollLeft + element.clientWidth < element.scrollWidth - 1;
-      setHidden((current) =>
-        current.before === before && current.after === after
-          ? current
-          : { before, after },
+      const after = element.scrollLeft + element.clientWidth < element.scrollWidth - 1;
+      setHidden(current =>
+        current.before === before && current.after === after ? current : { before, after },
       );
     }
     const open = nav.querySelector<HTMLElement>("[aria-current='page']");
@@ -47,21 +44,17 @@ export function Tabs({ label, children }: TabsProps) {
     };
     const observer = new ResizeObserver(handleScroll);
     observer.observe(nav);
-    nav.addEventListener("scroll", handleScroll, { passive: true });
+    nav.addEventListener('scroll', handleScroll, { passive: true });
     return () => {
       observer.disconnect();
-      nav.removeEventListener("scroll", handleScroll);
+      nav.removeEventListener('scroll', handleScroll);
     };
   });
 
   return (
     <nav
       ref={ref}
-      className={classNames(
-        "Tabs",
-        hidden.before && "m-moreBefore",
-        hidden.after && "m-moreAfter",
-      )}
+      className={classNames('Tabs', hidden.before && 'm-moreBefore', hidden.after && 'm-moreAfter')}
       aria-label={label}
     >
       {children}

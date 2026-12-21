@@ -1,10 +1,10 @@
-import "./Field.scss";
-import { useId, type ReactNode } from "react";
+import './Field.scss';
+import { useId, type ReactNode } from 'react';
 
 /** What a field passes to its control, so the label, hint and error belong to it. */
 export type FieldControl = {
   readonly id: string;
-  readonly "aria-describedby": string | undefined;
+  readonly 'aria-describedby': string | undefined;
   readonly isInvalid: boolean;
 };
 
@@ -17,20 +17,13 @@ type FieldProps = {
 };
 
 /** A label above a control, with a hint and an error below it. */
-export function Field({
-  label,
-  hint,
-  error,
-  isOptional = false,
-  children,
-}: FieldProps) {
+export function Field({ label, hint, error, isOptional = false, children }: FieldProps) {
   const id = useId();
   const hintId = `${id}-hint`;
   const errorId = `${id}-error`;
-  const describedBy = [
-    error !== undefined && errorId,
-    hint !== undefined && hintId,
-  ].filter((part) => part !== false);
+  const describedBy = [error !== undefined && errorId, hint !== undefined && hintId].filter(
+    part => part !== false,
+  );
   return (
     <div className="Field">
       <label className="Field-label" htmlFor={id}>
@@ -39,8 +32,7 @@ export function Field({
       </label>
       {children({
         id,
-        "aria-describedby":
-          describedBy.length > 0 ? describedBy.join(" ") : undefined,
+        'aria-describedby': describedBy.length > 0 ? describedBy.join(' ') : undefined,
         isInvalid: error !== undefined,
       })}
       {error !== undefined && (

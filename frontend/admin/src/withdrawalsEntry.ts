@@ -1,19 +1,9 @@
-import type { OutcomeMessage, ResultsOutput } from "~shared/apiTypes";
-import {
-  keepOneEmptyRow,
-  readErrorPath,
-  removeRow,
-  updateRow,
-  type Rows,
-} from "~/entryRows";
-import {
-  checkStartNumber,
-  type StageRiders,
-  type StartListRider,
-} from "~/startList";
+import type { OutcomeMessage, ResultsOutput } from '~shared/apiTypes';
+import { keepOneEmptyRow, readErrorPath, removeRow, updateRow, type Rows } from '~/entryRows';
+import { checkStartNumber, type StageRiders, type StartListRider } from '~/startList';
 
 /** During a stage, a rider can only fail to start or abandon. */
-export type WithdrawalOutcome = "did not start" | "abandoned";
+export type WithdrawalOutcome = 'did not start' | 'abandoned';
 
 export type WithdrawalRow = {
   readonly id: number;
@@ -27,22 +17,22 @@ export type WithdrawalsDraft = Rows<WithdrawalRow> & {
 
 export type WithdrawalsAction =
   | {
-      readonly type: "change";
+      readonly type: 'change';
       readonly id: number;
-      readonly change: Partial<Omit<WithdrawalRow, "id">>;
+      readonly change: Partial<Omit<WithdrawalRow, 'id'>>;
     }
-  | { readonly type: "remove"; readonly id: number }
+  | { readonly type: 'remove'; readonly id: number }
   | {
-      readonly type: "showServerErrors";
+      readonly type: 'showServerErrors';
       readonly errors: ReadonlyMap<number, string>;
     }
-  | { readonly type: "reset"; readonly draft: WithdrawalsDraft };
+  | { readonly type: 'reset'; readonly draft: WithdrawalsDraft };
 
-const isEmpty = (row: WithdrawalRow) => row.number.trim() === "";
+const isEmpty = (row: WithdrawalRow) => row.number.trim() === '';
 const makeEmpty = (id: number): WithdrawalRow => ({
   id,
-  number: "",
-  outcome: "abandoned",
+  number: '',
+  outcome: 'abandoned',
 });
 
 export function withdrawalsReducer(
@@ -50,7 +40,7 @@ export function withdrawalsReducer(
   action: WithdrawalsAction,
 ): WithdrawalsDraft {
   switch (action.type) {
-    case "change": {
+    case 'change': {
       const serverErrors = new Map(draft.serverErrors);
       serverErrors.delete(action.id);
       return {
@@ -65,7 +55,7 @@ export function withdrawalsReducer(
         serverErrors,
       };
     }
-    case "remove":
+    case 'remove':
       return {
         ...draft,
         ...keepOneEmptyRow(
@@ -74,9 +64,9 @@ export function withdrawalsReducer(
           makeEmpty,
         ),
       };
-    case "showServerErrors":
+    case 'showServerErrors':
       return { ...draft, serverErrors: action.errors };
-    case "reset":
+    case 'reset':
       return action.draft;
     default: {
       const unknown: never = action;
@@ -89,7 +79,7 @@ export function draftFromWithdrawals(results: ResultsOutput): WithdrawalsDraft {
   const rows = results.outcomes
     .filter(
       (outcome): outcome is OutcomeMessage & { outcome: WithdrawalOutcome } =>
-        outcome.outcome === "did not start" || outcome.outcome === "abandoned",
+        outcome.outcome === 'did not start' || outcome.outcome === 'abandoned',
     )
     .map((outcome, id) => ({
       id,
@@ -118,10 +108,10 @@ export function describeWithdrawals(
   const seen = new Set<number>();
   const rows = draft.rows.map((row): DescribedWithdrawal => {
     const check = checkStartNumber(row.number, riders);
-    if (check.kind === "problem") {
+    if (check.kind === 'problem') {
       return { row, rider: null, problem: check.message };
     }
-    if (check.kind === "empty") {
+    if (check.kind === 'empty') {
       return { row, rider: null, problem: null };
     }
     if (seen.has(check.rider.startNumber)) {
@@ -138,25 +128,23 @@ export function describeWithdrawals(
       problem: draft.serverErrors.get(row.id) ?? null,
     };
   });
-  return { rows, hasProblems: rows.some((row) => row.problem !== null) };
+  return { rows, hasProblems: rows.some(row => row.problem !== null) };
 }
 
-export function withdrawalsToSave(
-  described: ReturnType<typeof describeWithdrawals>,
-): {
+export function withdrawalsToSave(described: ReturnType<typeof describeWithdrawals>): {
   readonly outcomes: OutcomeMessage[];
   readonly rowIds: number[];
 } | null {
   if (described.hasProblems) {
     return null;
   }
-  const filled = described.rows.filter((row) => row.rider !== null);
+  const filled = described.rows.filter(row => row.rider !== null);
   return {
-    outcomes: filled.map((row) => ({
+    outcomes: filled.map(row => ({
       startNumber: row.rider?.startNumber ?? 0,
       outcome: row.row.outcome,
     })),
-    rowIds: filled.map((row) => row.row.id),
+    rowIds: filled.map(row => row.row.id),
   };
 }
 
@@ -167,7 +155,7 @@ export function placeWithdrawalErrors(
   const placed = new Map<number, string>();
   const unplaced: string[] = [];
   for (const [path, message] of Object.entries(fields)) {
-    const location = readErrorPath(path, "outcomes");
+    const location = readErrorPath(path, 'outcomes');
     const id = location === null ? undefined : rowIds[location.index];
     if (id === undefined) {
       unplaced.push(message);

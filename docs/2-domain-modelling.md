@@ -55,7 +55,7 @@ A race can have no stages or teams while it is a draft, but not once it is publi
 type DateTime = Date; // a moment in UTC; plain Date is a calendar day
 type Seconds = number; // whole seconds, rounded down
 type Hundredths = number; // 0 to 99
-type Progress = "upcoming" | "in progress" | "finished" | "cancelled";
+type Progress = 'upcoming' | 'in progress' | 'finished' | 'cancelled';
 ```
 
 ## Setup
@@ -67,7 +67,7 @@ Entered by organisers.
 type Race = {
   name: string; // full public name, including the year
   series?: RaceSeries; // only if the race is part of a recurring event
-  format: "stage race" | "classic"; // a classic has exactly one stage
+  format: 'stage race' | 'classic'; // a classic has exactly one stage
   startDate: Date;
   endDate: Date;
   published: boolean; // false = draft, hidden from the public
@@ -93,7 +93,7 @@ type Stage = {
   start: Place;
   finish: Place;
   distanceKm: number;
-  type: "flat" | "hilly" | "mountain" | "individual time trial";
+  type: 'flat' | 'hilly' | 'mountain' | 'individual time trial';
   progress: Progress;
   locations: ScoringLocation[]; // exactly one is the finish
   results?: ResultSet; // missing until results are recorded
@@ -107,10 +107,10 @@ type Place = {
 // A place on a stage where riders are ranked
 type ScoringLocation = {
   stage: Stage;
-  kind: "finish" | "sprint" | "climb";
+  kind: 'finish' | 'sprint' | 'climb';
   name: string;
   km: number; // distance from the start
-  climbCategory?: "HC" | "1" | "2" | "3" | "4"; // climbs only, hardest first
+  climbCategory?: 'HC' | '1' | '2' | '3' | '4'; // climbs only, hardest first
   points: number[]; // by place; climbs count for mountains, others for points
   bonuses?: Seconds[]; // by place: finish 10, 6, 4; sprint 3, 2, 1; never for climbs
 };
@@ -202,7 +202,7 @@ type ResultSet = {
   penalties: Penalty[];
 };
 
-type ResultStatus = "provisional" | "official" | "official, corrected";
+type ResultStatus = 'provisional' | 'official' | 'official, corrected';
 
 // One rider's result on a stage
 type StageOutcome = {
@@ -218,11 +218,11 @@ type StageOutcome = {
 };
 
 type Outcome =
-  | "finished"
-  | "did not start"
-  | "abandoned"
-  | "outside time limit"
-  | "disqualified";
+  | 'finished'
+  | 'did not start'
+  | 'abandoned'
+  | 'outside time limit'
+  | 'disqualified';
 
 // A rider's place at a sprint or climb
 type Passage = {
@@ -235,7 +235,7 @@ type Passage = {
 type Penalty = {
   resultSet: ResultSet;
   rider: StartListEntry;
-  type: "time" | "points" | "mountains";
+  type: 'time' | 'points' | 'mountains';
   amount: number; // seconds or points
   reason: string;
 };
@@ -293,7 +293,7 @@ The race simulation is the one exception to who sets progress: a commissaire sta
 Calculated by the system.
 
 ```ts
-type ClassificationKind = "general" | "points" | "mountains" | "youth";
+type ClassificationKind = 'general' | 'points' | 'mountains' | 'youth';
 
 // The standings of one classification after one stage
 type Standings = {
@@ -356,7 +356,7 @@ type ChangeLogEntry = {
 
 type User = {
   name: string;
-  role: "organiser" | "commissaire";
+  role: 'organiser' | 'commissaire';
 };
 ```
 

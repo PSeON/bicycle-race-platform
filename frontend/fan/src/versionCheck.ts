@@ -1,4 +1,4 @@
-import type { RaceHeader } from "~shared/apiTypes";
+import type { RaceHeader } from '~shared/apiTypes';
 
 /** How often an open page of a race in progress asks for the race version. */
 export const pollInterval = 5000;
@@ -40,7 +40,7 @@ export function createVersionCheck(
     }
   }
 
-  return async (signal) => {
+  return async signal => {
     // A slow answer must not overlap with the next poll.
     if (isChecking) {
       return;
@@ -70,42 +70,38 @@ export function createVersionCheck(
 /** Reads the answer of `GET /races/{race}/version`. */
 export function readVersion(answer: unknown): number {
   if (
-    typeof answer === "object" &&
+    typeof answer === 'object' &&
     answer !== null &&
-    "version" in answer &&
-    typeof answer.version === "number"
+    'version' in answer &&
+    typeof answer.version === 'number'
   ) {
     return answer.version;
   }
-  throw new Error("The answer has no version.");
+  throw new Error('The answer has no version.');
 }
 
-export type ShownRace = Pick<RaceHeader, "slug" | "version"> & {
+export type ShownRace = Pick<RaceHeader, 'slug' | 'version'> & {
   readonly isLive: boolean;
 };
 
 /** Finds the race in the data of a page. Every page of a race has it, the list of races does not. */
 export function readShownRace(pageData: unknown): ShownRace | null {
-  if (
-    typeof pageData !== "object" ||
-    pageData === null ||
-    !("race" in pageData)
-  ) {
+  if (typeof pageData !== 'object' || pageData === null || !('race' in pageData)) {
     return null;
   }
   const { race } = pageData;
   if (
-    typeof race !== "object" ||
+    typeof race !== 'object' ||
     race === null ||
-    !("slug" in race) ||
-    !("version" in race) ||
-    !("progress" in race)
+    !('slug' in race) ||
+    !('version' in race) ||
+    !('progress' in race)
   ) {
     return null;
   }
   const { slug, version, progress } = race;
-  if (typeof slug !== "string" || typeof version !== "number") {
+  if (typeof slug !== 'string' || typeof version !== 'number') {
     return null;
   }
-  return { slug, version, isLive: progress === "in progress" };
+  return { slug, version, isLive: progress === 'in progress' };
 }

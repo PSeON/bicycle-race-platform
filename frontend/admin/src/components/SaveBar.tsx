@@ -1,7 +1,7 @@
-import "./SaveBar.scss";
-import { classNames } from "~shared/classNames";
-import { formatMoment } from "~shared/formatting/dates";
-import { Button } from "~/atoms/Button";
+import './SaveBar.scss';
+import { classNames } from '~shared/classNames';
+import { formatMoment } from '~shared/formatting/dates';
+import { Button } from '~/atoms/Button';
 
 type SaveBarProps = {
   readonly hasChanges: boolean;
@@ -24,21 +24,18 @@ export function SaveBar({
   onDiscard,
 }: SaveBarProps) {
   const state = isSaving
-    ? "Saving…"
+    ? 'Saving…'
     : hasChanges
-      ? "Unsaved changes"
+      ? 'Unsaved changes'
       : savedAt === null
         ? isNew
-          ? "Not created yet"
-          : "No unsaved changes"
+          ? 'Not created yet'
+          : 'No unsaved changes'
         : `Saved ${formatMoment(savedAt)}`;
   return (
     <div className="SaveBar">
       <span
-        className={classNames(
-          "SaveBar-state",
-          hasChanges && !isSaving && "m-dirty",
-        )}
+        className={classNames('SaveBar-state', hasChanges && !isSaving && 'm-dirty')}
         role="status"
       >
         {state}
@@ -46,12 +43,7 @@ export function SaveBar({
       <Button disabled={!hasChanges || isSaving} onClick={onDiscard}>
         Discard
       </Button>
-      <Button
-        look="primary"
-        shortcut="Ctrl+S"
-        disabled={isSaving}
-        onClick={onSave}
-      >
+      <Button look="primary" shortcut="Ctrl+S" disabled={isSaving} onClick={onSave}>
         Save
       </Button>
     </div>

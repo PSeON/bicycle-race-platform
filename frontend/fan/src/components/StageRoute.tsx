@@ -1,5 +1,5 @@
-import "./StageRoute.scss";
-import type { LocationResult } from "~shared/apiTypes";
+import './StageRoute.scss';
+import type { LocationResult } from '~shared/apiTypes';
 
 type StageRouteProps = {
   readonly distanceKm: number;
@@ -21,9 +21,9 @@ export function StageRoute({ distanceKm, locations }: StageRouteProps) {
         return (
           <svg key={km} x={x} className="StageRoute-place">
             <text className="StageRoute-sign" y={16}>
-              {kind === "climb" ? climbCategory : "S"}
+              {kind === 'climb' ? climbCategory : 'S'}
             </text>
-            {kind === "climb" ? (
+            {kind === 'climb' ? (
               <path className="StageRoute-climb" d="M-13 45 0 22l13 23Z" />
             ) : (
               <path className="StageRoute-sprint" d="M-8 45V24H8v21Z" />

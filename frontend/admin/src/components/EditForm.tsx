@@ -1,10 +1,10 @@
-import "./EditForm.scss";
-import type { ReactNode } from "react";
-import type { ApiProblem } from "~/adminApi";
-import { Notice } from "~/atoms/Notice";
-import { LeaveGuard } from "~/components/LeaveGuard";
-import { SaveBar } from "~/components/SaveBar";
-import { useSaveShortcut } from "~/saveShortcut";
+import './EditForm.scss';
+import type { ReactNode } from 'react';
+import type { ApiProblem } from '~/adminApi';
+import { Notice } from '~/atoms/Notice';
+import { LeaveGuard } from '~/components/LeaveGuard';
+import { SaveBar } from '~/components/SaveBar';
+import { useSaveShortcut } from '~/saveShortcut';
 
 type EditFormProps = {
   readonly problem: ApiProblem | null;
@@ -37,11 +37,11 @@ export function EditForm({
     <div className="EditForm">
       {readOnlyReason !== null && <Notice>{readOnlyReason}</Notice>}
       {problem !== null && (
-        <Notice kind="error" title={isNew ? "Not created" : "Not saved"}>
-          {problem.kind === "invalid"
-            ? "Some fields need attention. The messages are next to them."
+        <Notice kind="error" title={isNew ? 'Not created' : 'Not saved'}>
+          {problem.kind === 'invalid'
+            ? 'Some fields need attention. The messages are next to them.'
             : problem.message}
-          {otherMessages.map((message) => (
+          {otherMessages.map(message => (
             <span key={message} className="EditForm-message">
               {message}
             </span>

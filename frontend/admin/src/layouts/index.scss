@@ -2,8 +2,8 @@
   block-size: 100dvh;
   display: grid;
   grid-template-areas:
-    "bar bar"
-    "tree content";
+    'bar bar'
+    'tree content';
   grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
 }

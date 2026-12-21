@@ -1,6 +1,5 @@
 .Skeleton {
-  animation: Skeleton-pulse var(--duration-pulse) var(--easing-standard)
-    infinite;
+  animation: Skeleton-pulse var(--duration-pulse) var(--easing-standard) infinite;
   background-color: var(--color-raised);
   block-size: 12px;
   border-radius: var(--radius-small);

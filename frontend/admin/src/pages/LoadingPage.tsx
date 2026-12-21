@@ -1,5 +1,5 @@
-import "./LoadingPage.scss";
-import { VisuallyHidden } from "~/atoms/VisuallyHidden";
+import './LoadingPage.scss';
+import { VisuallyHidden } from '~/atoms/VisuallyHidden';
 
 /** Shown while the first page loads: the app bar's place, so nothing jumps. */
 export function LoadingPage() {

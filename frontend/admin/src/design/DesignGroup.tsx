@@ -1,5 +1,5 @@
-import "./DesignGroup.scss";
-import type { ReactNode } from "react";
+import './DesignGroup.scss';
+import type { ReactNode } from 'react';
 
 type DesignGroupProps = {
   readonly title: string;

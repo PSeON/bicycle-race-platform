@@ -1,15 +1,9 @@
-import "./EntityRows.scss";
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { flushSync } from "react-dom";
-import type { To } from "react-router";
-import { ListRow } from "~/components/ListRow";
-import {
-  findRowRange,
-  rowHeight,
-  scrollToCentre,
-  scrollToShow,
-  type ListItem,
-} from "~/listView";
+import './EntityRows.scss';
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
+import type { To } from 'react-router';
+import { ListRow } from '~/components/ListRow';
+import { findRowRange, rowHeight, scrollToCentre, scrollToShow, type ListItem } from '~/listView';
 
 type EntityRowsProps = {
   /** Already filtered and sorted. */
@@ -33,16 +27,10 @@ const guessedHeight = 1200;
  * thousands of riders scroll as smoothly as ten. Change its `key` when the filter or sort
  * order changes, so it starts again at the top.
  */
-export function EntityRows({
-  items,
-  label,
-  openKey,
-  linkTo,
-  ticks,
-}: EntityRowsProps) {
+export function EntityRows({ items, label, openKey, linkTo, ticks }: EntityRowsProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const [viewportHeight, setViewportHeight] = useState(guessedHeight);
-  const openIndex = items.findIndex((item) => item.key === openKey);
+  const openIndex = items.findIndex(item => item.key === openKey);
   // The open item is in view when the list first appears, such as after a reload.
   const [firstScrollTop] = useState(() =>
     openIndex < 0 ? 0 : scrollToCentre(openIndex, guessedHeight / 2),
@@ -65,7 +53,7 @@ export function EntityRows({
     };
   }, [firstScrollTop]);
 
-  const foundActive = items.findIndex((item) => item.key === activeKey);
+  const foundActive = items.findIndex(item => item.key === activeKey);
   const activeIndex = foundActive < 0 ? 0 : foundActive;
   const { start, end } = findRowRange(scrollTop, viewportHeight, items.length);
   const drawn = items.slice(start, end).map((item, offset) => ({
@@ -91,11 +79,7 @@ export function EntityRows({
       setScrollTop(top);
       setActiveKey(item.key);
     });
-    element
-      .querySelector<HTMLElement>(
-        `[data-index="${String(index)}"] [data-row-link]`,
-      )
-      ?.focus();
+    element.querySelector<HTMLElement>(`[data-index="${String(index)}"] [data-row-link]`)?.focus();
   }
 
   function handleKey(event: KeyboardEvent) {
@@ -113,7 +97,7 @@ export function EntityRows({
       event.preventDefault();
       moveTo(target);
     } else if (
-      event.key === " " &&
+      event.key === ' ' &&
       ticks !== undefined &&
       active !== undefined &&
       // A checkbox that was clicked has the focus, and ticks itself.
@@ -128,7 +112,7 @@ export function EntityRows({
     <div
       ref={viewport}
       className="EntityRows"
-      onScroll={(event) => {
+      onScroll={event => {
         setScrollTop(event.currentTarget.scrollTop);
       }}
     >

@@ -1,4 +1,4 @@
-import { ProblemPage } from "~/pages/ProblemPage";
+import { ProblemPage } from '~/pages/ProblemPage';
 
 /** For addresses that the app does not have. */
 export function NotFoundPage() {

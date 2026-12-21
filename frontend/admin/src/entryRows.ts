@@ -30,7 +30,7 @@ export function updateRow<Row extends { readonly id: number }>(
   id: number,
   change: NoInfer<Partial<Row>>,
 ): Row[] {
-  return rows.map((row) => (row.id === id ? { ...row, ...change } : row));
+  return rows.map(row => (row.id === id ? { ...row, ...change } : row));
 }
 
 /** Moves a row one place up or down. The empty row at the end stays the last one. */
@@ -39,14 +39,9 @@ export function moveRow<Row extends { readonly id: number }>(
   id: number,
   step: -1 | 1,
 ): Row[] {
-  const index = rows.findIndex((row) => row.id === id);
+  const index = rows.findIndex(row => row.id === id);
   const target = index + step;
-  if (
-    index < 0 ||
-    target < 0 ||
-    target >= rows.length - 1 ||
-    index === rows.length - 1
-  ) {
+  if (index < 0 || target < 0 || target >= rows.length - 1 || index === rows.length - 1) {
     return [...rows];
   }
   const moved = [...rows];
@@ -61,7 +56,7 @@ export function removeRow<Row extends { readonly id: number }>(
   rows: readonly Row[],
   id: number,
 ): Row[] {
-  return rows.filter((row) => row.id !== id);
+  return rows.filter(row => row.id !== id);
 }
 
 /** The id that a field error such as "outcomes.3.startNumber" belongs to, and its field. */
@@ -73,5 +68,5 @@ export function readErrorPath(
   if (match === null) {
     return null;
   }
-  return { index: Number(match[1]), field: match[2] ?? "" };
+  return { index: Number(match[1]), field: match[2] ?? '' };
 }

@@ -102,7 +102,7 @@ Class names are global, so they are safe only because, within an application, [c
 
 ```scss
 // FeatureCard.scss
-@use "../styles/breakpoints" as *;
+@use '../styles/breakpoints' as *;
 
 .FeatureCard {
   container-type: inline-size;
@@ -133,9 +133,9 @@ Class names are global, so they are safe only because, within an application, [c
 The component imports its style file and uses the names as plain text. A small `classNames` function in `shared` joins them and skips false values:
 
 ```tsx
-import "./FeatureCard.scss";
+import './FeatureCard.scss';
 
-<h3 className={classNames("FeatureCard-title", !eyebrow && "m-noEyebrow")}>
+<h3 className={classNames('FeatureCard-title', !eyebrow && 'm-noEyebrow')}>
 ```
 
 ## Component styles

@@ -1,8 +1,8 @@
-import { useLoaderData } from "react-router";
-import type { TeamAnswer } from "~shared/apiTypes";
-import { PageTitle } from "~/atoms/PageTitle";
-import { PageBand } from "~/sections/PageBand";
-import { TeamLineup } from "~/sections/TeamLineup";
+import { useLoaderData } from 'react-router';
+import type { TeamAnswer } from '~shared/apiTypes';
+import { PageTitle } from '~/atoms/PageTitle';
+import { PageBand } from '~/sections/PageBand';
+import { TeamLineup } from '~/sections/TeamLineup';
 
 export function TeamPage() {
   const answer = useLoaderData<TeamAnswer>();

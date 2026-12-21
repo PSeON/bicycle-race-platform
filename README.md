@@ -139,9 +139,9 @@ Who the platform is for, what it does, how it models bicycle racing and how peop
 | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | [Core design requirements](./docs/2-core-requirements.md) | A list of design requirements we must follow.                                                               |
 | [Target audiences](./docs/2-target-audiences.md)          | Organisers, commissaires, team staff, fans and media, and the key needs of each group.                      |
-| [Competitors](./docs/2-competitors.md)                    | Competitors analysis.                                                                                       |
+| [Competitors](./docs/2-competitors.md)                    | Competitor analysis.                                                                                        |
 | [Features](./docs/2-features.md)                          | The features for managing, viewing and tracking races, the scope of the MVP, and what was left out and why. |
-| [Domain modeling](./docs/2-domain-modelling.md)           | The main concepts and how they relate.                                                                      |
+| [Domain modelling](./docs/2-domain-modelling.md)          | The main concepts and how they relate.                                                                      |
 | [User flows](./docs/2-user-flows.md)                      | The steps users take to complete their main tasks.                                                          |
 
 ## 3. Technical design
@@ -162,7 +162,7 @@ The order of work and the approved packages are in the [Plan](./docs/4-plan.md).
 
 ### 4.1. Coding conventions
 
-How do we must write our code.
+How we write our code.
 
 | Document                                                           | Description                                                                        |
 | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |

@@ -271,3 +271,59 @@ def test_penalty_needs_a_rider_an_amount_and_a_reason() -> None:
 
 def test_finish_accepted_by_validation_can_be_calculated() -> None:
     assert find_finish_problems(build_race(build_stage(1)), 1, in_order(2, 3, 1)) == []
+
+
+def test_nobody_is_faster_than_the_winner() -> None:
+    outcomes = [finished(1, 1, time=1000), finished(2, 2, time=999)]
+
+    assert find_finish_problems(RACE, 2, outcomes) == [
+        Problem(
+            index=1,
+            field="awarded_time",
+            message="This time is before the time of the winner.",
+        )
+    ]
+
+
+def test_rider_held_up_near_the_finish_can_get_the_time_of_an_earlier_group() -> None:
+    race = build_race(
+        build_stage(1, is_finish_recorded=False, progress=Progress.IN_PROGRESS)
+    )
+    # Rider 3 crossed the line last, but was in the first group before the incident.
+    held_up = replace(finished(3, 3, time=1000), recorded_time=1090)
+    outcomes = [finished(1, 1, time=1000), finished(2, 2, time=1060), held_up]
+
+    assert find_finish_problems(race, 1, outcomes) == []
+
+
+@pytest.mark.parametrize(
+    ("second", "third", "wrong"),
+    [
+        pytest.param((1010, 50), (1010, 50), None, id="equal times"),
+        pytest.param((1010, 50), (1009, 90), 2, id="earlier second"),
+        pytest.param((1010, 50), (1010, 49), 2, id="earlier hundredth"),
+        pytest.param((999, 0), (1010, 0), 1, id="faster than the winner"),
+    ],
+)
+def test_time_trial_is_ordered_by_time(
+    second: tuple[int, int], third: tuple[int, int], wrong: int | None
+) -> None:
+    race = build_race(
+        build_stage(
+            1,
+            stage_type=StageType.INDIVIDUAL_TIME_TRIAL,
+            is_finish_recorded=False,
+            progress=Progress.IN_PROGRESS,
+        )
+    )
+    outcomes = [
+        finished(1, 1, 1000, 10),
+        finished(2, 2, *second),
+        finished(3, 3, *third),
+    ]
+
+    problems = find_finish_problems(race, 1, outcomes)
+
+    assert [(problem.index, problem.field) for problem in problems] == (
+        [] if wrong is None else [(wrong, "awarded_time")]
+    )

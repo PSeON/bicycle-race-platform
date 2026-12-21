@@ -17,10 +17,12 @@ import { ProgressLabel } from '~/atoms/ProgressLabel';
 import { ResultStatusLabel } from '~/atoms/ResultStatusLabel';
 import { Select } from '~/atoms/Select';
 import { Dialog } from '~/components/Dialog';
+import { SimulateButton } from '~/components/SimulateButton';
 import { TabLink } from '~/components/TabLink';
 import { Tabs } from '~/components/Tabs';
 import { raceRoute, type StageResultsContext } from '~/resultRoutes';
 import { useUser } from '~/session';
+import { canSimulate, useSimulationUpdates } from '~/simulation';
 import { buildStageRiders } from '~/startList';
 
 /** The results of one stage: which stage, how final they are, and a tab for each section. */
@@ -40,6 +42,8 @@ export function StageResultsLayout() {
     }
   }
 
+  useSimulationUpdates(results.isSimulationRunning);
+
   const stageNumber = Number(useParams().stage);
   const stage = race?.stages.find(candidate => candidate.number === stageNumber);
   if (race === undefined || stage === undefined) {
@@ -49,11 +53,13 @@ export function StageResultsLayout() {
   const isCommissaire = user.role === 'commissaire';
   const readOnlyReason = !isCommissaire
     ? 'Only commissaires record results. These are the results as they were last saved.'
-    : stage.progress === 'upcoming'
-      ? 'Results can be recorded once the stage is in progress.'
-      : stage.progress === 'cancelled'
-        ? 'This stage was cancelled, so it has no results.'
-        : null;
+    : results.isSimulationRunning
+      ? 'Results can be changed once the simulation has finished.'
+      : stage.progress === 'upcoming'
+        ? 'Results can be recorded once the stage is in progress.'
+        : stage.progress === 'cancelled'
+          ? 'This stage was cancelled, so it has no results.'
+          : null;
   const context: StageResultsContext = {
     race,
     stage,
@@ -97,6 +103,9 @@ export function StageResultsLayout() {
           <ResultStatusLabel status={results.status} />
         )}
         <span className="StageResultsLayout-spacer" />
+        {canSimulate(user, race, stage, results) && (
+          <SimulateButton stageNumber={stage.number} action={base} />
+        )}
         {isCommissaire && results.status === 'provisional' && (
           <Button
             look="primary"
@@ -110,6 +119,13 @@ export function StageResultsLayout() {
           </Button>
         )}
       </div>
+      {results.isSimulationRunning && (
+        <Notice title="This stage is being simulated">
+          <p>
+            Sprints, climbs and the finish appear here and on the fan site as the riders reach them.
+          </p>
+        </Notice>
+      )}
       <Tabs label="Parts of the results">
         <TabLink to={`${base}${search}`} isEnd>
           Finish
@@ -146,7 +162,7 @@ export function StageResultsLayout() {
               disabled={confirmation.state !== 'idle'}
               onClick={() => {
                 void confirmation.submit(
-                  { version: results.version },
+                  { intent: 'confirm', body: { version: results.version } },
                   { method: 'POST', encType: 'application/json', action: base },
                 );
               }}

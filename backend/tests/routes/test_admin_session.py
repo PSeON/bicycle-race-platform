@@ -22,7 +22,11 @@ pytestmark = pytest.mark.usefixtures("accounts")
 def test_user_signs_in_and_out(client: TestClient) -> None:
     signed_in = client.post(ADDRESS, json=CORRECT)
     assert signed_in.status_code == 200
-    assert signed_in.json() == {"name": "Test commissaire", "role": "commissaire"}
+    assert signed_in.json() == {
+        "name": "Test commissaire",
+        "role": "commissaire",
+        "isDemo": False,
+    }
     assert client.get(ADDRESS).json() == signed_in.json()
 
     token = client.cookies["session"]

@@ -8,6 +8,7 @@ from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from app.data.models import Race, Rider, StartListEntry, Team, TeamEntry
+from app.data.races import to_race_data
 from app.services.accounts import SignedInUser
 from app.services.errors import InvalidInput, NotFound, WrongStatus
 from app.services.setup_changes import (
@@ -15,8 +16,10 @@ from app.services.setup_changes import (
     lock_races,
     lock_setup,
     record_shared_change,
+    reload_race,
 )
 from app.services.slugs import create_unique_slug
+from app.services.standings import replace_standings
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -233,7 +236,19 @@ def update_rider(
         )
         for name, value in asdict(details).items():
             setattr(rider, name, value)
+        if "date_of_birth" in new:
+            _update_youth_standings(session, race_ids)
     return rider
+
+
+def _update_youth_standings(session: Session, race_ids: list[int]) -> None:
+    """Calculate again, because the date of birth decides who is in the youth classification."""
+    slugs = select(Race.slug).where(
+        Race.id.in_(race_ids), Race.youth_born_on_or_after.is_not(None)
+    )
+    for slug in session.scalars(slugs).all():
+        race = reload_race(session, slug)
+        replace_standings(session, race, to_race_data(race))
 
 
 def _check_team(

@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import date, datetime
 
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from app.data.models import (
     Penalty,
@@ -20,6 +20,7 @@ from app.data.public_races import (
     find_published_races,
     find_published_version,
     get_departures,
+    get_entry,
     get_first_finishers,
     get_full_results,
     get_rider_outcomes,
@@ -28,7 +29,7 @@ from app.data.public_races import (
     get_standings,
 )
 from app.data.races import get_start_list
-from app.domain.race import Outcome, Progress, RaceFormat
+from app.domain.race import Outcome, Progress, RaceFormat, ResultStatus
 from app.domain.standings import ClassificationKind
 from app.services.errors import NotFound
 from app.services.races import get_stage
@@ -56,6 +57,21 @@ class LatestStandings:
 
     stage: Stage
     standings: list[Standings]
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class RaceLeader:
+    """Who leads a race after a stage. Once the race is finished, its winner."""
+
+    entry: StartListEntry
+    stage: Stage
+    status: ResultStatus
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ListedRace:
+    race: Race
+    leader: RaceLeader | None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -103,14 +119,17 @@ class TeamPage:
     latest_standings: LatestStandings | None
 
 
-def list_races(session: Session) -> list[Race]:
+def list_races(session: Session) -> list[ListedRace]:
     """Return current races first, then upcoming ones, then those that are over."""
     races = find_published_races(session)
     current = [race for race in races if race.progress is Progress.IN_PROGRESS]
     upcoming = [race for race in races if race.progress is Progress.UPCOMING]
     over = [race for race in races if race not in current and race not in upcoming]
     # The next one first, and the latest result first.
-    return [*current, *upcoming, *reversed(over)]
+    return [
+        ListedRace(race=race, leader=_find_leader(session, race))
+        for race in (*current, *upcoming, *reversed(over))
+    ]
 
 
 def get_race_page(session: Session, slug: str) -> RacePage:
@@ -236,6 +255,35 @@ def _get_latest_standings(session: Session, race: Race) -> LatestStandings | Non
         stage=stage,
         standings=sorted(standings, key=lambda one: _KIND_ORDER.index(one.kind)),
     )
+
+
+def _find_leader(session: Session, race: Race) -> RaceLeader | None:
+    if race.progress not in _STARTED:
+        return None
+    if race.format is RaceFormat.CLASSIC:
+        result = _get_latest_result(session, race)
+        if result is None or not result.first:
+            return None
+        entry = session.get_one(
+            StartListEntry,
+            result.first[0].start_list_entry_id,
+            options=[joinedload(StartListEntry.rider)],
+        )
+        return RaceLeader(entry=entry, stage=result.stage, status=result.results.status)
+
+    latest = _get_latest_standings(session, race)
+    general = next(
+        (
+            standings
+            for standings in (latest.standings if latest else ())
+            if standings.kind is ClassificationKind.GENERAL and standings.rows
+        ),
+        None,
+    )
+    if latest is None or general is None:
+        return None
+    entry = get_entry(session, race.id, general.rows[0]["start_number"])
+    return RaceLeader(entry=entry, stage=latest.stage, status=general.status)
 
 
 def _get_last_change(race: Race, until: Stage) -> datetime | None:

@@ -38,7 +38,9 @@ def test_seed_data_shows_every_state_of_a_race(
         assert has_races(session)
 
     with sessions() as session:
-        tour, next_classic, last_classic = list_races(session)
+        listed = list_races(session)
+        assert [one.leader is not None for one in listed] == [True, False, True]
+        tour, next_classic, last_classic = (one.race for one in listed)
         assert [race.progress for race in (tour, next_classic, last_classic)] == [
             Progress.IN_PROGRESS,
             Progress.UPCOMING,

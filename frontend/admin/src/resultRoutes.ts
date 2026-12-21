@@ -2,6 +2,7 @@ import { redirect, type ActionFunction, type LoaderFunctionArgs, type Params } f
 import type { RaceOutput, ResultsOutput, StageOutput } from '~shared/apiTypes';
 import { callApi, loadFromApi, type ApiResult } from '~/adminApi';
 import { isSignedIn } from '~/session';
+import { readCommand } from '~/setupRoutes';
 import type { StageRiders } from '~/startList';
 
 /** The ids of routes whose data the pages below them read. */
@@ -26,8 +27,12 @@ function readParam(params: Params, name: string): string {
   return encodeURIComponent(value);
 }
 
+function stagePath(params: Params): string {
+  return `/races/${readParam(params, 'race')}/stages/${readParam(params, 'stage')}`;
+}
+
 function resultsPath(params: Params): string {
-  return `/races/${readParam(params, 'race')}/stages/${readParam(params, 'stage')}/results`;
+  return `${stagePath(params)}/results`;
 }
 
 export async function loadRace({
@@ -66,14 +71,19 @@ export const saveWithdrawals = saveSection(() => 'withdrawals');
 export const savePenalties = saveSection(() => 'penalties');
 export const savePassages = saveSection(params => `location-${readParam(params, 'location')}`);
 
-/** Makes the stage's results official, if they are still the version the user saw. */
-export const confirmResults: ActionFunction = async ({
+/** Confirms the results of a stage, if they are still the version the user saw, or simulates it. */
+export const changeStageResults: ActionFunction = async ({
   request,
   params,
 }): Promise<ApiResult<ResultsOutput>> => {
-  const body: unknown = await request.json();
-  return callApi<ResultsOutput>('POST', `${resultsPath(params)}/confirm`, {
-    body,
-    signal: request.signal,
-  });
+  const { signal } = request;
+  const { intent, body } = readCommand(await request.json());
+  switch (intent) {
+    case 'confirm':
+      return callApi<ResultsOutput>('POST', `${resultsPath(params)}/confirm`, { body, signal });
+    case 'simulate':
+      return callApi<ResultsOutput>('POST', `${stagePath(params)}/simulation`, { signal });
+    default:
+      throw new Error(`Unknown intent ${intent}`);
+  }
 };

@@ -74,7 +74,7 @@ The first two rest on what public sources show, so they should be described as o
 | Must     | Recalculate all classifications from recorded results after every change             | Proven approach; corrections stay consistent                                                                   |
 | Must     | Show result status on every results and classification page                          | Our clearest difference                                                                                        |
 | Must     | Show each rider's movement since the previous stage                                  | Helps fans see what changed                                                                                    |
-| Should   | Suggest same-time groups from the recorded gaps, and let the commissaire change them | Fast entry, but [the commissaires decide](https://inrng.com/2018/06/three-second-rule/) which gap rule applies |
+| Later    | Suggest same-time groups from the recorded gaps, and let the commissaire change them | Fast entry, but [the commissaires decide](https://inrng.com/2018/06/three-second-rule/) which gap rule applies |
 | Should   | Provide a simulated race in progress                                                 | Shows the live experience without real tracking                                                                |
 | Won't    | GPS tracking, timing hardware, historical database, fantasy games                    | Established products lead, and the primary flow does not need them                                             |
 

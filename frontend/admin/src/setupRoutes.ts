@@ -17,7 +17,7 @@ export type Command = {
   readonly stage?: number;
 };
 
-function readCommand(value: unknown): Command {
+export function readCommand(value: unknown): Command {
   if (typeof value === 'object' && value !== null && 'intent' in value) {
     const { intent } = value;
     if (typeof intent === 'string') {

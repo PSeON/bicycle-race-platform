@@ -12,6 +12,7 @@ from sqlalchemy import Text, or_, select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.data.models import ChangeLogEntry, Race
+from app.services.accounts import SignedInUser
 
 PAGE_SIZE = 50
 
@@ -20,7 +21,7 @@ def add_log_entry(
     session: Session,
     *,
     race_id: int | None,
-    user_id: int,
+    by: SignedInUser,
     now: datetime,
     action: str,
     old_value: object = None,
@@ -32,10 +33,11 @@ def add_log_entry(
             race_id=race_id,
             race_name=race_name,
             at=now,
-            user_id=user_id,
+            user_id=by.id,
             action=action,
             old_value=old_value,
             new_value=new_value,
+            is_simulated=by.is_simulation,
         )
     )
 

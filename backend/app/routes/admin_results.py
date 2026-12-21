@@ -90,6 +90,8 @@ class ResultsOutput(Message):
     outcomes: list[OutcomeMessage]
     passages: list[PassagesOutput]
     penalties: list[PenaltyMessage]
+    # The race simulation is still recording this stage.
+    is_simulation_running: bool
 
     @classmethod
     def from_recorded(cls, recorded: RecordedResults) -> Self:
@@ -109,6 +111,7 @@ class ResultsOutput(Message):
                 for location_id, numbers in orders.items()
             ],
             penalties=[PenaltyMessage.model_validate(p) for p in results.penalties],
+            is_simulation_running=recorded.is_simulation_running,
         )
 
 

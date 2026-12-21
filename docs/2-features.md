@@ -9,13 +9,13 @@ The MVP covers one complete flow: an organiser sets up and publishes a race, a c
 | Area            | Must                                                                      | Should                     |
 | --------------- | ------------------------------------------------------------------------- | -------------------------- |
 | Race setup      | Races, stages, teams, start lists, publishing, status, deletion           | -                          |
-| Results         | Finishes, sprints, climbs, abandons, penalties, confirmation, corrections | Suggested same-time groups |
+| Results         | Finishes, sprints, climbs, abandons, penalties, confirmation, corrections | -                          |
 | Classifications | General, points, mountains                                                | Youth                      |
 | Change log      | Record and view all changes                                               | -                          |
 | Public pages    | Races, stages, classifications, riders, teams                             | -                          |
 | Demo            | Seed data, demo accounts                                                  | Simulated race in progress |
 
-**Must** features make the flow complete, and the MVP is not finished without them. **Should** features are built next, in this order: simulated race, suggested same-time groups, youth classification.
+**Must** features make the flow complete, and the MVP is not finished without them. **Should** features came next: the youth classification and the simulated race. All of them are built.
 
 ## Race setup
 
@@ -48,7 +48,6 @@ For commissaires.
 - Add time or points penalties, with a reason.
 - Confirm a stage's results as official.
 - Correct any result, before or after confirmation.
-- _Should:_ suggest same-time groups from the recorded gaps. The commissaire can change every suggestion, because the choice of gap rule is theirs.
 
 **Rules**
 
@@ -112,27 +111,29 @@ For fans, team staff and media. No account is needed, and every page has its own
 **Rules**
 
 - Every result and classification shows its status: provisional, official, or official and corrected.
-- Pages of a race in progress update without a manual reload.
+- Pages of a race that is not over update without a manual reload.
+- The list of races names the current leader, or the winner of a finished race.
 - Cycling terms have short explanations for casual viewers.
 
 ## Demo
 
 - **Seed data:** a stage race in progress with several completed stages, a finished one-day classic and its upcoming race for the next year, linked as one race series, with realistic but invented teams and riders. A draft of next year's stage race shows organisers what is missing before publishing.
 - **Demo accounts:** one organiser and one commissaire. Each works with all races, because users are not assigned to particular races.
-- **Simulated race (should):** plays out the next stage step by step, from intermediate sprints and climbs to the finish. It records results the same way a commissaire does, so it shows the real product rather than a separate demo mode. A commissaire starts it. It updates the stage status itself, and leaves the results provisional for the commissaire to confirm.
+- **Simulated race (should):** plays out the next stage step by step, from intermediate sprints and climbs to the finish. It takes about two minutes and records results the same way a commissaire does, so it shows the real product rather than a separate demo mode. The demo commissaire starts it. Other accounts cannot, so invented results never reach a real race. It updates the stage status itself, and leaves the results provisional for the commissaire to confirm.
 
 ## Left out of the MVP
 
-| Feature                                   | Reason                                                         |
-| ----------------------------------------- | -------------------------------------------------------------- |
-| Live GPS tracking                         | Needs hardware and live data. Covered as design only           |
-| Timing hardware and photo finish          | Existing tools do this well. Results are entered by hand       |
-| Team classification and team time trials  | Each needs its own rules, and the main flow works without them |
-| Features for team staff and media         | The public pages cover their main needs                        |
-| Data import and export                    | Seed data and manual entry are enough to show the flow         |
-| Registration and account management       | Demo accounts cover both roles                                 |
-| Notifications                             | Viewers can see the latest state on the pages                  |
-| Historical statistics                     | Established products are far ahead                             |
-| Fantasy games, betting and amateur events | Outside the product's purpose                                  |
+| Feature                                   | Reason                                                                                                            |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| Live GPS tracking                         | Needs hardware and live data. Covered as design only                                                              |
+| Timing hardware and photo finish          | Existing tools do this well. Results are entered by hand                                                          |
+| Team classification and team time trials  | Each needs its own rules, and the main flow works without them                                                    |
+| Features for team staff and media         | The public pages cover their main needs                                                                           |
+| Suggested same-time groups                | Typing `=` already gives a rider the time of the one ahead, and the choice of gap rule stays with the commissaire |
+| Data import and export                    | Seed data and manual entry are enough to show the flow                                                            |
+| Registration and account management       | Demo accounts cover both roles                                                                                    |
+| Notifications                             | Viewers can see the latest state on the pages                                                                     |
+| Historical statistics                     | Established products are far ahead                                                                                |
+| Fantasy games, betting and amateur events | Outside the product's purpose                                                                                     |
 
 If the product continues, the first additions should be the team classification and start list import for organisers.

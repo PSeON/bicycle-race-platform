@@ -74,14 +74,40 @@ describe('finishReducer', () => {
 });
 
 describe('describeFinish', () => {
-  it('finds a time before the time of the rider above', () => {
+  it('finds a time before the time of the winner (INT-3)', () => {
     const draft = typeRows([
       ['11', '5:00:10'],
       ['21', '5:00:02'],
     ]);
     const summary = describeFinish(draft, riders, options);
-    expect(summary.rows[1]?.timeProblem).toBe('This time is before the time of the rider above.');
+    expect(summary.rows[1]?.timeProblem).toBe('This time is before the time of the winner.');
     expect(summary.hasProblems).toBe(true);
+  });
+
+  it('accepts the time of an earlier group for a rider held up near the finish', () => {
+    const draft = typeRows([
+      ['11', '5:00:00'],
+      ['21', '+1:00'],
+      ['31', '5:00:00'],
+    ]);
+    const summary = describeFinish(draft, riders, options);
+    expect(summary.rows.map(row => row.gap)).toEqual([0, 60, 0, null]);
+    expect(summary.hasProblems).toBe(false);
+  });
+
+  it('keeps a time trial in the order of its times, down to the hundredth', () => {
+    const draft = typeRows([
+      ['11', '30:00.10'],
+      ['21', '30:05.40'],
+      ['31', '30:05.39'],
+    ]);
+    const { rows } = describeFinish(draft, riders, { ...options, allowHundredths: true });
+    expect(rows.map(row => row.timeProblem)).toEqual([
+      null,
+      null,
+      'This time is before the time of the rider above.',
+      null,
+    ]);
   });
 
   it('works out times, gaps and same-time groups', () => {
@@ -232,6 +258,7 @@ describe('saved results', () => {
   it('show again as they were typed', () => {
     const results: ResultsOutput = {
       version: 3,
+      isSimulationRunning: false,
       status: 'provisional',
       lastChangedAt: null,
       isFinishRecorded: true,

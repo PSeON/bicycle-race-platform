@@ -95,7 +95,7 @@ def record_change(
     add_log_entry(
         session,
         race_id=race.id,
-        user_id=by.id,
+        by=by,
         now=now,
         action=action,
         old_value=to_jsonable_python(old),
@@ -149,7 +149,7 @@ def record_shared_change(
         add_log_entry(
             session,
             race_id=race_id,
-            user_id=by.id,
+            by=by,
             now=now,
             action=action,
             old_value=to_jsonable_python(old),

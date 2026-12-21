@@ -109,6 +109,35 @@ def test_current_races_come_first(
     assert answer[0]["countries"] == ["FRA"]
 
 
+def test_list_names_the_leader_once_a_stage_counts(
+    client: TestClient, race: sessionmaker[Session]
+) -> None:
+    def get_leader() -> Json | None:
+        return client.get("/api/public/races").json()[0]["leader"]
+
+    assert get_leader() is None
+    record(race, 1, order(1, 2, 3, 4))
+    # Bonuses put rider 2, second twice, ahead of the winners of both stages.
+    record(race, 2, order(3, 2, 1, 4))
+
+    assert get_leader() == {
+        "name": "Rider 2",
+        "afterStage": 2,
+        "status": "provisional",
+    }
+
+
+def test_list_names_the_winner_of_a_classic(
+    client: TestClient, race: sessionmaker[Session]
+) -> None:
+    record(race, 1, order(3, 1, 2, 4))
+    change_race(race, format=RaceFormat.CLASSIC, progress=Progress.FINISHED)
+
+    leader = client.get("/api/public/races").json()[0]["leader"]
+
+    assert leader == {"name": "Rider 3", "afterStage": 1, "status": "provisional"}
+
+
 def test_race_before_any_results(
     client: TestClient, race: sessionmaker[Session]
 ) -> None:

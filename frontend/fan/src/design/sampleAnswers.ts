@@ -40,6 +40,7 @@ const races: RaceListItem[] = [
     progress: 'in progress',
     format: 'stage race',
     countries: ['GER', 'SUI', 'ITA'],
+    leader: { name: 'Daan Hoekzema', afterStage: 5, status: 'provisional' },
   },
   {
     slug: 'harbour-classic-2027',
@@ -49,6 +50,7 @@ const races: RaceListItem[] = [
     progress: 'upcoming',
     format: 'classic',
     countries: ['BEL', 'NED'],
+    leader: null,
   },
   {
     slug: 'harbour-classic-2026',
@@ -58,6 +60,7 @@ const races: RaceListItem[] = [
     progress: 'finished',
     format: 'classic',
     countries: ['BEL', 'NED'],
+    leader: { name: 'Lars Roelandtse', afterStage: 1, status: 'official' },
   },
 ];
 

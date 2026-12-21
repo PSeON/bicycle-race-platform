@@ -1,6 +1,6 @@
 import type { RaceHeader } from '~shared/apiTypes';
 
-/** How often an open page of a race in progress asks for the race version. */
+/** How often an open page of a race that is not over asks for the race version. */
 export const pollInterval = 5000;
 
 /**
@@ -81,7 +81,8 @@ export function readVersion(answer: unknown): number {
 }
 
 export type ShownRace = Pick<RaceHeader, 'slug' | 'version'> & {
-  readonly isLive: boolean;
+  /** An upcoming race counts too, so that an open page notices its start. */
+  readonly canChange: boolean;
 };
 
 /** Finds the race in the data of a page. Every page of a race has it, the list of races does not. */
@@ -103,5 +104,5 @@ export function readShownRace(pageData: unknown): ShownRace | null {
   if (typeof slug !== 'string' || typeof version !== 'number') {
     return null;
   }
-  return { slug, version, isLive: progress === 'in progress' };
+  return { slug, version, canChange: progress === 'upcoming' || progress === 'in progress' };
 }

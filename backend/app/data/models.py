@@ -36,6 +36,11 @@ from app.domain.race import (
 from app.domain.standings import ClassificationKind
 
 
+class SimulatedAction(StrEnum):
+    PASSAGES = "passages"
+    FINISH = "finish"
+
+
 class Role(StrEnum):
     ORGANISER = "organiser"
     COMMISSAIRE = "commissaire"
@@ -374,6 +379,32 @@ class Standings(Base):
     rows: Mapped[list[dict[str, Any]]] = mapped_column(JSONB)
 
     __table_args__ = (UniqueConstraint("stage_id", "kind"),)
+
+
+class SimulationStep(Base):
+    """A result that the race simulation records once it is due."""
+
+    __tablename__ = "simulation_step"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    stage_id: Mapped[int] = mapped_column(ForeignKey("stage.id", ondelete="CASCADE"))
+    # From 1. Each step is based on the version of the results that the one before left.
+    order: Mapped[int]
+    # The commissaire who started the simulation.
+    user_id: Mapped[int] = mapped_column(ForeignKey("user.id"), index=True)
+    due_at: Mapped[datetime]
+    action: Mapped[SimulatedAction] = mapped_column(_choice(SimulatedAction, "action"))
+    # What to save, in the words of the domain.
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB)
+    is_done: Mapped[bool] = mapped_column(default=False)
+
+    stage: Mapped[Stage] = relationship(lazy="raise")
+    user: Mapped[User] = relationship(lazy="raise")
+
+    __table_args__ = (
+        UniqueConstraint("stage_id", "order"),
+        Index(None, "due_at", postgresql_where="NOT is_done"),
+    )
 
 
 # Accounts and the change log

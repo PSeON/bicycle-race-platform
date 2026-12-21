@@ -488,6 +488,22 @@ def test_youth_limit_changes_the_standings(
     assert [len(scores) for scores in get_scores(sessions, "youth")] == [2]
 
 
+def test_birth_date_changes_the_youth_standings(
+    organiser: TestClient, sessions: sessionmaker[Session]
+) -> None:
+    add_race(sessions)
+    record_finish(organiser, 1)
+    body = {"youthBornOnOrAfter": "1995-01-03"}
+    race = send(organiser, "PATCH", f"/races/{SLUG}", body)
+    assert [len(scores) for scores in get_scores(sessions, "youth")] == [2]
+    rider_id = race["teams"][0]["riders"][-1]["riderId"]
+
+    rider = {"name": "Rider 4", "nationality": "FRA", "dateOfBirth": "1985-01-04"}
+    send(organiser, "PUT", f"/riders/{rider_id}", rider)
+
+    assert [len(scores) for scores in get_scores(sessions, "youth")] == [1]
+
+
 def test_sprint_with_results_cannot_be_removed(
     organiser: TestClient, sessions: sessionmaker[Session]
 ) -> None:
@@ -659,7 +675,8 @@ def test_every_change_belongs_to_exactly_one_role(
     for role in Role:
         sign_in(client, role)
         for method, path in changes:
-            is_allowed = ("/results/" in path) == (role is Role.COMMISSAIRE)
+            is_result = "/results/" in path or path.endswith("/simulation")
+            is_allowed = is_result == (role is Role.COMMISSAIRE)
             status = client.request(method, path).status_code
             assert (status != 403) == is_allowed, (role, method, path)
 

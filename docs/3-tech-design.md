@@ -4,7 +4,7 @@ This document gives the whole picture: what the system consists of, and why it i
 
 It implements the [Features](./2-features.md), [Domain modelling](./2-domain-modelling.md) and [User flows](./2-user-flows.md), which take precedence if they disagree. Codes such as INT-1 refer to [Core design requirements](./2-core-requirements.md).
 
-**Status: accepted.** The project setup and the backend are built, except for the simulation.
+**Status: accepted.** Everything is built, except for the pre-rendered fan pages.
 
 ## Summary
 

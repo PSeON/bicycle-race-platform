@@ -24,6 +24,8 @@ Twelve teams of seven riders take part in the tour.
 | 5      | Mountain              | Provisional         | Large gaps, and two riders outside the time limit. Ready to be confirmed by the commissaire |
 | 6 to 8 | Hilly, mountain, flat | Upcoming            | Route, sprints and climbs                                                                   |
 
+Stage 6 is the one to try the [simulation](./2-features.md#demo) with. The stages after it can follow, one at a time.
+
 ## How it works
 
 - **Dates follow the first start.** That day is the rest day between stages 5 and 6, so the next stage is always still ahead. The dates do not move afterwards.

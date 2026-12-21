@@ -27,6 +27,7 @@ from app.routes.public_messages import (
     PublicSeries,
     RaceAnswer,
     RaceHeader,
+    RaceLeader,
     RaceLink,
     RaceListItem,
     ResultPreview,
@@ -67,15 +68,22 @@ router = APIRouter(prefix="/api/public", tags=["public"])
 def get_races(session: PublicSession) -> list[RaceListItem]:
     return [
         RaceListItem(
-            slug=race.slug,
-            name=race.name,
-            format=race.format,
-            start_date=race.start_date,
-            end_date=race.end_date,
-            progress=race.progress,
-            countries=_get_countries(race),
+            slug=listed.race.slug,
+            name=listed.race.name,
+            format=listed.race.format,
+            start_date=listed.race.start_date,
+            end_date=listed.race.end_date,
+            progress=listed.race.progress,
+            countries=_get_countries(listed.race),
+            leader=RaceLeader(
+                name=listed.leader.entry.rider.name,
+                after_stage=listed.leader.stage.number,
+                status=listed.leader.status,
+            )
+            if listed.leader
+            else None,
         )
-        for race in public_races.list_races(session)
+        for listed in public_races.list_races(session)
     ]
 
 

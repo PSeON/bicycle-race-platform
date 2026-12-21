@@ -120,12 +120,13 @@ test('the race and its version are read from any page of a race', () => {
   expect(readShownRace({ race, stage: {} })).toEqual({
     slug: 'tour',
     version: 3,
-    isLive: true,
+    canChange: true,
   });
+  expect(readShownRace({ race: { ...race, progress: 'upcoming' } })?.canChange).toBe(true);
   expect(readShownRace({ race: { ...race, progress: 'finished' } })).toEqual({
     slug: 'tour',
     version: 3,
-    isLive: false,
+    canChange: false,
   });
   // The list of races has no single race.
   expect(readShownRace([{ slug: 'tour' }])).toBeNull();

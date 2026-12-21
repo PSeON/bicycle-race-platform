@@ -2,7 +2,7 @@
 
 This document explains how each part of the system works, one topic at a time, together with its trade-offs. For the whole picture, read [Technical design](./3-tech-design.md) first. Fields and racing rules are in [Domain modelling](./2-domain-modelling.md).
 
-**Status: accepted.** The project setup and the backend are built, except for the simulation.
+**Status: accepted.** Everything described here is built, except for the [pre-rendered fan pages](#later-step-pre-rendered-fan-pages).
 
 ## Contents
 
@@ -146,7 +146,7 @@ These services lock the races in order of their id, so two of them cannot block 
 
 **Setup changes run one at a time.** They also check things that no single race owns, such as whether a name is free, so they first take a PostgreSQL advisory lock. Setup is rare and quick, so nobody notices the wait. Saving results does not need this lock.
 
-**Organiser changes count too.** Cancelling a stage, or changing its points or bonuses, triggers the same recalculation.
+**Organiser changes count too.** Cancelling a stage, changing its points or bonuses, or changing the date of birth of a rider or the age limit of the youth classification, triggers the same recalculation.
 
 ### Why one version per result set
 
@@ -196,11 +196,11 @@ The ranking is stored as JSON rather than one row per rider. It is always read w
 
 ## Reading data and live updates
 
-- **Live updates.** While a race is in progress and the page is visible, the fan app asks for the race version every 5 seconds. If the number changed, only the page's data is reloaded, which keeps filters and scroll position (UI-6). A hidden page does not poll, and checks at once when it is shown again. If requests fail, or the newer data cannot be loaded, the page keeps its last data and tries again on the next poll. Once it has not been sure for 10 seconds that its data is current, the delay PRF-2 allows, it shows how old the data is (UI-7).
+- **Live updates.** Until a race is over, and while the page is visible, the fan app asks for the race version every 5 seconds. Upcoming races are included, so an open page notices the start. If the number changed, only the page's data is reloaded, which keeps filters and scroll position (UI-6). A hidden page does not poll, and checks at once when it is shown again. If requests fail, or the newer data cannot be loaded, the page keeps its last data and tries again on the next poll. Once it has not been sure for 10 seconds that its data is current, the delay PRF-2 allows, it shows how old the data is (UI-7).
 - **One snapshot per answer.** Public reads use a read-only transaction at the `REPEATABLE READ` level. With PostgreSQL's default level, a save between two queries could combine old results with new standings, which INT-1 forbids.
 - **Every public race answer contains the version it was built from.** The page compares that number, not the time of its last request, with the polled version. It therefore cannot miss a change made while it was loading. If a page combines several answers with different versions, it loads them again.
 - **Age is counted on the first day of the race.** Otherwise a birthday would change a page without changing the race version.
-- **The list of races has no version.** It is loaded each time it is opened.
+- **The list of races has no version.** It is loaded each time it is opened, with the leader or winner of each race from the stored standings.
 
 ### Why polling
 
@@ -255,7 +255,7 @@ This makes drafts hard to leak (SEC-2) and public answers easy to cache (PRF-6).
 | `POST /races/{race}/publish`, `finish`, `cancel`, `…/stages/{n}/start`, `finish`, `cancel` | Organiser          | Publication and progress                                                                           |
 | `PUT …/stages/{n}/results/{section}`                                                       | Commissaire        | Replace one section: finish, withdrawals, a sprint or climb, or penalties                          |
 | `POST …/stages/{n}/results/confirm`                                                        | Commissaire        | Make results official                                                                              |
-| `POST …/stages/{n}/simulation`                                                             | Commissaire        | Start the simulation                                                                               |
+| `POST …/stages/{n}/simulation`                                                             | Commissaire        | Start the simulation. Only for demo accounts, and repeating it while it runs changes nothing       |
 | `GET` and `POST /series`, `PATCH` and `DELETE /series/{id}`                                | Organiser          | Race series. A race is linked or unlinked with `PATCH /races/{race}`                               |
 | `GET /races/{race}/changes`, `GET /changes`                                                | Both roles         | Change log of a race, or of everything, including entries of deleted races                         |
 
@@ -476,13 +476,15 @@ This setup has not been tried, so it starts with a prototype of one page. An aut
 
 **Seed data** is created through the services, so its standings and change log are real. Dates are relative to the day of the first start, so the tour is always in progress when a reviewer opens it. [Seed data](./4-seed-data.md) describes the races.
 
-**The simulation** plans all its steps in the database when a commissaire starts it. A small loop in the API carries out each step when it is due, through the same services a commissaire uses. A restart therefore continues where it stopped. If a step becomes invalid, for example because someone edited the same stage, the simulation stops and leaves the results as they are.
+**The simulation** plans all its steps in the database when the demo commissaire starts it. The results come from the same generator as the seed data, and sprints and climbs are spread over two minutes by their distance. The finish is validated before the start, so a stage that could not be recorded is refused at once.
+
+A small loop in the API, which runs only in demo mode, looks every second for a step that is due and carries it out through the same services a commissaire uses. A restart therefore continues where it stopped. Each step expects the version of the results that the previous step left. If someone edited the stage, or the step is no longer allowed, the remaining steps are dropped, the results stay as they are, and the change log says why.
 
 ### Why the simulation runs inside the API
 
 A separate worker container would be cleaner, but adds a service to start and monitor for a demo feature. Inside the API, the simulation uses the services directly.
 
-Several copies of the API can run at once (OPS-10). Each one therefore claims a step with `SELECT … FOR UPDATE SKIP LOCKED` and marks it as done in the same transaction as its results, so only one can carry it out. The cost is this extra care, and that a slow simulation step uses the API's own processor time.
+Several copies of the API can run at once (OPS-10). Each one therefore claims the race of a step with `SELECT … FOR UPDATE SKIP LOCKED` and marks the step as done in the same transaction as its results, so only one can carry it out. It locks the race and not the step, because every service locks the race first, and one fixed order means that two of them cannot block each other. If a commissaire is saving at that moment, the step waits for the next second. The cost is this extra care, and that a slow simulation step uses the API's own processor time.
 
 **Reconsider when** other background work is added. A separate worker would then be worth its cost.
 

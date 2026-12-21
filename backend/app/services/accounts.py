@@ -21,6 +21,9 @@ class SignedInUser:
     id: int
     name: str
     role: Role
+    is_demo: bool = False
+    # The race simulation acts for this user, which the change log shows.
+    is_simulation: bool = False
 
 
 def create_account(
@@ -110,7 +113,13 @@ def get_signed_in_user(
         message = "Sign in to continue."
         raise NotSignedIn(message)
     user = user_session.user
-    return SignedInUser(id=user.id, name=user.name, role=user.role)
+    return to_signed_in_user(user)
+
+
+def to_signed_in_user(user: User) -> SignedInUser:
+    return SignedInUser(
+        id=user.id, name=user.name, role=user.role, is_demo=user.is_demo
+    )
 
 
 def end_session(session: Session, token: str | None) -> None:

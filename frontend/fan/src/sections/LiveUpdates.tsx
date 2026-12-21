@@ -13,7 +13,7 @@ type Stale = {
 };
 
 /**
- * Keeps the page of a race in progress current while it is visible, and says how old it is
+ * Keeps the page of a race that is not over current while it is visible, and says how old it is
  * when updates stop (UI-7). Reloading keeps the reader's place (UI-6).
  */
 export function LiveUpdates({ load }: LiveUpdatesProps) {
@@ -22,10 +22,10 @@ export function LiveUpdates({ load }: LiveUpdatesProps) {
   const [stale, setStale] = useState<Stale | null>(null);
   const slug = race?.slug;
   const version = race?.version;
-  const isLive = race?.isLive === true;
+  const canChange = race?.canChange === true;
 
   useEffect(() => {
-    if (slug === undefined || version === undefined || !isLive) {
+    if (slug === undefined || version === undefined || !canChange) {
       return;
     }
     const controller = new AbortController();
@@ -55,9 +55,9 @@ export function LiveUpdates({ load }: LiveUpdatesProps) {
       clearInterval(timer);
       document.removeEventListener('visibilitychange', checkIfVisible);
     };
-  }, [load, revalidate, slug, version, isLive]);
+  }, [load, revalidate, slug, version, canChange]);
 
-  return isLive && stale !== null && stale.version === version ? (
+  return canChange && stale !== null && stale.version === version ? (
     <UpdateNotice lastUpdate={stale.currentAt} />
   ) : null;
 }

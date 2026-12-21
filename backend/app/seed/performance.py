@@ -58,6 +58,7 @@ _ROLE_LEVELS = (
     (48, 64, 64, 62),
     (56, 52, 62, 58),
 )
+ROLE_COUNT = len(_ROLE_LEVELS)
 
 
 def invent_strengths(rng: Random, *, start_number: int, role: int) -> Strengths:

@@ -115,8 +115,6 @@ flowchart TD
 7. Check the results and the new standings. Add time, points or mountains penalties, each with a reason.
 8. Once the organiser has marked the stage as finished, confirm. A confirmation states that the finish, sprints, climbs and penalties all become official together.
 
-_Should:_ after step 4, the system suggests same-time groups from the recorded gaps. The commissaire chooses the gap and can change every suggestion.
-
 ```text
 ┌─────────────────────────────────────────────────────────────┐
 │ Tour of Example 2026 › Stage 3 › Results      [Provisional] │
@@ -142,13 +140,14 @@ _Should:_ after step 4, the system suggests same-time groups from the recorded g
 
 **When something goes wrong**
 
-| Situation                                                                       | What the user sees                                                                 |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| A start number is entered twice                                                 | An error next to the second entry                                                  |
-| A start number is not on the start list, or the rider has already left the race | An error next to the number, with the reason                                       |
-| Some riders have no outcome                                                     | A list of the missing riders. The finish cannot be saved until each has an outcome |
-| Another commissaire changed the same results                                    | _Should:_ a warning before anything is overwritten (INT-4)                         |
-| The user leaves with unsaved changes                                            | _Should:_ a warning (UI-13)                                                        |
+| Situation                                                                        | What the user sees                                                                 |
+| -------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| A start number is entered twice                                                  | An error next to the second entry                                                  |
+| A start number is not on the start list, or the rider has already left the race  | An error next to the number, with the reason                                       |
+| A time is before the winner's, or in a time trial before that of the rider above | An error next to the time                                                          |
+| Some riders have no outcome                                                      | A list of the missing riders. The finish cannot be saved until each has an outcome |
+| Another commissaire changed the same results                                     | _Should:_ a warning before anything is overwritten (INT-4)                         |
+| The user leaves with unsaved changes                                             | _Should:_ a warning (UI-13)                                                        |
 
 ## 4. Correct a result
 
@@ -184,13 +183,13 @@ flowchart LR
     R --> O[Other races<br/>in the series]
 ```
 
-1. Open **Races** and see current races first, then upcoming and finished ones.
+1. Open **Races** and see current races first, with their leader, then upcoming and finished ones.
 2. Open a **race** and see the current or latest stage, who leads and by how much.
 3. Open the **stage** for its finish, sprints, climbs, abandons and penalties.
 4. Open the **classifications** to see gaps and how many places each rider moved. Choose an earlier stage to see the standings at that point.
 5. Open a **rider** or **team** from any name.
 
-While the race is in progress, pages update without a reload and keep the reader's place (UI-6). A saved result appears within 10 seconds (PRF-2).
+Until the race is over, pages update without a reload and keep the reader's place (UI-6). A saved result appears within 10 seconds (PRF-2).
 
 ```text
 ┌──────────────────────────────┐
@@ -256,12 +255,14 @@ The log cannot be edited and is not visible to the public. Viewers see only the 
 _Should._ This lets someone trying the demo see the product working without entering a full stage by hand.
 
 1. Sign in as the demo commissaire and open the seeded race in progress.
-2. Start the simulation of the next stage. Only commissaires can do this, because it records results.
+2. Open the results of the next stage and choose **Simulate stage…**. Only the demo commissaire can do this, because it records invented results.
 3. Open the public race page in another window.
-4. Watch sprints and climbs appear, then the finish and the new standings.
+4. Watch sprints and climbs appear, then the finish and the new standings. The stage takes about two minutes.
 5. Return to the stage, check the provisional results and confirm them, as in [flow 3](#3-record-and-confirm-results).
 
-The simulation stops at provisional results, so that a person makes the final decision. It marks the stage as in progress and then finished by itself, so there is no need to switch to the organiser account. These changes appear in the change log.
+The simulation stops at provisional results, so that a person makes the final decision. It marks the stage as in progress and then finished by itself, so there is no need to switch to the organiser account. These changes appear in the change log, marked as made by the simulation.
+
+While it runs, the results cannot be edited on the screen. If they are changed in another way, the simulation stops and the commissaire enters the rest.
 
 ## 9. Delete data
 

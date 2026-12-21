@@ -59,7 +59,7 @@ def delete_race(
         session,
         race_id=None,
         race_name=race.name,
-        user_id=by.id,
+        by=by,
         now=now,
         action=f"deleted the race {race.name}",
         old_value={

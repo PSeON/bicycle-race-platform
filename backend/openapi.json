@@ -1680,6 +1680,57 @@
         }
       }
     },
+    "/api/admin/races/{slug}/stages/{stage_number}/simulation": {
+      "post": {
+        "tags": [
+          "simulation"
+        ],
+        "summary": "Post Simulation",
+        "operationId": "post_simulation_api_admin_races__slug__stages__stage_number__simulation_post",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Slug"
+            }
+          },
+          {
+            "name": "stage_number",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Stage Number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultsOutput"
+                }
+              }
+            }
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorAnswer"
+                }
+              }
+            },
+            "description": "Client Error"
+          }
+        }
+      }
+    },
     "/api/admin/races/{slug}/changes": {
       "get": {
         "tags": [
@@ -3185,6 +3236,30 @@
         ],
         "title": "RaceInput"
       },
+      "RaceLeader": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "afterStage": {
+            "type": "integer",
+            "title": "Afterstage"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ResultStatus"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "afterStage",
+          "status"
+        ],
+        "title": "RaceLeader",
+        "description": "The leader after a stage, or the winner of a finished race."
+      },
       "RaceLink": {
         "properties": {
           "slug": {
@@ -3246,6 +3321,16 @@
           "format": {
             "$ref": "#/components/schemas/RaceFormat"
           },
+          "leader": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RaceLeader"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "countries": {
             "items": {
               "type": "string"
@@ -3263,6 +3348,7 @@
           "endDate",
           "progress",
           "format",
+          "leader",
           "countries"
         ],
         "title": "RaceListItem"
@@ -3502,6 +3588,10 @@
             },
             "type": "array",
             "title": "Penalties"
+          },
+          "isSimulationRunning": {
+            "type": "boolean",
+            "title": "Issimulationrunning"
           }
         },
         "additionalProperties": false,
@@ -3514,7 +3604,8 @@
           "ridersInRace",
           "outcomes",
           "passages",
-          "penalties"
+          "penalties",
+          "isSimulationRunning"
         ],
         "title": "ResultsOutput"
       },
@@ -5026,13 +5117,18 @@
           },
           "role": {
             "$ref": "#/components/schemas/Role"
+          },
+          "isDemo": {
+            "type": "boolean",
+            "title": "Isdemo"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
-          "role"
+          "role",
+          "isDemo"
         ],
         "title": "UserOutput"
       },

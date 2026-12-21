@@ -33,6 +33,8 @@ class SignInInput(Message):
 class UserOutput(Message):
     name: str
     role: Role
+    # Only demo accounts can simulate a stage.
+    is_demo: bool
 
 
 @router.post("")

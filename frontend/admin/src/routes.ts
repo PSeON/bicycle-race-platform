@@ -14,7 +14,7 @@ import {
 } from '~/entityKinds';
 import { loadCode } from '~/newRelease';
 import {
-  confirmResults,
+  changeStageResults,
   loadRace,
   loadStageResults,
   raceRoute as raceRouteId,
@@ -133,7 +133,7 @@ const raceRoute: RouteObject = {
               id: stageResultsRoute,
               path: ':stage',
               loader: loadStageResults,
-              action: confirmResults,
+              action: changeStageResults,
               lazy: {
                 Component: () =>
                   loadCode(

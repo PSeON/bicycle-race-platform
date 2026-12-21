@@ -3,7 +3,7 @@
 from collections.abc import Iterable, Sequence
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from app.data.models import (
     Penalty,
@@ -23,7 +23,7 @@ def find_published_races(session: Session) -> list[Race]:
     query = (
         select(Race)
         .where(Race.is_published)
-        .options(selectinload(Race.stages))
+        .options(selectinload(Race.stages).selectinload(Stage.results))
         .order_by(Race.start_date, Race.id)
     )
     return list(session.scalars(query))
@@ -53,6 +53,17 @@ def find_published_version(session: Session, slug: str) -> int | None:
     return session.scalar(
         select(Race.version).where(Race.slug == slug, Race.is_published)
     )
+
+
+def get_entry(session: Session, race_id: int, start_number: int) -> StartListEntry:
+    return session.scalars(
+        select(StartListEntry)
+        .where(
+            StartListEntry.race_id == race_id,
+            StartListEntry.start_number == start_number,
+        )
+        .options(joinedload(StartListEntry.rider))
+    ).one()
 
 
 def get_full_results(session: Session, stage_id: int) -> ResultSet | None:

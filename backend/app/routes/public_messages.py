@@ -24,8 +24,18 @@ class RaceLink(Message):
     progress: Progress
 
 
+class RaceLeader(Message):
+    """The leader after a stage, or the winner of a finished race."""
+
+    name: str
+    after_stage: int
+    status: ResultStatus
+
+
 class RaceListItem(RaceLink):
     format: RaceFormat
+    # Missing until a finish is recorded.
+    leader: RaceLeader | None
     # Of its stages, in the order the race visits them.
     countries: list[str]
 

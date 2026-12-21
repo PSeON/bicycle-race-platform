@@ -4,10 +4,15 @@ from sqlalchemy import exists, select
 from sqlalchemy.orm import Session
 
 from app.data.models import Role, User
-from app.services.accounts import SignedInUser, create_account, find_user
+from app.services.accounts import (
+    SignedInUser,
+    create_account,
+    find_user,
+    to_signed_in_user,
+)
 from app.services.passwords import hash_password
 
-# Public on purpose, and also listed in docs/demo-credentials.md.
+# Public on purpose, and also listed in README.md.
 DEMO_ACCOUNTS = (
     ("organiser", "Olivia Marsh", Role.ORGANISER, "organiser-demo"),
     ("commissaire", "Conrad Vale", Role.COMMISSAIRE, "commissaire-demo"),
@@ -34,7 +39,7 @@ def get_demo_user(session: Session, role: Role) -> SignedInUser:
     if user is None:
         message = f"There is no demo {role}"
         raise LookupError(message)
-    return SignedInUser(id=user.id, name=user.name, role=user.role)
+    return to_signed_in_user(user)
 
 
 def has_demo_accounts(session: Session) -> bool:

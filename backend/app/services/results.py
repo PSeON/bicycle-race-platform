@@ -4,7 +4,7 @@ from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, replace
 from datetime import datetime
 
-from sqlalchemy import delete, insert
+from sqlalchemy import delete, insert, select
 from sqlalchemy.orm import Session
 
 from app.data import models
@@ -49,6 +49,8 @@ class RecordedResults:
     last_changed_at: datetime | None
     results: ResultSet
     riders_in_race: tuple[int, ...]
+    # The simulation still has results to record.
+    is_simulation_running: bool
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -68,7 +70,7 @@ def get_results(
 ) -> RecordedResults:
     race = get_race(session, slug, user=user)
     stage = get_stage(race, stage_number)
-    return _describe(stage, to_race_data(race))
+    return _describe(session, stage, to_race_data(race))
 
 
 def save_withdrawals(
@@ -226,7 +228,7 @@ def confirm_results(
         message = "Record the finish before confirming the results."
         raise WrongStatus(message)
     if current.status is not ResultStatus.PROVISIONAL:
-        return _describe(stage, data)
+        return _describe(session, stage, data)
     _check_version(current, version)
 
     current.status = ResultStatus.OFFICIAL
@@ -235,7 +237,7 @@ def confirm_results(
     add_log_entry(
         session,
         race_id=race.id,
-        user_id=by.id,
+        by=by,
         now=now,
         action=f"confirmed the results of stage {stage_number}",
         old_value={"status": ResultStatus.PROVISIONAL},
@@ -243,7 +245,7 @@ def confirm_results(
     )
     data = to_race_data(race)
     replace_standings(session, race, data)
-    return _describe(stage, data)
+    return _describe(session, stage, data)
 
 
 def _save(
@@ -266,7 +268,7 @@ def _save(
     new = section.apply(old)
     if new == old:
         # A repeated save, for example after losing the answer to the first one.
-        return _describe(stage, before)
+        return _describe(session, stage, before)
     _check_version(stage.results, version)
 
     problems = section.find_problems(before)
@@ -283,7 +285,7 @@ def _save(
     add_log_entry(
         session,
         race_id=race.id,
-        user_id=by.id,
+        by=by,
         now=now,
         action=f"{'changed' if old_value else 'recorded'} the {section.name} of stage {stage_number}",
         old_value=old_value or None,
@@ -293,7 +295,7 @@ def _save(
 
     race.version += 1
     replace_standings(session, race, after)
-    return _describe(stage, after)
+    return _describe(session, stage, after)
 
 
 def _check_recordable(stage: models.Stage) -> None:
@@ -319,13 +321,21 @@ def _get_result_set(race: RaceData, stage_number: int) -> ResultSet:
     return stage.results or ResultSet()
 
 
-def _describe(stage: models.Stage, data: RaceData) -> RecordedResults:
+def is_simulation_running(session: Session, stage_id: int) -> bool:
+    steps = select(models.SimulationStep.id).where(
+        models.SimulationStep.stage_id == stage_id, ~models.SimulationStep.is_done
+    )
+    return session.scalar(select(steps.exists())) is True
+
+
+def _describe(session: Session, stage: models.Stage, data: RaceData) -> RecordedResults:
     results = stage.results
     return RecordedResults(
         version=results.version if results else 0,
         last_changed_at=results.last_changed_at if results else None,
         results=_get_result_set(data, stage.number),
         riders_in_race=tuple(sorted(find_riders_in_race(data, stage.number))),
+        is_simulation_running=is_simulation_running(session, stage.id),
     )
 
 
@@ -397,7 +407,7 @@ def _log_added_non_starters(
             add_log_entry(
                 session,
                 race_id=race.id,
-                user_id=by.id,
+                by=by,
                 now=now,
                 action=(
                     f'added "{Outcome.DID_NOT_START}" to the finish of stage {stage.number}'

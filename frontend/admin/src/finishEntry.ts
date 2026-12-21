@@ -245,8 +245,13 @@ export function describeFinish(
     if (index === 0 && time !== null) {
       winner = time.awarded;
     }
-    if (timeProblem === null && time !== null && above?.time && time.awarded < above.time.awarded) {
-      timeProblem = 'This time is before the time of the rider above.';
+    // In a time trial the times decide the order. On other stages a rider held up near the finish
+    // can get the time of an earlier group, but nobody is faster than the winner.
+    const ahead = allowHundredths ? above?.time : described[0]?.time;
+    if (timeProblem === null && time !== null && ahead && isFaster(time, ahead)) {
+      timeProblem = allowHundredths
+        ? 'This time is before the time of the rider above.'
+        : 'This time is before the time of the winner.';
     }
     const serverProblem = draft.serverErrors.get(`row-${String(row.id)}`) ?? null;
     described.push({
@@ -293,6 +298,17 @@ export function describeFinish(
     rows.some(item => item.numberProblem !== null || item.timeProblem !== null) ||
     others.some(other => other.problem !== null);
   return { rows, others, withoutOutcome, hasProblems };
+}
+
+type FinishTime = NonNullable<DescribedRow['time']>;
+
+function isFaster(time: FinishTime, other: FinishTime): boolean {
+  if (time.awarded !== other.awarded) {
+    return time.awarded < other.awarded;
+  }
+  const { hundredths } = time.recorded;
+  const otherHundredths = other.recorded.hundredths;
+  return hundredths !== null && otherHundredths !== null && hundredths < otherHundredths;
 }
 
 /** Where each outcome of a save came from, to put the server's messages in place. */

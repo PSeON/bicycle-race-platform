@@ -2,6 +2,7 @@
 
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
+from itertools import pairwise
 
 from app.domain.race import (
     Outcome,
@@ -47,6 +48,8 @@ def find_finish_problems(
             problems += _find_time_problems(index, outcome, stage.type)
         else:
             problems += _find_unexpected_values(index, outcome)
+
+    problems += _find_times_out_of_order(outcomes, stage.type)
 
     in_race = find_riders_in_race(race, stage_number)
     missing = sorted(in_race - {outcome.start_number for outcome in outcomes})
@@ -252,6 +255,46 @@ def _find_time_problems(
             message = "Hundredths must be between 0 and 99."
             problems.append(Problem(index=index, field="hundredths", message=message))
     return problems
+
+
+def _find_times_out_of_order(
+    outcomes: Sequence[StageOutcome], stage_type: StageType
+) -> list[Problem]:
+    """Compare times with the order of the finish.
+
+    In a time trial the times decide the order. On other stages a rider can get a better time than
+    those ahead, after an incident near the finish (2.6.027), but never a better one than the winner.
+    """
+    is_time_trial = stage_type is StageType.INDIVIDUAL_TIME_TRIAL
+    in_order = sorted(
+        (outcome.position, index)
+        for index, outcome in enumerate(outcomes)
+        if outcome.position is not None and outcome.awarded_time is not None
+    )
+    problems: list[Problem] = []
+    for (_, ahead), (_, index) in pairwise(in_order):
+        if not is_time_trial:
+            ahead = in_order[0][1]
+        if _is_faster(outcomes[index], outcomes[ahead]):
+            who = "rider ahead" if is_time_trial else "winner"
+            problems.append(
+                Problem(
+                    index=index,
+                    field="awarded_time",
+                    message=f"This time is before the time of the {who}.",
+                )
+            )
+    return problems
+
+
+def _is_faster(outcome: StageOutcome, other: StageOutcome) -> bool:
+    if outcome.awarded_time is None or other.awarded_time is None:
+        return False
+    if outcome.awarded_time != other.awarded_time:
+        return outcome.awarded_time < other.awarded_time
+    if outcome.hundredths is None or other.hundredths is None:
+        return False
+    return outcome.hundredths < other.hundredths
 
 
 def _find_unexpected_values(index: int, outcome: StageOutcome) -> list[Problem]:

@@ -114,6 +114,7 @@ def test_nothing_is_recorded_at_first(
         "outcomes": [],
         "passages": [],
         "penalties": [],
+        "isSimulationRunning": False,
     }
 
 

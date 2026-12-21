@@ -457,6 +457,23 @@ export interface paths {
         readonly patch?: never;
         readonly trace?: never;
     };
+    readonly "/api/admin/races/{slug}/stages/{stage_number}/simulation": {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path?: never;
+            readonly cookie?: never;
+        };
+        readonly get?: never;
+        readonly put?: never;
+        /** Post Simulation */
+        readonly post: operations["post_simulation_api_admin_races__slug__stages__stage_number__simulation_post"];
+        readonly delete?: never;
+        readonly options?: never;
+        readonly head?: never;
+        readonly patch?: never;
+        readonly trace?: never;
+    };
     readonly "/api/admin/races/{slug}/changes": {
         readonly parameters: {
             readonly query?: never;
@@ -947,6 +964,17 @@ export interface components {
             /** Youthbornonorafter */
             readonly youthBornOnOrAfter?: string | null;
         };
+        /**
+         * RaceLeader
+         * @description The leader after a stage, or the winner of a finished race.
+         */
+        readonly RaceLeader: {
+            /** Name */
+            readonly name: string;
+            /** Afterstage */
+            readonly afterStage: number;
+            readonly status: components["schemas"]["ResultStatus"];
+        };
         /** RaceLink */
         readonly RaceLink: {
             /** Slug */
@@ -983,6 +1011,7 @@ export interface components {
             readonly endDate: string;
             readonly progress: components["schemas"]["Progress"];
             readonly format: components["schemas"]["RaceFormat"];
+            readonly leader: components["schemas"]["RaceLeader"] | null;
             /** Countries */
             readonly countries: readonly string[];
         };
@@ -1069,6 +1098,8 @@ export interface components {
             readonly passages: readonly components["schemas"]["PassagesOutput"][];
             /** Penalties */
             readonly penalties: readonly components["schemas"]["PenaltyMessage"][];
+            /** Issimulationrunning */
+            readonly isSimulationRunning: boolean;
         };
         /** RiderAnswer */
         readonly RiderAnswer: {
@@ -1537,6 +1568,8 @@ export interface components {
             /** Name */
             readonly name: string;
             readonly role: components["schemas"]["Role"];
+            /** Isdemo */
+            readonly isDemo: boolean;
         };
         /** VersionAnswer */
         readonly VersionAnswer: {
@@ -1596,6 +1629,7 @@ export type RaceDeletionOutput = components['schemas']['RaceDeletionOutput'];
 export type RaceFormat = components['schemas']['RaceFormat'];
 export type RaceHeader = components['schemas']['RaceHeader'];
 export type RaceInput = components['schemas']['RaceInput'];
+export type RaceLeader = components['schemas']['RaceLeader'];
 export type RaceLink = components['schemas']['RaceLink'];
 export type RaceListItem = components['schemas']['RaceListItem'];
 export type RaceOutput = components['schemas']['RaceOutput'];
@@ -2823,6 +2857,38 @@ export interface operations {
                 readonly "application/json": components["schemas"]["VersionInput"];
             };
         };
+        readonly responses: {
+            /** @description Successful Response */
+            readonly 200: {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ResultsOutput"];
+                };
+            };
+            /** @description Client Error */
+            readonly "4XX": {
+                headers: {
+                    readonly [name: string]: unknown;
+                };
+                content: {
+                    readonly "application/json": components["schemas"]["ErrorAnswer"];
+                };
+            };
+        };
+    };
+    readonly post_simulation_api_admin_races__slug__stages__stage_number__simulation_post: {
+        readonly parameters: {
+            readonly query?: never;
+            readonly header?: never;
+            readonly path: {
+                readonly slug: string;
+                readonly stage_number: number;
+            };
+            readonly cookie?: never;
+        };
+        readonly requestBody?: never;
         readonly responses: {
             /** @description Successful Response */
             readonly 200: {

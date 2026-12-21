@@ -2,7 +2,7 @@
 
 This document lists the order of work and the packages the project may use. What is built is described in [Technical design](./3-tech-design.md).
 
-**Status: accepted.** The project setup and steps 1 to 5 are done. Of step 6, the race simulation is not built yet.
+**Status: accepted.** The project setup and steps 1 to 6 are done. Step 7 is left for later.
 
 ## Order of work
 

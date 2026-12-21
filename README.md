@@ -29,10 +29,10 @@ This starts the whole system, including seed data. No manual steps, external acc
 
 Sign in at http://localhost:8080/admin with one of these accounts:
 
-| Role        | Username      | Password           | Can                                               |
-| ----------- | ------------- | ------------------ | ------------------------------------------------- |
-| Organiser   | `organiser`   | `organiser-demo`   | Set up and publish races, start and finish stages |
-| Commissaire | `commissaire` | `commissaire-demo` | Record, confirm and correct results               |
+| Role        | Username      | Password           | Can                                                   |
+| ----------- | ------------- | ------------------ | ----------------------------------------------------- |
+| Organiser   | `organiser`   | `organiser-demo`   | Set up and publish races, start and finish stages     |
+| Commissaire | `commissaire` | `commissaire-demo` | Record, confirm and correct results, simulate a stage |
 
 **They exist only in demo mode**, which is on by default when the app runs locally. Outside demo mode, the app refuses to start with a database that contains them. Never use demo mode on a server that others can reach.
 
@@ -42,7 +42,7 @@ The seed data is described in [Seed data](./docs/4-seed-data.md). It is made so 
 
 **Fan site, at http://localhost:8080**
 
-1. The start page lists the races: the Tour of the Three Lakes in progress, the Harbour Classic finished this season and upcoming next year.
+1. The start page lists the races: the Tour of the Three Lakes in progress with its leader, the Harbour Classic finished this season and upcoming next year.
 2. Open the tour. Its page shows the current standings, the stages and where each one stands. Stage 5 is provisional, so it is marked as not final yet.
 3. Open a stage for its results, then the general, points, mountains and youth standings after it. Stage 2 shows a correction after a disqualification, and stage 3 shows time-trial times with hundredths.
 4. Open a rider or a team from any table. Everything works on a phone too.
@@ -54,6 +54,13 @@ The seed data is described in [Seed data](./docs/4-seed-data.md). It is made so 
 3. Check the finish order and the tabs for each sprint and climb, Out of the race and Penalties. Start numbers are typed in order, and "=" gives a rider the same time as the one ahead.
 4. Choose Confirm results…. The confirmation says what changes, then the standings are recalculated and the fan site shows the results as official.
 5. Open stage 2 to see how a correction of official results is asked for and recorded.
+
+**See a race in progress**, in two windows side by side
+
+1. Open stage 6 of the Tour of the Three Lakes on the fan site.
+2. In the administration, signed in as `commissaire`, open the results of stage 6 and choose Simulate stage….
+3. Within two minutes, the sprints, the climbs and the finish appear in both windows without a reload.
+4. The results stay provisional until you choose Confirm results….
 
 **Administration as the organiser**
 
@@ -166,9 +173,9 @@ How we write our code.
 
 | Document                                                           | Description                                                                        |
 | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------- |
-| [Python conventions](./docs/4-python-conventions.md)               |                                                                                    |
-| [TypeScript/React conventions](./docs/4-typescript-conventions.md) |                                                                                    |
-| [CSS conventions](./docs/4-css-conventions.md)                     |                                                                                    |
+| [Python conventions](./docs/4-python-conventions.md)               | Tools, typing, domain code, routes, transactions, migrations and errors.           |
+| [TypeScript/React conventions](./docs/4-typescript-conventions.md) | Tools, packages, types, modules, components and pages.                             |
+| [CSS conventions](./docs/4-css-conventions.md)                     | Files, class names, layers and design tokens.                                      |
 | [Seed data](./docs/4-seed-data.md)                                 | The invented races, teams and riders that make the app useful as soon as it opens. |
 | [Tests](./docs/4-tests.md)                                         | Automated tests for the logic where correctness matters most.                      |
 

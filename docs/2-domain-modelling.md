@@ -217,12 +217,7 @@ type StageOutcome = {
   hundredths?: Hundredths; // individual time trials only, to break ties
 };
 
-type Outcome =
-  | 'finished'
-  | 'did not start'
-  | 'abandoned'
-  | 'outside time limit'
-  | 'disqualified';
+type Outcome = 'finished' | 'did not start' | 'abandoned' | 'outside time limit' | 'disqualified';
 
 // A rider's place at a sprint or climb
 type Passage = {
@@ -251,6 +246,7 @@ type Penalty = {
 - Position and time are independent. Riders in a same-time group share an awarded time but keep their own positions.
 - The recorded and awarded times start out equal. The commissaire changes the awarded time for same-time groups and for riders held up by an incident near the finish.
 - A rider who crashes close to the finish and cannot cross the line can still be placed last with the group's time.
+- An awarded time is never before the winner's. It can be before that of the rider ahead, for example after an incident near the finish. In a time trial the times decide the order, so there every time is at or after the one ahead.
 - Times are rounded down to whole seconds. Hundredths are kept only for individual time trials.
 
 **Recording**
@@ -286,7 +282,7 @@ Starting the first stage also marks the race as in progress.
 - A draft has no progress. Its stages cannot be started or cancelled, only removed.
 - Progress never goes back.
 
-The race simulation is the one exception to who sets progress: a commissaire starts it, and it marks the stage as in progress and then finished. The change log records these changes under that commissaire, as made by the simulation. It never confirms results.
+The race simulation is the one exception to who sets progress: the demo commissaire starts it, and it marks the stage as in progress and then finished. The change log records these changes under that commissaire, as made by the simulation. It never confirms results.
 
 ## Classifications
 

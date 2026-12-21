@@ -8,6 +8,8 @@ type SaveBarProps = {
   readonly isSaving: boolean;
   /** When the saved version was saved, by anyone. */
   readonly savedAt: string | null;
+  /** Nothing is saved until the first save creates the item. */
+  readonly isNew?: boolean;
   readonly onSave: () => void;
   readonly onDiscard: () => void;
 };
@@ -17,6 +19,7 @@ export function SaveBar({
   hasChanges,
   isSaving,
   savedAt,
+  isNew = false,
   onSave,
   onDiscard,
 }: SaveBarProps) {
@@ -25,7 +28,9 @@ export function SaveBar({
     : hasChanges
       ? "Unsaved changes"
       : savedAt === null
-        ? "Nothing saved yet"
+        ? isNew
+          ? "Not created yet"
+          : "No unsaved changes"
         : `Saved ${formatMoment(savedAt)}`;
   return (
     <div className="SaveBar">

@@ -1,5 +1,7 @@
 import { Outlet, useLoaderData, useLocation } from "react-router";
 import type { RaceOutput } from "~shared/apiTypes";
+import { Button } from "~/atoms/Button";
+import { Icon } from "~/atoms/Icon";
 import { ProgressLabel } from "~/atoms/ProgressLabel";
 import { PublicationLabel } from "~/atoms/PublicationLabel";
 import { FormArea } from "~/components/FormArea";
@@ -19,6 +21,20 @@ export function RaceLayout() {
         listTitle="Races"
         listTo={`/races${search}`}
         title={race.name}
+        actions={
+          race.isPublished && (
+            <Button
+              isSmall
+              look="quiet"
+              to={`/races/${race.slug}`}
+              reloadDocument
+              target="_blank"
+            >
+              View on fan site
+              <Icon name="external" />
+            </Button>
+          )
+        }
         labels={
           race.isPublished ? (
             <ProgressLabel progress={race.progress} />

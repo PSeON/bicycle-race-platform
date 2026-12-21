@@ -1,9 +1,11 @@
 import type {
   Outcome,
   PenaltyType,
+  Progress,
   RaceFormat,
   ResultStatus,
   Role,
+  StageType,
 } from "~shared/apiTypes";
 
 export const roleNames: Record<Role, string> = {
@@ -34,4 +36,18 @@ export const resultStatusNames: Record<ResultStatus, string> = {
   provisional: "Provisional",
   official: "Official",
   "official, corrected": "Official, corrected",
+};
+
+export const stageTypeNames: Record<StageType, string> = {
+  flat: "Flat",
+  hilly: "Hilly",
+  mountain: "Mountain",
+  "individual time trial": "Individual time trial",
+};
+
+export const progressNames: Record<Progress, string> = {
+  upcoming: "Upcoming",
+  "in progress": "In progress",
+  finished: "Finished",
+  cancelled: "Cancelled",
 };

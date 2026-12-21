@@ -1,12 +1,12 @@
 import { useLoaderData } from "react-router";
 import { teams } from "~/entityKinds";
-import type { ListItem } from "~/listView";
+import type { Listed } from "~/entityKinds";
 import { EntityBrowser } from "~/sections/EntityBrowser";
 import { useUser } from "~/session";
 
 /** The list of teams beside the form of the open one. */
 export function TeamsLayout() {
-  const items = useLoaderData<ListItem[]>();
+  const { items } = useLoaderData<Listed<unknown>>();
   const user = useUser();
   return (
     <EntityBrowser

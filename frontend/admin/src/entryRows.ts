@@ -69,7 +69,7 @@ export function readErrorPath(
   path: string,
   listName: string,
 ): { readonly index: number; readonly field: string } | null {
-  const match = new RegExp(`^${listName}\\.(\\d+)(?:\\.(\\w+))?$`).exec(path);
+  const match = new RegExp(`^${listName}\\.(\\d+)(?:\\.(.+))?$`).exec(path);
   if (match === null) {
     return null;
   }

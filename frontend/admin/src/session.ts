@@ -31,6 +31,13 @@ export function isSignedIn(): Promise<boolean> {
   return sessionCheck;
 }
 
+let sessionRole: Promise<UserOutput["role"] | null> = Promise.resolve(null);
+
+/** The role of the signed-in user, once the workspace's loader knows, or null if signed out. */
+export function signedInRole(): Promise<UserOutput["role"] | null> {
+  return sessionRole;
+}
+
 /** Finds the signed-in user, or sends the browser to the sign-in page and back afterwards. */
 export async function loadUser({
   request,
@@ -42,6 +49,10 @@ export async function loadUser({
   sessionCheck = answer.then(
     (result) => result.ok,
     () => false,
+  );
+  sessionRole = answer.then(
+    (result) => (result.ok ? result.data.role : null),
+    () => null,
   );
   const result = await answer;
   if (result.ok) {

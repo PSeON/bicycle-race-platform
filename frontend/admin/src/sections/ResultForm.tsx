@@ -1,5 +1,5 @@
 import "./ResultForm.scss";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { flushSync } from "react-dom";
 import type { ResultsOutput } from "~shared/apiTypes";
 import { Button } from "~/atoms/Button";
@@ -8,6 +8,7 @@ import { Dialog } from "~/components/Dialog";
 import { LeaveGuard } from "~/components/LeaveGuard";
 import { SaveBar } from "~/components/SaveBar";
 import type { SaveBody, SectionSave } from "~/resultSaving";
+import { useSaveShortcut } from "~/saveShortcut";
 
 type ResultFormProps = {
   readonly results: ResultsOutput;
@@ -66,26 +67,7 @@ export function ResultForm({
     }
   }
 
-  // Ctrl+S, or Cmd+S on a Mac, saves from anywhere in the form.
-  const saveRef = useRef(handleSave);
-  useEffect(() => {
-    saveRef.current = handleSave;
-  });
-  useEffect(() => {
-    if (readOnlyReason !== null) {
-      return;
-    }
-    function handleKey(event: KeyboardEvent) {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "s") {
-        event.preventDefault();
-        saveRef.current();
-      }
-    }
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, [readOnlyReason]);
+  useSaveShortcut(handleSave, readOnlyReason === null);
 
   const { problem } = save;
   return (

@@ -26,6 +26,18 @@ import { LoadingPage } from "~/pages/LoadingPage";
 import { NotFoundPage } from "~/pages/NotFoundPage";
 import { RouteProblem } from "~/pages/RouteProblem";
 import { keepWhileSearching } from "~/revalidation";
+import {
+  changeRace,
+  changeStage,
+  createRace,
+  createStage,
+  loadCompetitors,
+  loadScoringDefaults,
+  loadSeriesChoices,
+  riderActions,
+  seriesActions,
+  teamActions,
+} from "~/setupRoutes";
 import { loadUser, signIn, signOut, userRoute } from "~/session";
 
 const tabPlaceholder = {
@@ -41,6 +53,7 @@ const raceRoute: RouteObject = {
   id: raceRouteId,
   path: ":race",
   loader: loadRace,
+  action: changeRace,
   lazy: {
     Component: () =>
       loadCode(
@@ -53,6 +66,7 @@ const raceRoute: RouteObject = {
       children: [
         {
           index: true,
+          loader: loadSeriesChoices,
           lazy: {
             Component: () =>
               loadCode(
@@ -61,8 +75,60 @@ const raceRoute: RouteObject = {
               ),
           },
         },
-        { path: "stages", lazy: tabPlaceholder },
-        { path: "start-list", lazy: tabPlaceholder },
+        {
+          path: "stages",
+          children: [
+            {
+              index: true,
+              lazy: {
+                Component: () =>
+                  loadCode(
+                    async () =>
+                      (await import("~/pages/races/[race]/stages/index"))
+                        .StagesPage,
+                  ),
+              },
+            },
+            {
+              path: "new",
+              loader: loadScoringDefaults,
+              action: createStage,
+              lazy: {
+                Component: () =>
+                  loadCode(
+                    async () =>
+                      (await import("~/pages/races/[race]/stages/[stage]"))
+                        .StagePage,
+                  ),
+              },
+            },
+            {
+              path: ":stage",
+              loader: loadScoringDefaults,
+              action: changeStage,
+              lazy: {
+                Component: () =>
+                  loadCode(
+                    async () =>
+                      (await import("~/pages/races/[race]/stages/[stage]"))
+                        .StagePage,
+                  ),
+              },
+            },
+          ],
+        },
+        {
+          path: "start-list",
+          loader: loadCompetitors,
+          lazy: {
+            Component: () =>
+              loadCode(
+                async () =>
+                  (await import("~/pages/races/[race]/start-list"))
+                    .StartListPage,
+              ),
+          },
+        },
         { path: "changes", lazy: tabPlaceholder },
         {
           path: "results",
@@ -159,22 +225,16 @@ const raceRoute: RouteObject = {
   ],
 };
 
-const itemPlaceholder = {
-  Component: () =>
-    loadCode(
-      async () =>
-        (await import("~/pages/ItemPlaceholderPage")).ItemPlaceholderPage,
-    ),
-};
-
 /** The list of one type, with the pages of its items inside. */
 function listRoute(
   kind: EntityKind,
   loader: LoaderFunction,
   layout: NonNullable<RouteObject["lazy"]>,
-  itemRoute: RouteObject = { path: `:${kind.param}`, lazy: itemPlaceholder },
+  newRoute: RouteObject,
+  itemRoute: RouteObject,
 ): RouteObject {
   return {
+    id: kind.path,
     path: `/${kind.path}`,
     loader,
     shouldRevalidate: keepWhileSearching,
@@ -182,7 +242,7 @@ function listRoute(
     children: [
       {
         ErrorBoundary: RouteProblem,
-        children: [{ path: "new", lazy: itemPlaceholder }, itemRoute],
+        children: [newRoute, itemRoute],
       },
     ],
   };
@@ -239,29 +299,119 @@ export const routes: RouteObject[] = [
                         (await import("~/layouts/races/index")).RacesLayout,
                     ),
                 },
+                {
+                  path: "new",
+                  loader: loadSeriesChoices,
+                  action: createRace,
+                  lazy: {
+                    Component: () =>
+                      loadCode(
+                        async () =>
+                          (await import("~/pages/races/new")).NewRacePage,
+                      ),
+                  },
+                },
                 raceRoute,
               ),
-              listRoute(series, loadSeries, {
-                Component: () =>
-                  loadCode(
-                    async () =>
-                      (await import("~/layouts/series/index")).SeriesLayout,
-                  ),
-              }),
-              listRoute(teams, loadTeams, {
-                Component: () =>
-                  loadCode(
-                    async () =>
-                      (await import("~/layouts/teams/index")).TeamsLayout,
-                  ),
-              }),
-              listRoute(riders, loadRiders, {
-                Component: () =>
-                  loadCode(
-                    async () =>
-                      (await import("~/layouts/riders/index")).RidersLayout,
-                  ),
-              }),
+              listRoute(
+                series,
+                loadSeries,
+                {
+                  Component: () =>
+                    loadCode(
+                      async () =>
+                        (await import("~/layouts/series/index")).SeriesLayout,
+                    ),
+                },
+                {
+                  path: "new",
+                  action: seriesActions.create,
+                  lazy: {
+                    Component: () =>
+                      loadCode(
+                        async () =>
+                          (await import("~/pages/series/[series]")).SeriesPage,
+                      ),
+                  },
+                },
+                {
+                  path: `:${series.param}`,
+                  action: seriesActions.change,
+                  lazy: {
+                    Component: () =>
+                      loadCode(
+                        async () =>
+                          (await import("~/pages/series/[series]")).SeriesPage,
+                      ),
+                  },
+                },
+              ),
+              listRoute(
+                teams,
+                loadTeams,
+                {
+                  Component: () =>
+                    loadCode(
+                      async () =>
+                        (await import("~/layouts/teams/index")).TeamsLayout,
+                    ),
+                },
+                {
+                  path: "new",
+                  action: teamActions.create,
+                  lazy: {
+                    Component: () =>
+                      loadCode(
+                        async () =>
+                          (await import("~/pages/teams/[team]")).TeamPage,
+                      ),
+                  },
+                },
+                {
+                  path: `:${teams.param}`,
+                  action: teamActions.change,
+                  lazy: {
+                    Component: () =>
+                      loadCode(
+                        async () =>
+                          (await import("~/pages/teams/[team]")).TeamPage,
+                      ),
+                  },
+                },
+              ),
+              listRoute(
+                riders,
+                loadRiders,
+                {
+                  Component: () =>
+                    loadCode(
+                      async () =>
+                        (await import("~/layouts/riders/index")).RidersLayout,
+                    ),
+                },
+                {
+                  path: "new",
+                  action: riderActions.create,
+                  lazy: {
+                    Component: () =>
+                      loadCode(
+                        async () =>
+                          (await import("~/pages/riders/[rider]")).RiderPage,
+                      ),
+                  },
+                },
+                {
+                  path: `:${riders.param}`,
+                  action: riderActions.change,
+                  lazy: {
+                    Component: () =>
+                      loadCode(
+                        async () =>
+                          (await import("~/pages/riders/[rider]")).RiderPage,
+                      ),
+                  },
+                },
+              ),
               {
                 path: "/changes",
                 lazy: {

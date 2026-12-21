@@ -67,46 +67,74 @@ export const riders: EntityKind = {
   sortOrders: ["name", "nameDescending", "newest"],
 };
 
+/** A list as the workspace shows it, with the record behind each row for its form. */
+export type Listed<Item> = {
+  readonly items: readonly ListItem[];
+  readonly records: ReadonlyMap<string, Item>;
+};
+
+const nothingListed: Listed<never> = {
+  items: [],
+  records: new Map<string, never>(),
+};
+
+function toListed<Item>(
+  list: readonly Item[],
+  toItem: (item: Item) => UnrankedItem,
+): Listed<Item> {
+  const rows = list.map(toItem);
+  return {
+    items: prepareItems(rows),
+    records: new Map(
+      rows.map((row, index) => [row.key, list[index] ?? never()]),
+    ),
+  };
+}
+
+function never(): never {
+  throw new Error("A row has no record.");
+}
+
 export async function loadRaces({
   request,
-}: LoaderFunctionArgs): Promise<ListItem[]> {
+}: LoaderFunctionArgs): Promise<Listed<RaceSummary>> {
   if (!(await isSignedIn())) {
-    return [];
+    return nothingListed;
   }
   const list = await loadFromApi<RaceSummary[]>("/races", request.signal);
-  return prepareItems(list.map(toRaceItem));
+  return toListed(list, toRaceItem);
 }
 
 export async function loadSeries({
   request,
-}: LoaderFunctionArgs): Promise<ListItem[]> {
+}: LoaderFunctionArgs): Promise<Listed<SeriesListItem>> {
   if (!(await isSignedIn())) {
-    return [];
+    return nothingListed;
   }
   const list = await loadFromApi<SeriesListItem[]>("/series", request.signal);
-  return prepareItems(list.map(toSeriesItem));
+  return toListed(list, toSeriesItem);
 }
 
 export async function loadTeams({
   request,
-}: LoaderFunctionArgs): Promise<ListItem[]> {
+}: LoaderFunctionArgs): Promise<Listed<TeamListItem>> {
   if (!(await isSignedIn())) {
-    return [];
+    return nothingListed;
   }
   const list = await loadFromApi<TeamListItem[]>("/teams", request.signal);
-  return prepareItems(list.map(toTeamItem));
+  return toListed(list, toTeamItem);
 }
 
 export async function loadRiders({
   request,
-}: LoaderFunctionArgs): Promise<ListItem[]> {
+}: LoaderFunctionArgs): Promise<Listed<RiderListItem>> {
   if (!(await isSignedIn())) {
-    return [];
+    return nothingListed;
   }
   const list = await loadFromApi<RiderListItem[]>("/riders", request.signal);
   // Loaders may read the clock. Rendering may not, so the age is worked out here.
   const today = new Date().toISOString().slice(0, 10);
-  return prepareItems(list.map((rider) => toRiderItem(rider, today)));
+  return toListed(list, (rider) => toRiderItem(rider, today));
 }
 
 export function toRaceItem(race: RaceSummary): UnrankedItem {

@@ -1,12 +1,12 @@
 import { useLoaderData } from "react-router";
 import { riders } from "~/entityKinds";
-import type { ListItem } from "~/listView";
+import type { Listed } from "~/entityKinds";
 import { EntityBrowser } from "~/sections/EntityBrowser";
 import { useUser } from "~/session";
 
 /** The list of riders beside the form of the open one. */
 export function RidersLayout() {
-  const items = useLoaderData<ListItem[]>();
+  const { items } = useLoaderData<Listed<unknown>>();
   const user = useUser();
   return (
     <EntityBrowser

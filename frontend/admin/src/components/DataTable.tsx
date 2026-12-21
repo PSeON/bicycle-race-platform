@@ -10,6 +10,7 @@ type ColumnWidth =
   | "time"
   | "gap"
   | "group"
+  | "label"
   | "choice"
   | "action";
 

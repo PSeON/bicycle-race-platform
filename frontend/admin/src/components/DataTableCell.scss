@@ -1,0 +1,26 @@
+.DataTableCell {
+  block-size: var(--size-table-row);
+  border-block-end: var(--border-thin) solid var(--color-line);
+  padding: var(--space-1) var(--space-2);
+  // Lets a same-time bracket fill the cell.
+  position: relative;
+  vertical-align: middle;
+
+  &:first-child {
+    padding-inline-start: var(--space-4);
+  }
+
+  &:last-child {
+    padding-inline-end: var(--space-4);
+  }
+
+  &.m-number {
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    white-space: nowrap;
+  }
+
+  &.m-muted {
+    color: var(--color-muted);
+  }
+}

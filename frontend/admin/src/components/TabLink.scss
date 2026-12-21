@@ -1,0 +1,27 @@
+.TabLink {
+  align-items: center;
+  border-block-end: var(--border-thick) solid transparent;
+  color: var(--color-muted);
+  display: inline-flex;
+  flex: none;
+  font-size: var(--text-body);
+  font-weight: var(--weight-strong);
+  gap: var(--space-1);
+  line-height: var(--leading-body);
+  padding: var(--space-2) 2px 10px;
+  text-decoration: none;
+  transition:
+    color var(--duration-fast) var(--easing-standard),
+    border-color var(--duration-fast) var(--easing-standard);
+  white-space: nowrap;
+
+  &:hover {
+    border-block-end-color: var(--color-line);
+    color: var(--color-text);
+  }
+
+  &[aria-current="page"] {
+    border-block-end-color: var(--color-accent);
+    color: var(--color-accent-strong);
+  }
+}

@@ -88,7 +88,7 @@ The administration app is a close relative of the fan app. It uses the same colo
 - **Commissaires see only Races and the Change log**, because they cannot change the rest.
 - **The list** has a filter, a sort order and a New button. It has checkboxes to delete one or more items. Every row is exactly 56 px high, so the list can show only the rows on screen and stay fast with tens of thousands of riders.
 - **Opening and ticking never look alike.** The open item has a pale cobalt wash. A ticked item only has a ticked box.
-- **Denser than the fan app.** Body text is 14/20 px, controls are 32 px and table rows 40 px. Numbers typed during finish entry are 16/24 px and bold, so a wrong digit stands out.
+- **Denser than the fan app.** Body text is 14/20 px, controls are 32 px and table rows 40 px. Rows of entry tables are 44 px, as the team goes under the rider's name. Numbers typed during finish entry are 16/24 px and bold, so a wrong digit stands out.
 - **Red means removal or an error.** Amber means "not final yet": provisional results, unsaved changes and warnings.
 - **Every action with consequences asks first** and states its effect (UI-12). Deleting lists the effect for each item, and asks to type the number of items when published data is affected.
 - **Widths.** From 1200 px all three panes show. Below that the tree folds to icons. Below 840 px the list opens over the form.

@@ -1,0 +1,33 @@
+// The team goes under the name, so that names stay readable in narrow tables.
+.RiderCell {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.RiderCell-name {
+  font-weight: var(--weight-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.RiderCell-team {
+  color: var(--color-muted);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.RiderCell-problem {
+  color: var(--color-error);
+  display: block;
+  font-size: var(--text-small);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-small);
+
+  &::before {
+    content: "! ";
+  }
+}

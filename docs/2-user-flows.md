@@ -106,6 +106,10 @@ flowchart TD
 2. During the stage, record non-starters, abandons, and the order at each sprint and climb. Each save appears on the public stage page, but standings do not change yet.
 3. Enter start numbers in finish order. The rider's name and team appear at once, so a mistyped number is easy to notice.
 4. Enter times. Riders in a same-time group get one awarded time and keep their own positions. Individual time trials also take hundredths of a second.
+   - A full time, such as `4:12:08`, is the rider's recorded and awarded time.
+   - `+33` or `+1:05` is a gap behind the winner.
+   - `=` gives the time of the rider above, and joins their group. `=4:12:10` joins the group but keeps the rider's own recorded time.
+   - Enter moves from the number to the time, then to the next row. Alt+↑ and Alt+↓ move a rider up or down, and the times stay in place. Ctrl+S saves.
 5. Mark riders who finished outside the time limit or were disqualified.
 6. Save. Results become public as provisional, and all classifications are recalculated.
 7. Check the results and the new standings. Add time, points or mountains penalties, each with a reason.
@@ -116,21 +120,23 @@ _Should:_ after step 4, the system suggests same-time groups from the recorded g
 ```text
 ┌─────────────────────────────────────────────────────────────┐
 │ Tour of Example 2026 › Stage 3 › Results      [Provisional] │
+│ [Stage 3 ▾]                              [Confirm results…] │
 ├─────────────────────────────────────────────────────────────┤
-│ [Finish]  Sprint: Oakford  Climb: High Pass  Penalties      │
+│ [Finish]  Sprint: Oakford  Climb: High Pass                 │
+│           Out of the race  Penalties                        │
 │                                                             │
-│ Pos  No.   Rider      Team   Recorded   Awarded             │
-│ 1    [11]  Rider A    ALP    [5:00:00]  [5:00:00] ┐ same    │
-│ 2    [21]  Rider B    BRV    [5:00:00]  [5:00:00] ┘ time    │
-│ 3    [31]  Rider C    CDR    [5:00:05]  [5:00:05]           │
-│ 4    [51]  Rider E    ELM    [5:01:00]  [5:01:00]           │
+│ Pos  No.   Rider             Time        Gap                │
+│ 1    [11]  Rider A   ALP     [5:00:00]   –      ┐ same time │
+│ 2    [21]  Rider B   BRV     [=      ]   +0:00  ┘           │
+│ 3    [31]  Rider C   CDR     [5:00:05]   +0:05              │
+│ 4    [51]  Rider E   ELM     [+1:00  ]   +1:00              │
 │ 5    [__]                                                   │
+│ Every rider has an outcome.                                 │
 │                                                             │
-│ Did not finish                                              │
+│ Riders without a finish                                     │
 │ No. 41  Rider D   DLT   [Abandoned ▾]                       │
 │                                                             │
-│ Riders without an outcome: 0                                │
-│                                  [Save]  [Confirm results…] │
+│ Unsaved changes                        [Discard]  [Save]    │
 └─────────────────────────────────────────────────────────────┘
 ```
 

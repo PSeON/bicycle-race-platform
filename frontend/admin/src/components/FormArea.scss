@@ -5,6 +5,7 @@
 }
 
 .FormArea-content {
+  align-content: start;
   display: grid;
   gap: var(--space-4);
   max-inline-size: var(--size-form);

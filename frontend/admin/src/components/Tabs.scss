@@ -1,0 +1,6 @@
+.Tabs {
+  border-block-end: var(--border-thin) solid var(--color-line);
+  display: flex;
+  gap: var(--space-4);
+  overflow-x: auto;
+}

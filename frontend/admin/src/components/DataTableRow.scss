@@ -1,0 +1,9 @@
+.DataTableRow {
+  &.m-invalid {
+    background-color: var(--color-error-surface);
+  }
+
+  &.m-next {
+    background-color: var(--color-page);
+  }
+}

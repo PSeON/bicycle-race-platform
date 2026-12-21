@@ -132,6 +132,7 @@ For fans, team staff and media. No account is needed, and every page has its own
 | Suggested same-time groups                | Typing `=` already gives a rider the time of the one ahead, and the choice of gap rule stays with the commissaire |
 | Data import and export                    | Seed data and manual entry are enough to show the flow                                                            |
 | Registration and account management       | Demo accounts cover both roles                                                                                    |
+| Content management (CMS) for fan pages    | No time. Fan pages show only tables, lists and numbers, without race reports, photos, or rider and team profiles  |
 | Notifications                             | Viewers can see the latest state on the pages                                                                     |
 | Historical statistics                     | Established products are far ahead                                                                                |
 | Fantasy games, betting and amateur events | Outside the product's purpose                                                                                     |

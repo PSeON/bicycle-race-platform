@@ -2,8 +2,6 @@
 
 This document explains how each part of the system works, one topic at a time, together with its trade-offs. For the whole picture, read [Technical design](./3-tech-design.md) first. Fields and racing rules are in [Domain modelling](./2-domain-modelling.md).
 
-**Status: accepted.** Everything described here is built, except for the [pre-rendered fan pages](#later-step-pre-rendered-fan-pages).
-
 ## Contents
 
 - [Code layout](#code-layout)

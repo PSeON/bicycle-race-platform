@@ -2,8 +2,6 @@
 
 These are the rules for both frontend applications. Their [structure](./3-architecture.md#frontend-applications) and [live updates](./3-architecture.md#reading-data-and-live-updates) are described in Architecture, and styling in [CSS conventions](./4-css-conventions.md). Checked against current tool documentation in December 2026.
 
-**Status: proposed.** The tools are [approved](./4-plan.md#approved-dependencies).
-
 ## Tools
 
 | Job           | Tool                          | Rule                                                                                                      |
@@ -81,10 +79,10 @@ The few build files that use Node.js itself are not type-checked, because that w
 
 ```ts
 type SaveState =
-  | { status: 'idle' }
-  | { status: 'saving' }
-  | { status: 'conflict'; currentVersion: number }
-  | { status: 'invalid'; fields: FieldError[] };
+  | { status: "idle" }
+  | { status: "saving" }
+  | { status: "conflict"; currentVersion: number }
+  | { status: "invalid"; fields: FieldError[] };
 ```
 
 - **Handle every case.** A `switch` over a union ends with a `never` check, so a new case fails to compile.
@@ -118,13 +116,13 @@ type SaveState =
 
 Each application keeps its code in `src`. Only `index.html`, files that are served unchanged (`public`) and the configuration are outside it. Components are sorted into five folders:
 
-| Folder       | Contains                                                            | May import from   | Examples                   |
-| ------------ | ------------------------------------------------------------------- | ----------------- | -------------------------- |
-| `atoms`      | One small element, such as a label, icon or button                  | Atoms             | `StartNumber`, `MoreLink`  |
-| `components` | A building block made of atoms, such as a card, table or panel      | Atoms, components | `RaceCard`, `RankingTable` |
-| `sections`   | A part of a page with its full width, which arranges its own panels | Atoms, components | `PageBand`, `RaceOverview` |
-| `layouts`    | The frame around the pages below an address, such as header and footer | Atoms, components, sections | `PageLayout`       |
-| `pages`      | What an address opens. Reads the loaded data and stacks sections    | All of them       | `RacePage`, `StagePage`    |
+| Folder       | Contains                                                               | May import from             | Examples                   |
+| ------------ | ---------------------------------------------------------------------- | --------------------------- | -------------------------- |
+| `atoms`      | One small element, such as a label, icon or button                     | Atoms                       | `StartNumber`, `MoreLink`  |
+| `components` | A building block made of atoms, such as a card, table or panel         | Atoms, components           | `RaceCard`, `RankingTable` |
+| `sections`   | A part of a page with its full width, which arranges its own panels    | Atoms, components           | `PageBand`, `RaceOverview` |
+| `layouts`    | The frame around the pages below an address, such as header and footer | Atoms, components, sections | `PageLayout`               |
+| `pages`      | What an address opens. Reads the loaded data and stacks sections       | All of them                 | `RacePage`, `StagePage`    |
 
 - **Imports go only in this direction.** ESLint reports anything else, so a group keeps its meaning.
 - **When in doubt, the imports decide.** An atom that needs a component is not an atom.

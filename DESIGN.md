@@ -44,15 +44,17 @@ The MVP covers one complete flow, and everything in this table is built:
 
 ### Left out, and why
 
-| Feature                                  | Reason                                                         |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| Team classification and team time trials | Each needs its own rules, and the main flow works without them |
-| Features for team staff and media        | The public pages cover their main needs                        |
-| Suggested same-time groups               | Typing `=` already gives a rider the time of the one ahead     |
-| Data import and export                   | Seed data and manual entry are enough to show the flow         |
-| Registration and account management      | Demo accounts cover both roles                                 |
-| Notifications                            | Viewers see the latest state on the pages                      |
-| Historical statistics, fantasy, betting  | Established products lead, or outside the product's purpose    |
+| Feature                                                                                                        | Reason                                                         |
+| -------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Team classification and team time trials                                                                       | Each needs its own rules, and the main flow works without them |
+| Features for team staff and media                                                                              | The public pages cover their main needs                        |
+| Suggested same-time groups                                                                                     | Typing `=` already gives a rider the time of the one ahead     |
+| Data import and export                                                                                         | Seed data and manual entry are enough to show the flow         |
+| Registration and account management                                                                            | Demo accounts cover both roles                                 |
+| Notifications                                                                                                  | Viewers see the latest state on the pages                      |
+| Historical statistics, fantasy, betting                                                                        | Established products lead, or outside the product's purpose    |
+| Content management (CMS) for fan pages to let organisers add race reports, photos, and rider and team profiles | Time constraints                                               |
+| Automated Lighthouse tests of the fan pages                                                                    | Time constraints                                               |
 
 ## Domain model
 

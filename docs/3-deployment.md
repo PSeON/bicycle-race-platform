@@ -2,8 +2,6 @@
 
 This document describes how the platform would run on Amazon Web Services (AWS) and be deployed from GitHub. Running it locally is covered in the [README](../README.md#getting-started), and growth beyond this setup in [Scaling and evolution](./3-scaling.md).
 
-**Status: accepted as a design.** No deployment is planned, and nothing here has been run on AWS. Times are estimates. Only the [preparation](#what-the-project-must-support) is part of the project.
-
 ## Summary
 
 - **A release never changes.** Its images are built once, tested, and then used everywhere.
@@ -174,5 +172,3 @@ Only **Check** is planned, once the code is on GitHub. It needs no access to AWS
 | Open pages survive a switch of releases                                                                                                     | Steps 4 and 5 |
 | Ports and addresses between the containers come from settings, because containers in one unit share a network address                       | Step 8        |
 | The gateway accepts the visitor's address and HTTPS state from the load balancer, and from nobody else (SEC-12)                             | Step 8        |
-
-The steps are those in [Order of work](./4-plan.md#order-of-work).

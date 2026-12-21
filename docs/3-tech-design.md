@@ -1,10 +1,8 @@
 # Technical design
 
-This document gives the whole picture: what the system consists of, and why it is built this way. [Architecture](./3-architecture.md) explains how each part works. [Scaling](./3-scaling.md) and [Deployment](./3-deployment.md) describe how it could grow and be hosted, and the [Plan](./4-plan.md) the order of work.
+This document gives the whole picture: what the system consists of, and why it is built this way. [Architecture](./3-architecture.md) explains how each part works. [Scaling](./3-scaling.md) and [Deployment](./3-deployment.md) describe how it could grow and be hosted.
 
 It implements the [Features](./2-features.md), [Domain modelling](./2-domain-modelling.md) and [User flows](./2-user-flows.md), which take precedence if they disagree. Codes such as INT-1 refer to [Core design requirements](./2-core-requirements.md).
-
-**Status: accepted.** Everything is built, except for the pre-rendered fan pages.
 
 ## Summary
 

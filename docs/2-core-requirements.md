@@ -2,8 +2,6 @@
 
 This document lists the qualities the platform needs beyond its features: how it should look, perform, protect data and be found. The [project goals](./1-goals.md) do not mention most of them, but a real product would need them.
 
-**Status: proposed**, except for INT-5, SEC-10, SEC-12, SEC-13, PRV-4, SEO-3, SEO-4, SEO-6 and OPS-8 to OPS-11, which are accepted. The other requirements are suggestions until the developer accepts them. Numeric targets are starting points and have not been measured.
-
 They build on the other product documents, which take precedence if they disagree: [Target audiences](./2-target-audiences.md), [Competitors](./2-competitors.md) and [Features](./2-features.md).
 
 ## Priorities

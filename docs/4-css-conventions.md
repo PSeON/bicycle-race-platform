@@ -2,8 +2,6 @@
 
 These are the styling rules for both applications. For the fan app, the [design system](./3-design-system.md) artifacts are the source of truth for every value. They use plain SCSS files, without CSS Modules or a utility framework. Browser support was checked on MDN in December 2026.
 
-**Status: proposed.**
-
 ## Which features may be used
 
 [OPS-6](./2-core-requirements.md#reliability-and-operations) defines the supported browsers. We follow [Baseline](https://web.dev/baseline), which shows when a feature works in all major ones:
@@ -102,7 +100,7 @@ Class names are global, so they are safe only because, within an application, [c
 
 ```scss
 // FeatureCard.scss
-@use '../styles/breakpoints' as *;
+@use "../styles/breakpoints" as *;
 
 .FeatureCard {
   container-type: inline-size;

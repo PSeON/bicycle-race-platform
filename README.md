@@ -165,10 +165,6 @@ How the system is built, why it is built that way and how it can grow.
 
 ## 4. Implementation
 
-The order of work and the approved packages are in the [Plan](./docs/4-plan.md).
-
-### 4.1. Coding conventions
-
 How we write our code.
 
 | Document                                                           | Description                                                                        |
@@ -179,8 +175,24 @@ How we write our code.
 | [Seed data](./docs/4-seed-data.md)                                 | The invented races, teams and riders that make the app useful as soon as it opens. |
 | [Tests](./docs/4-tests.md)                                         | Automated tests for the logic where correctness matters most.                      |
 
+### Approved dependencies
+
+Only the developer installs these. Anything not listed needs approval first.
+
+| Used for                    | Dependencies                                                                                                 |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| API                         | `fastapi`, `uvicorn`, `sqlalchemy`, `alembic`, `psycopg`                                                     |
+| API tests                   | `pytest`, `httpx2`                                                                                           |
+| Frontend                    | `react`, `react-dom`, `react-router`                                                                         |
+| Frontend build and tests    | `vite`, `@vitejs/plugin-react`, `sass`, `typescript`, `openapi-typescript`, `vitest`, React type definitions |
+| Development tools           | `uv`, `ruff`, `ty`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `prettier`     |
+| Screenshots, outside Docker | `puppeteer-core` with the developer's own Chrome                                                             |
+| Docker images               | `python`, `node` (build only), `postgres`, `caddy`, `uv` (build only)                                        |
+
+The first `docker compose up` downloads all of them, so the developer runs it.
+
 ## 5. AI usage
 
 Which AI tools were used and how, where they helped or failed, and what was changed by hand.
 
-Read more: [AI usage](./docs/5-ai-usage.md)
+Read more: [AI usage](AI_USAGE.md)

@@ -54,5 +54,7 @@ A test file is next to the code it tests. Only logic is tested, in plain functio
 ## Not covered by automated tests
 
 - **Complete screens** and the main flow from setup to fan page. They are checked in Chrome, because no simulated browser is installed.
+- **Lighthouse for the fan pages.** Left out for lack of time, so the [page targets](./2-core-requirements.md#performance) (PRF-4) are not measured automatically.
+- **Safari, Firefox and other browsers.** Left out for lack of time. Screens are checked only in Chrome, so support for the other browsers in OPS-6 is not confirmed.
 - **Load with many viewers.** Scaling is [design only](./3-scaling.md).
 - **Runs on every change.** Tests are started by hand. The automatic checks in [Deployment](./3-deployment.md) are a design and not set up yet.

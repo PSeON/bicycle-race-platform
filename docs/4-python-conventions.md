@@ -2,8 +2,6 @@
 
 These are the rules for the backend code. Layers, the code layout and transaction steps are described in [Architecture](./3-architecture.md), including the reasons for [synchronous code](./3-architecture.md#why-synchronous-python). Checked against current tool documentation in December 2026.
 
-**Status: proposed.** The tools are [approved](./4-plan.md#approved-dependencies).
-
 ## Tools
 
 | Job                 | Tool   | Rule                                                                                                                             |

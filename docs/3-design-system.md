@@ -12,8 +12,6 @@ The design systems and the artboards of the fan pages are Claude artifacts, and 
 
 Each design system uses its app's own class names, so its `tokens.css` and `components/bundle.css` match the app's `src/styles/tokens.scss` and the `.scss` file of each component. The bundle writes the app's media queries as container queries on the page, so an artboard of any width behaves like a browser window of that width.
 
-**Status: proposed.** Both design systems are accepted and built. The artboards of the administration app were skipped, to spend the time on its screens.
-
 ## See it
 
 Start the fan app with `scripts/dev-fan.sh` and open http://localhost:8081/design. It shows every colour, text style, label and icon, and links to sample versions of all pages and states.

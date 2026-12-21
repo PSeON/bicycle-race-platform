@@ -197,3 +197,13 @@ Writing does not grow with the audience: a race has a handful of commissaires, a
 ## Testing
 
 Tests go where mistakes cost the most: classifications, ties and corrections as unit tests without a database; saving, conflicts, permissions and the simulation against a real PostgreSQL; the recalculation of 21 stages with 180 riders against the clock; and the logic of result entry in the browser code. Complete screens are checked by hand in Chrome.
+
+## Visual design
+
+The design systems and the artboards of the fan pages are Claude artifacts, and they are the source of truth for the look of each app.
+
+| Link                                              | Description                  |
+| ------------------------------------------------- | ---------------------------- |
+| https://claude.ai/artifact/7hoiy23fErYzVVF4TjSdRh | Design system                |
+| https://claude.ai/artifact/FybXfGRM9C1mxuMsqHXVLe | Fan website artboards        |
+| https://claude.ai/artifact/7d7mgUDDNKz9q61UNguKuC | Administration design system |

@@ -1,9 +1,52 @@
-import type { RouteObject } from "react-router";
+import { redirect, type LoaderFunction, type RouteObject } from "react-router";
+import {
+  loadRaces,
+  loadRiders,
+  loadSeries,
+  loadTeams,
+  races,
+  riders,
+  series,
+  teams,
+  type EntityKind,
+} from "~/entityKinds";
+import { loadCode } from "~/newRelease";
 import { LoadingPage } from "~/pages/LoadingPage";
 import { NotFoundPage } from "~/pages/NotFoundPage";
 import { RouteProblem } from "~/pages/RouteProblem";
-import { loadCode } from "~/newRelease";
+import { keepWhileSearching } from "~/revalidation";
 import { loadUser, signIn, signOut, userRoute } from "~/session";
+
+const itemPlaceholder = {
+  Component: () =>
+    loadCode(
+      async () =>
+        (await import("~/pages/ItemPlaceholderPage")).ItemPlaceholderPage,
+    ),
+};
+
+/** The list of one type, with the pages of its items inside. */
+function listRoute(
+  kind: EntityKind,
+  loader: LoaderFunction,
+  layout: NonNullable<RouteObject["lazy"]>,
+): RouteObject {
+  return {
+    path: `/${kind.path}`,
+    loader,
+    shouldRevalidate: keepWhileSearching,
+    lazy: layout,
+    children: [
+      {
+        ErrorBoundary: RouteProblem,
+        children: [
+          { path: "new", lazy: itemPlaceholder },
+          { path: `:${kind.param}`, lazy: itemPlaceholder },
+        ],
+      },
+    ],
+  };
+}
 
 export const routes: RouteObject[] = [
   {
@@ -34,6 +77,7 @@ export const routes: RouteObject[] = [
       {
         id: userRoute,
         loader: loadUser,
+        shouldRevalidate: keepWhileSearching,
         lazy: {
           Component: () =>
             loadCode(
@@ -44,12 +88,41 @@ export const routes: RouteObject[] = [
           {
             ErrorBoundary: RouteProblem,
             children: [
+              { path: "/", loader: () => redirect("/races") },
+              listRoute(races, loadRaces, {
+                Component: () =>
+                  loadCode(
+                    async () =>
+                      (await import("~/layouts/races/index")).RacesLayout,
+                  ),
+              }),
+              listRoute(series, loadSeries, {
+                Component: () =>
+                  loadCode(
+                    async () =>
+                      (await import("~/layouts/series/index")).SeriesLayout,
+                  ),
+              }),
+              listRoute(teams, loadTeams, {
+                Component: () =>
+                  loadCode(
+                    async () =>
+                      (await import("~/layouts/teams/index")).TeamsLayout,
+                  ),
+              }),
+              listRoute(riders, loadRiders, {
+                Component: () =>
+                  loadCode(
+                    async () =>
+                      (await import("~/layouts/riders/index")).RidersLayout,
+                  ),
+              }),
               {
-                path: "/",
+                path: "/changes",
                 lazy: {
                   Component: () =>
                     loadCode(
-                      async () => (await import("~/pages/index")).HomePage,
+                      async () => (await import("~/pages/changes")).ChangesPage,
                     ),
                 },
               },

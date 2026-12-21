@@ -1,0 +1,32 @@
+.Select {
+  appearance: none;
+  background-color: var(--color-surface);
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--color-muted) 50%),
+    linear-gradient(135deg, var(--color-muted) 50%, transparent 50%);
+  background-position:
+    calc(100% - 15px) 14px,
+    calc(100% - 10px) 14px;
+  background-repeat: no-repeat;
+  background-size: 5px 5px;
+  border: var(--border-thin) solid var(--color-outline);
+  border-radius: var(--radius-small);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: var(--text-body);
+  inline-size: 100%;
+  line-height: var(--leading-body);
+  min-block-size: var(--size-control);
+  padding: 3px 28px 3px 10px;
+  transition: border-color var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    border-color: var(--color-muted);
+  }
+
+  &:focus-visible {
+    border-color: var(--color-focus);
+    border-radius: var(--radius-small);
+    outline-offset: 0;
+  }
+}

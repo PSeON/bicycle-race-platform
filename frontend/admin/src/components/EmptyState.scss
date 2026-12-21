@@ -1,0 +1,21 @@
+.EmptyState {
+  align-content: center;
+  color: var(--color-muted);
+  display: grid;
+  gap: var(--space-3);
+  justify-items: center;
+  min-block-size: 100%;
+  padding: var(--space-12) var(--space-6);
+  text-align: center;
+}
+
+.EmptyState-title {
+  color: var(--color-text);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-strong);
+  line-height: var(--leading-heading);
+}
+
+.EmptyState-text {
+  max-inline-size: 360px;
+}

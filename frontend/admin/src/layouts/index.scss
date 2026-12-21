@@ -1,11 +1,20 @@
 .WorkspaceLayout {
   block-size: 100dvh;
   display: grid;
-  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "bar bar"
+    "tree content";
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.WorkspaceLayout-bar {
+  grid-area: bar;
 }
 
 .WorkspaceLayout-content {
+  display: grid;
+  grid-area: content;
+  grid-template-rows: minmax(0, 1fr);
   min-block-size: 0;
-  overflow: auto;
-  padding: var(--space-6);
 }

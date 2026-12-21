@@ -1,0 +1,13 @@
+.SearchField {
+  display: block;
+  position: relative;
+}
+
+.SearchField-icon {
+  color: var(--color-muted);
+  display: flex;
+  inset-block-start: 8px;
+  inset-inline-start: 10px;
+  pointer-events: none;
+  position: absolute;
+}

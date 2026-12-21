@@ -20,14 +20,30 @@ export function useUser(): UserOutput {
   return user;
 }
 
+// The latest check of the session, which the loaders of pages inside the workspace wait for.
+let sessionCheck: Promise<boolean> = Promise.resolve(true);
+
+/**
+ * Whether someone is signed in, once the workspace's loader knows. The loaders of its pages run
+ * at the same time, and must not wait for a sign-in dialog that the sign-in page replaces.
+ */
+export function isSignedIn(): Promise<boolean> {
+  return sessionCheck;
+}
+
 /** Finds the signed-in user, or sends the browser to the sign-in page and back afterwards. */
 export async function loadUser({
   request,
 }: LoaderFunctionArgs): Promise<UserOutput | Response> {
-  const result = await callApi<UserOutput>("GET", "/session", {
+  const answer = callApi<UserOutput>("GET", "/session", {
     signal: request.signal,
     whenSignedOut: "report",
   });
+  sessionCheck = answer.then(
+    (result) => result.ok,
+    () => false,
+  );
+  const result = await answer;
   if (result.ok) {
     return result.data;
   }

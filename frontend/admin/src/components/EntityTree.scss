@@ -1,0 +1,127 @@
+@use "../styles/breakpoints" as *;
+
+// Icons only, 56 px wide.
+@mixin rail {
+  align-items: center;
+  inline-size: var(--size-rail);
+  padding-inline: var(--space-1);
+
+  .EntityTree-groupName,
+  .EntityTree-name {
+    display: none;
+  }
+
+  .EntityTree-group {
+    justify-items: center;
+  }
+
+  .EntityTree-item {
+    block-size: 40px;
+    inline-size: 40px;
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+.EntityTree {
+  background-color: var(--color-page);
+  border-inline-end: var(--border-thin) solid var(--color-line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  inline-size: var(--size-tree);
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: var(--space-3) var(--space-2);
+
+  // By choice, or by itself on a narrow window.
+  &.m-rail {
+    @include rail;
+  }
+
+  @media (width < $bp-laptop) {
+    @include rail;
+  }
+}
+
+.EntityTree-group {
+  display: grid;
+  gap: 2px;
+
+  & + & {
+    margin-block-start: var(--space-2);
+  }
+}
+
+.EntityTree-groupName {
+  align-items: center;
+  background: none;
+  border: 0;
+  border-radius: var(--radius-small);
+  color: var(--color-muted);
+  cursor: pointer;
+  display: flex;
+  font-size: var(--text-label);
+  font-weight: var(--weight-strong);
+  gap: var(--space-1);
+  line-height: var(--leading-label);
+  padding: var(--space-1) var(--space-2);
+  text-align: start;
+
+  &[aria-expanded="false"] .EntityTree-chevron {
+    rotate: -90deg;
+  }
+}
+
+.EntityTree-chevron {
+  display: flex;
+  scale: 0.75;
+  transition: rotate var(--duration-fast) var(--easing-standard);
+}
+
+.EntityTree-item {
+  align-items: center;
+  border-radius: var(--radius-small);
+  color: var(--color-text);
+  display: flex;
+  font-size: var(--text-body);
+  gap: var(--space-2);
+  line-height: var(--leading-body);
+  min-block-size: var(--size-control);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  text-decoration: none;
+  transition: background-color var(--duration-fast) var(--easing-standard);
+
+  &:hover {
+    background-color: var(--color-raised);
+    color: var(--color-text);
+  }
+
+  &[aria-current="page"] {
+    background-color: var(--color-accent-fill);
+    color: var(--color-accent-strong);
+    font-weight: var(--weight-strong);
+  }
+}
+
+.EntityTree-icon {
+  color: var(--color-muted);
+  display: flex;
+
+  [aria-current="page"] > & {
+    color: var(--color-accent-strong);
+  }
+}
+
+.EntityTree-name {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.EntityTree-foot {
+  margin-block-start: auto;
+  padding-block-start: var(--space-2);
+}

@@ -42,7 +42,11 @@
     padding-block: 3px;
   }
 
-  &:read-only {
+  &.m-search {
+    padding-inline-start: 34px;
+  }
+
+  &[readonly] {
     background-color: var(--color-page);
     border-color: var(--color-line);
   }

@@ -1,0 +1,13 @@
+.FormArea {
+  block-size: 100%;
+  min-block-size: 0;
+  overflow-y: auto;
+}
+
+.FormArea-content {
+  display: grid;
+  gap: var(--space-4);
+  max-inline-size: var(--size-form);
+  min-block-size: 100%;
+  padding: var(--space-4) var(--space-6) var(--space-8);
+}

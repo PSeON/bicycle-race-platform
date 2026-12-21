@@ -1,0 +1,41 @@
+@use "../styles/breakpoints" as *;
+
+.EntityBrowser {
+  block-size: 100%;
+  display: grid;
+  grid-template-columns: var(--size-list) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.EntityBrowser-list {
+  display: grid;
+  min-block-size: 0;
+}
+
+.EntityBrowser-main {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  min-block-size: 0;
+  min-inline-size: 0;
+}
+
+// On a tablet, the list takes the whole width until an item is opened.
+@media (width < $bp-tablet) {
+  .EntityBrowser {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .EntityBrowser-main {
+    display: none;
+  }
+
+  .EntityBrowser.m-open {
+    .EntityBrowser-list {
+      display: none;
+    }
+
+    .EntityBrowser-main {
+      display: grid;
+    }
+  }
+}

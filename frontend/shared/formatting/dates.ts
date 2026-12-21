@@ -10,6 +10,12 @@ const shortDay = new Intl.DateTimeFormat(locale, {
   month: "short",
   timeZone: "UTC",
 });
+const shortDayWithYear = new Intl.DateTimeFormat(locale, {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 const weekday = new Intl.DateTimeFormat(locale, {
   weekday: "short",
   day: "numeric",
@@ -35,6 +41,11 @@ export function formatWeekday(day: string): string {
 /** "15–23 December 2026", or one date for a race of a single day. */
 export function formatDays(start: string, end: string): string {
   return longDay.formatRange(new Date(start), new Date(end));
+}
+
+/** "15–23 Dec 2026", or one date for a race of a single day, for narrow places such as lists. */
+export function formatShortDays(start: string, end: string): string {
+  return shortDayWithYear.formatRange(new Date(start), new Date(end));
 }
 
 /** The start time where the viewer is, with the name of the zone: "11:00 CET". */

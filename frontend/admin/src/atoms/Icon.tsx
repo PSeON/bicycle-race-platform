@@ -1,4 +1,5 @@
 import "./Icon.scss";
+import { classNames } from "~shared/classNames";
 
 const shapes = {
   flag: ["M3.5 14V2.5", "M3.5 3h8.5l-1.75 2.75L12 8.5H3.5"],
@@ -47,15 +48,23 @@ const shapes = {
 
 export type IconName = keyof typeof shapes;
 
-type IconProps = { readonly name: IconName };
+type IconProps = {
+  readonly name: IconName;
+  /** 40 px, for an empty state. */
+  readonly isLarge?: boolean;
+};
 
 /**
  * A line icon of 16 px in the colour of the text. It is only decoration: the button or link
  * around it has the words.
  */
-export function Icon({ name }: IconProps) {
+export function Icon({ name, isLarge = false }: IconProps) {
   return (
-    <svg className="Icon" viewBox="0 0 16 16" aria-hidden="true">
+    <svg
+      className={classNames("Icon", isLarge && "m-large")}
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+    >
       {shapes[name].map((shape) => (
         <path key={shape} d={shape} />
       ))}

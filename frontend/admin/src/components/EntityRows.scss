@@ -1,0 +1,10 @@
+.EntityRows {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.EntityRows-list {
+  position: relative;
+}
